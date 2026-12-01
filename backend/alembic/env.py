@@ -10,7 +10,8 @@ from app import models  # noqa: F401  (enregistre les tables)
 config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
-config.set_main_option("sqlalchemy.url", get_settings().database_url)
+# « % » est réservé dans la configuration d'Alembic : un mot de passe encodé (%40...) doit être doublé
+config.set_main_option("sqlalchemy.url", get_settings().database_url.replace("%", "%%"))
 target_metadata = Base.metadata
 
 

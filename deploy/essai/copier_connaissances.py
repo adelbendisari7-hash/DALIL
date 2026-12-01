@@ -17,11 +17,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from preparer_space import read_env  # noqa: E402
+from preparer_space import database_url, read_env  # noqa: E402
 
 
 def main() -> None:
-    url = read_env(HERE / ".env.essai").get("DALIL_DATABASE_URL", "")
+    url = database_url(read_env(HERE / ".env.essai"))
     if not url.startswith("postgresql"):
         raise SystemExit("deploy/essai/.env.essai : DALIL_DATABASE_URL (Supabase) manquante")
     env = {**os.environ, "DALIL_DATABASE_URL": url}

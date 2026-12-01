@@ -34,6 +34,21 @@ def read_env(path: Path) -> dict[str, str]:
     return out
 
 
+def database_url(conf: dict[str, str]) -> str:
+    """Adresse de la base avec le mot de passe encodé : un « @ », « : », « / », « # » ou « ? » dans le mot de passe
+    casserait sinon la lecture de l'adresse. Une adresse déjà encodée (« %40 »...) n'est pas encodée deux fois."""
+    from urllib.parse import quote, unquote
+    url = conf.get("DALIL_DATABASE_URL", "").strip()
+    if "://" not in url or "@" not in url:
+        return url
+    scheme, rest = url.split("://", 1)
+    creds, hostpart = rest.rsplit("@", 1)          # l'hôte ne contient jamais « @ » ; le mot de passe peut
+    if ":" not in creds:
+        return url
+    user, password = creds.split(":", 1)           # le nom d'utilisateur ne contient jamais « : »
+    return f"{scheme}://{user}:{quote(unquote(password), safe='')}@{hostpart}"
+
+
 def secrets_file() -> dict[str, str]:
     path = HERE / ".secrets.env"
     env = read_env(path)
@@ -69,7 +84,7 @@ def main() -> None:
     api = HfApi()
     who = api.whoami()["name"]
     conf = read_env(HERE / ".env.essai")
-    db_url = conf.get("DALIL_DATABASE_URL", "")
+    db_url = database_url(conf)
     if not db_url.startswith("postgresql"):
         raise SystemExit("deploy/essai/.env.essai : DALIL_DATABASE_URL (adresse Supabase en postgresql+psycopg2://...) manquante")
     sec = secrets_file()
