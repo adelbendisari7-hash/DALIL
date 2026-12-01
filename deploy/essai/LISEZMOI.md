@@ -27,6 +27,16 @@ ouvrir à de vrais utilisateurs demande l'autorisation de l'ANPDP (loi 18-07, ar
    - `DALIL_API_INTERNAL` = `https://adelbendisari-dalil-api.hf.space`
    - `DALIL_PROXY_SECRET` = la valeur de `deploy/essai/.secrets.env`
 
+## Sécurité de la base Supabase (fait le 01/12/2026)
+
+Supabase publie par défaut les tables du schéma `public` sur son API web (clé publique). DALIL n'utilise pas cette
+API : son serveur se connecte directement. Tout a donc été fermé aux rôles publics `anon` et `authenticated`
+(protection par ligne sur chaque table, aucun droit, y compris pour les tables des futures migrations). Restent
+signalés par Supabase, sans donnée de DALIL : la table de référence `spatial_ref_sys` et des fonctions de PostGIS.
+**Après chaque nouvelle migration**, relancer le contrôle de sécurité de Supabase (Advisors).
+
+Un mot de passe contenant `@ : / # ?` est accepté : les scripts l'encodent eux-mêmes.
+
 ## Pour la démonstration
 
 Compte fictif : numéro 0550 00 01 01, mot de passe `demo-soutenance` (remis à zéro à chaque démarrage du Space).
