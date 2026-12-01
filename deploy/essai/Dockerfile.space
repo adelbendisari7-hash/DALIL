@@ -1,0 +1,23 @@
+# API de DALIL dans un Space Hugging Face (Docker, processeur ; hébergement d'essai du 01/12/2026).
+# Assemblé par deploy/essai/preparer_space.py : backend/ et data/seed/ du dépôt, ce fichier en « Dockerfile ».
+FROM python:3.12-slim
+RUN useradd -m -u 1000 user
+WORKDIR /home/user/app
+COPY backend/requirements.txt backend/requirements-ml.txt backend/
+RUN pip install --no-cache-dir -r backend/requirements.txt \
+ && pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu -r backend/requirements-ml.txt
+COPY --chown=user . .
+USER user
+# Données fictives de démonstration seulement (hébergement hors d'Algérie : pas de vrais utilisateurs)
+ENV HOME=/home/user \
+    DALIL_ENV=production \
+    DALIL_RETRIEVAL_MODE=hybrid \
+    DALIL_CLASSIFIER_PATH=/home/user/app/ml/artifacts/famille_rerank_a0.25.joblib \
+    DALIL_MODEL_VERSION=tfidf-lr-reels-forums+familles-largus-techniconnexion-a0.25 \
+    DALIL_MEDIA_BACKEND=db \
+    DALIL_INDEX_CACHE_DIR=/tmp/dalil-index \
+    DALIL_LLM_PROVIDER=none
+WORKDIR /home/user/app/backend
+EXPOSE 7860
+# Modèles (dépôt privé), migrations, référentiels et démonstration (rejouables), puis l'API
+CMD ["sh", "-c", "python -m app.fetch_models && alembic upgrade head && python -m app.seed && python -m app.demo_soutenance && uvicorn app.main:app --host 0.0.0.0 --port 7860"]

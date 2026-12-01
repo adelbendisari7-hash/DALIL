@@ -414,3 +414,39 @@ def test_reglages_de_production_refuses():
     assert len(production_problems(bad)) == 3
     good = Settings(jwt_secret="x" * 48, otp_test_code="", database_url="postgresql+psycopg2://dalil:Long-Secret@db/dalil")
     assert production_problems(good) == []
+
+
+# --- Hébergement d'essai (Vercel + Hugging Face + Supabase) -----------------------------------------------------------
+
+def test_adresse_transmise_par_le_site_avec_la_cle_partagee(monkeypatch):
+    from starlette.requests import Request
+    from app.config import get_settings
+    from app.security import client_ip
+
+    def req(headers):
+        return Request({"type": "http", "client": ("34.1.2.3", 1),
+                        "headers": [(k.encode(), v.encode()) for k, v in headers.items()]})
+    monkeypatch.setattr(get_settings(), "proxy_secret", "cle-partagee-longue")
+    assert client_ip(req({"x-dalil-proxy-key": "cle-partagee-longue", "x-dalil-client": "41.5.6.7, 10.0.0.1"})) == "41.5.6.7"
+    assert client_ip(req({"x-dalil-proxy-key": "mauvaise", "x-dalil-client": "41.5.6.7"})) == "34.1.2.3"   # clé fausse
+    assert client_ip(req({"x-dalil-client": "41.5.6.7"})) == "34.1.2.3"                                     # sans clé
+    monkeypatch.setattr(get_settings(), "proxy_secret", "")
+    assert client_ip(req({"x-dalil-proxy-key": "", "x-dalil-client": "41.5.6.7"})) == "34.1.2.3"           # désactivé
+
+
+def test_photos_rangees_dans_la_base(client, db, monkeypatch):
+    from app.config import get_settings
+    from app.models import MediaBlob
+    from .test_catalogue_rapide import jpeg
+    monkeypatch.setattr(get_settings(), "media_backend", "db")
+    req = client.post(f"{API}/part-requests", json={"category_id": _cat(db).id}).json()
+    url = client.post(f"{API}/part-requests/{req['id']}/photo", params={"token": req["token"]},
+                      files={"file": ("p.jpg", jpeg(), "image/jpeg")}).json()["photo_url"]
+    name = url.rsplit("/", 1)[1]
+    assert db.get(MediaBlob, name) is not None
+    got = client.get(url)
+    assert got.status_code == 200 and got.content[:2] == b"\xff\xd8" and b"GPS" not in got.content
+    assert client.get(url.replace("demandes", "produits")).status_code == 404     # mauvaise sorte
+    client.delete(f"{API}/part-requests/{req['id']}/photo", params={"token": req["token"]})
+    db.expire_all()
+    assert db.get(MediaBlob, name) is None and client.get(url).status_code == 404

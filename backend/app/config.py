@@ -70,6 +70,9 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:3000"
     # En-tête qui porte l'adresse réelle du client derrière le frontal (security.client_ip) ; vide = jamais lu
     proxy_ip_header: str = "x-real-ip"
+    # Hébergement d'essai (site sur Vercel, API ailleurs) : le site joint à chaque appel l'adresse du client
+    # (x-dalil-client) et cette clé partagée (x-dalil-proxy-key) ; vide = mécanisme désactivé
+    proxy_secret: str = ""
     # "production" : refuse de démarrer avec les réglages de développement (clé par défaut, code SMS fixe...)
     env: str = "development"
 
@@ -78,6 +81,8 @@ class Settings(BaseSettings):
     geocoder_url: str = "https://nominatim.openstreetmap.org/search"
     # Photos des produits et des devantures (services/media.py), hors git
     media_dir: str = str(REPO_ROOT / "data" / "uploads")
+    # "disk" (dossier media_dir) ou "db" (table media_blobs : hébergement sans disque durable, Space Hugging Face)
+    media_backend: str = "disk"
 
 
 DEV_SECRET = "dev-only-secret-change-me-in-production-0123456789"

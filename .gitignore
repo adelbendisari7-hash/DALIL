@@ -58,3 +58,8 @@ backend/e2e-media/
 
 # Sauvegardes de production (deploy/sauvegarde.sh)
 deploy/sauvegardes/
+
+# Hébergement d essai : secrets et dossier assemblé du Space
+deploy/essai/.env.essai
+deploy/essai/.secrets.env
+deploy/essai/_space/

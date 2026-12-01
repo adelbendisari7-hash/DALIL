@@ -93,6 +93,10 @@ class Storage:
         p = self.root / kind / name
         return p if p.is_file() else None
 
+    def read(self, kind: str, name: str) -> bytes | None:
+        p = self.path(kind, name)
+        return p.read_bytes() if p else None
+
     def delete(self, url: str | None) -> None:
         """Supprime le fichier d'une adresse /api/v1/media/<sorte>/<nom> ; ignore toute autre adresse."""
         if not url:
@@ -102,5 +106,44 @@ class Storage:
             p.unlink(missing_ok=True)
 
 
+class DbStorage(Storage):
+    """Photos rangées dans la base (table media_blobs, migration 0019) : pour un hébergement sans disque durable
+    (Space Hugging Face, 01/12/2026). Même interface que le disque ; une photo fait 1 Mo au plus."""
+
+    def __init__(self):
+        pass
+
+    def save(self, kind: str, data: bytes) -> str:
+        from ..db import SessionLocal
+        from ..models import MediaBlob
+        assert kind in KINDS
+        name = f"{secrets.token_hex(16)}.jpg"
+        with SessionLocal() as db:
+            db.add(MediaBlob(kind=kind, name=name, data=clean_jpeg(data)))
+            db.commit()
+        return f"/api/v1/media/{kind}/{name}"
+
+    def read(self, kind: str, name: str) -> bytes | None:
+        from ..db import SessionLocal
+        from ..models import MediaBlob
+        if kind not in KINDS or not NAME_RE.match(name):
+            return None
+        with SessionLocal() as db:
+            blob = db.get(MediaBlob, name)
+            return blob.data if blob is not None and blob.kind == kind else None
+
+    def delete(self, url: str | None) -> None:
+        from ..db import SessionLocal
+        from ..models import MediaBlob
+        m = re.match(r"^/api/v1/media/([a-z]+)/([0-9a-f]{32}\.jpg)$", url or "")
+        if not m:
+            return
+        with SessionLocal() as db:
+            blob = db.get(MediaBlob, m.group(2))
+            if blob is not None:
+                db.delete(blob)
+                db.commit()
+
+
 def storage() -> Storage:
-    return Storage()
+    return DbStorage() if get_settings().media_backend == "db" else Storage()

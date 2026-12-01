@@ -18,6 +18,7 @@ from sqlalchemy import (
     Float,
     ForeignKey,
     Integer,
+    LargeBinary,
     String,
     Text,
     UniqueConstraint,
@@ -168,6 +169,15 @@ class MaintenanceRecord(Base):
     done_on: Mapped[date] = mapped_column(Date)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     visit: Mapped[MaintenanceVisit | None] = relationship(back_populates="records")
+
+
+class MediaBlob(Base):
+    """Photo rangée dans la base (DALIL_MEDIA_BACKEND=db, migration 0019) : JPEG déjà nettoyé, nom tiré au hasard."""
+    __tablename__ = "media_blobs"
+    name: Mapped[str] = mapped_column(String(40), primary_key=True)
+    kind: Mapped[str] = mapped_column(String(20))
+    data: Mapped[bytes] = mapped_column(LargeBinary)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
 class PriceWatch(Base):

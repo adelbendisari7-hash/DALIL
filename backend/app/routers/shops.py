@@ -5,7 +5,6 @@ import secrets
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, Response, UploadFile
-from fastapi.responses import FileResponse
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -505,10 +504,10 @@ def shop_photo_delete(shop_id: int, db: Session = Depends(get_db), user: User = 
 @router.get("/media/{kind}/{name}")
 def media(kind: str, name: str):
     """Photo publique : nom tiré au hasard (introuvable sans le connaître), contenu figé (cache long)."""
-    path = storage().path(kind, name)
-    if path is None:
+    data = storage().read(kind, name)
+    if data is None:
         raise HTTPException(404, "Photo introuvable")
-    return FileResponse(path, media_type="image/jpeg", headers={"Cache-Control": "public, max-age=31536000, immutable"})
+    return Response(data, media_type="image/jpeg", headers={"Cache-Control": "public, max-age=31536000, immutable"})
 
 
 @router.delete("/shops/{shop_id}/products/{product_id}", status_code=204)

@@ -150,6 +150,11 @@ def client_ip(request: Request) -> str:
     croit que si la requête vient d'un relais de confiance (adresse locale ou réseau privé du serveur) ; venu
     directement d'Internet, il est ignoré (sinon n'importe qui choisirait son adresse et contournerait les limites)."""
     host = request.client.host if request.client else "anon"
+    secret = get_settings().proxy_secret
+    if secret and hmac.compare_digest(request.headers.get("x-dalil-proxy-key", ""), secret):
+        real = (request.headers.get("x-dalil-client") or "").split(",")[0].strip()
+        if real and len(real) <= 64:
+            return real   # site sur Vercel : adresse du client transmise avec la clé partagée
     header = get_settings().proxy_ip_header
     if header and _trusted_proxy(host):
         real = (request.headers.get(header) or "").strip()
