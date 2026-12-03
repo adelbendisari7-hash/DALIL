@@ -39,3 +39,8 @@ Pipeline complet, rejouable : `python data/pipeline/run.py all` (voir `data/proc
 - **Google Maps** : aide à la visite seulement, pas de copie en base.
 - **Ouedkniss**, forums (Planète Renault…) : pas de collecte automatique sans accord écrit.
 - **TecDoc** : licence commerciale, après levée de fonds.
+- **Hugging Face, examinés le 03/12/2026** (contenu lu, pas seulement la fiche) :
+  - `zhengr/Automotive_Industry_Fault_Data_Set` (Apache-2.0, 1 400 lignes) : textes de réparation **en chinois** au format « extraction de triplets » (pièce, type de panne, symptôme), mêlés de matériel électrique non automobile ; ni étiquette de panne, ni marché proche. Écarté.
+  - `cahlen/offline-practical-skills-qa-synthetic` (CC BY-SA 4.0) : questions générales d'entretien **générées par Llama-3-8B**, sans lien symptôme -> pièce. Écarté (synthétique, comme CJJones).
+  - `Ichlibitiche/mechanicdb-obd2-repair-sample` (ODbL) : échantillon gratuit d'une base payante, 90 codes OBD et 326 réparations classées par probabilité, avec difficulté et coûts en dollars. Ne sert pas au classement des pannes ; au mieux, enrichir les fiches des codes OBD (attribution et partage à l'identique exigés par l'ODbL ; coûts jamais repris). Non intégré pour l'instant ; OBDex (CC0) couvre le même besoin.
+  - Jeux de capteurs (EngineFaultDB, EngineAD, bus CAN ORNL) et sons (OtoMechanic) : pas de texte de conducteur. Hors sujet pour le diagnostic par description.
