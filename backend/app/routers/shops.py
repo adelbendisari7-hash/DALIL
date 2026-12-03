@@ -159,6 +159,13 @@ def garages_recommend(category_id: int | None = None, lat: float | None = Query(
     return garages.recommend(db, category_id, lat, lng)
 
 
+@router.get("/roadside")
+def roadside(lat: float | None = Query(None, ge=-90, le=90), lng: float | None = Query(None, ge=-180, le=180),
+             db: Session = Depends(get_db)):
+    """En panne sur la route : dépanneurs et garages proches, ouverts maintenant d'abord. La position n'est pas gardée."""
+    return garages.roadside(db, lat, lng)
+
+
 @router.get("/shops/mine")
 def shops_mine(user: User = Depends(current_user), db: Session = Depends(get_db)):
     return [{**shop_out(s), "my_role": role, "my_permissions": perms} for s, role, perms in team.my_shops(db, user)]

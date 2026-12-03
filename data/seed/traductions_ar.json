@@ -273,7 +273,8 @@
       "Embrayage et boîte de vitesses": "القابض وعلبة السرعات",
       "Climatisation": "التكييف",
       "Échappement": "العادم",
-      "Pneus et géométrie": "العجلات وضبط الاتجاه"
+      "Pneus et géométrie": "العجلات وضبط الاتجاه",
+      "Dépannage et remorquage": "الإسعاف والقطر"
     },
     "codes_obd": {
       "Corrélation position vilebrequin / arbre à cames (banc 1, capteur A)": "ترابط وضعية عمود المرفق / عمود الكامات (الصف 1، الحساس A)",

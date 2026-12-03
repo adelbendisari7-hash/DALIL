@@ -226,7 +226,7 @@ def test_garages_classes_par_specialite_et_proximite(client, db):
     assert top["specialties"] == ["Freinage et suspension"] and "spécialité : freinage et suspension" in top["reasons"]
     assert top["distance_km"] is not None
     assert client.get(f"{API}/garages/recommend", params={"category_id": 999999}).status_code == 404
-    assert len(client.get(f"{API}/garages/specialties").json()) == 10
+    assert len(client.get(f"{API}/garages/specialties").json()) == 11   # 10 spécialités de mécanique + dépannage
     _ = (general, elec, draft)
 
 

@@ -25,7 +25,11 @@ SPECIALTIES: dict[str, dict] = {
     "climatisation": {"name": "Climatisation", "families": ["climatisation"]},
     "echappement": {"name": "Échappement", "families": ["echappement"]},
     "pneus-geometrie": {"name": "Pneus et géométrie", "families": ["train-roulant", "direction", "suspension"]},
+    # Dépanneur (camion-plateau) : proposé en premier dans « En panne sur la route » (vérifié sur le terrain)
+    "depannage": {"name": "Dépannage et remorquage", "families": []},
 }
+TOWING = "depannage"
+ROADSIDE_LIMIT = 5
 W_MATCH, W_NEAR, W_OPEN = 0.6, 0.3, 0.1
 
 
@@ -100,3 +104,20 @@ def recommend(db: Session, category_id: int | None, lat: float | None, lng: floa
                     "specialties": specialty_names(g.specialties), "match": m})
     out.sort(key=lambda x: (-x["score"], x["distance_km"] if x["distance_km"] is not None else 1e9, x["id"]))
     return out[:limit]
+
+
+def roadside(db: Session, lat: float | None, lng: float | None, limit: int = ROADSIDE_LIMIT) -> dict:
+    """« En panne sur la route » : dépanneurs puis garages, ouverts maintenant d'abord, puis les plus proches.
+    Fiches vérifiées ou revendiquées seulement ; un garage qui dépanne n'apparaît qu'une fois, parmi les dépanneurs."""
+    from ..schemas import shop_out
+    tow, other = [], []
+    for g in db.scalars(select(Shop).where(Shop.shop_type == "garage", Shop.status.in_(RECOMMENDABLE_STATUSES))):
+        dist = haversine_km(lat, lng, g.lat, g.lng) if None not in (lat, lng, g.lat, g.lng) else None
+        row = {**shop_out(g, full=False), "distance_km": round(dist, 2) if dist is not None else None,
+               "specialties": specialty_names(g.specialties)}
+        (tow if TOWING in (g.specialties or []) else other).append(row)
+
+    def key(r: dict):
+        opened = bool(r["open_status"] and r["open_status"].get("open"))
+        return (not opened, r["distance_km"] if r["distance_km"] is not None else 1e9, r["id"])
+    return {"towing": sorted(tow, key=key)[:limit], "garages": sorted(other, key=key)[:limit]}

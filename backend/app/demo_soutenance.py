@@ -20,11 +20,13 @@ from .models import (Brand, ContactEvent, DiagnosisSession, Feedback, FuelFill, 
                      Model, PartCategory, PartRequest, PricePoint, PriceWatch, Product, RequestResponse, Shop, User, UserVehicle, VehicleDocument,
                      VehicleTransfer, VehicleVariant)
 from .security import hash_password
+from .services.shop_onboarding import hours_text
 
 PHONE = "+213550000101"          # numéro fictif, de la même série que les magasins de démonstration
 PASSWORD = "demo-soutenance"
 PLATE = "0000113131"              # 00001-131-31 : matricule manifestement fictif
 GARAGE = "[DÉMO] Garage Mécanique El Bahia"
+TOW = "[DÉMO] Dépannage Es Senia 24h/24"
 CLIENT_HASH = "demo-soutenance"   # empreinte fixe des contacts et avis de démonstration
 
 
@@ -90,6 +92,14 @@ def run(db: Session, today: date | None = None) -> dict:
                       hours="Sam-Jeu 8h-17h", shop_type="garage", specialties=["freinage-suspension", "mecanique-generale"],
                       status="verified", source="terrain", verified_at=now, visited_at=now, is_demo=True, surveyor="démo")
         db.add(garage)
+        db.flush()
+    # Dépanneur de démonstration, ouvert jour et nuit (« En panne sur la route »)
+    if db.scalar(select(Shop).where(Shop.name == TOW)) is None:
+        opening = {"days": [0, 1, 2, 3, 4, 5, 6], "from": "00:00", "to": "23:59"}
+        db.add(Shop(name=TOW, phone="+213550009002", whatsapp="+213550009002", lat=35.6420, lng=-0.6120,
+                    opening=opening, hours=hours_text(opening),
+                    shop_type="garage", specialties=["depannage"], status="verified", source="terrain", verified_at=now,
+                    visited_at=now, is_demo=True, surveyor="démo"))
         db.flush()
 
     # La voiture : vidange dépassée (98 000 km, dernière à 86 000), papiers, carnet

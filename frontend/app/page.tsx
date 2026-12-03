@@ -136,6 +136,10 @@ export default function Home() {
     <form className="hero" onSubmit={submit} noValidate>
       <h1>{t("home.title")}</h1>
       <p className="lead">{t("home.lead")}</p>
+      <Link className="roadside-entry" href="/panne">
+        <span className="roadside-entry-title">{t("roadside.entry")}</span>
+        <span className="roadside-entry-help">{t("roadside.entry.help")}</span>
+      </Link>
       {warming && <p className="notice" role="status">{t("home.warming")}</p>}
 
       {/* Ce qui attend le client pour ses voitures, en une seule carte compacte : la description de la panne,

@@ -1135,3 +1135,18 @@ html[lang="ar"] .card-title { font-weight: 700; }
 .cost-table table { border-collapse: collapse; margin-top: 0.5rem; }
 .cost-table th, .cost-table td { text-align: start; padding: 0.125rem 1rem 0.125rem 0; font-weight: 400; }
 .cost-table td { font-variant-numeric: tabular-nums; }
+
+/* En panne sur la route : accès depuis l'accueil, numéros d'urgence en gros, étapes de sécurité */
+.roadside-entry { display: flex; flex-direction: column; gap: 0.125rem; min-height: 56px; justify-content: center;
+  padding: 0.5rem 0.75rem; margin: 0 0 1rem; border: 1px solid var(--line); border-inline-start: 4px solid var(--red);
+  border-radius: var(--radius-m); background: var(--surface); color: var(--ink); text-decoration: none; }
+.roadside-entry-title { font-weight: 600; }
+.roadside-entry-help { font-size: 0.85rem; color: var(--steel); }
+.roadside-numbers h2 { margin-top: 0; }
+.roadside-calls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+.roadside-call { display: flex; flex-direction: column; align-items: center; gap: 0.125rem; min-height: 72px; padding: 0.5rem 0.25rem;
+  text-align: center; line-height: 1.2; }
+.roadside-call strong { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.roadside-call span { font-size: 0.75rem; font-weight: 400; }
+.roadside-steps { padding-inline-start: 1.25rem; margin: 0 0 1rem; }
+.roadside-steps li { margin: 0 0 0.5rem; line-height: 1.4; }
