@@ -35,8 +35,22 @@ def _french_texts() -> list[str]:
     return out
 
 
+def _error_messages() -> list[str]:
+    """Messages d'erreur fixes écrits dans le code (HTTPException, ValueError, constantes « …_TAKEN »)."""
+    out = []
+    for path in (Path(__file__).resolve().parents[1] / "app").rglob("*.py"):
+        src = path.read_text(encoding="utf-8")
+        for m in re.finditer(r'(?:HTTPException\(\s*\d+\s*,\s*(?:detail=)?|raise ValueError\()((?:f?"[^"]*"\s*)+)', src):
+            parts = re.findall(r'(f?)"([^"]*)"', m.group(1))
+            if not any(p[0] for p in parts):   # les messages avec une valeur passent par les motifs
+                out.append("".join(p[1] for p in parts))
+        for m in re.finditer(r'"message": ((?:"[^"]*"\s*)+)', src):
+            out.append("".join(re.findall(r'"([^"]*)"', m.group(1))))
+    return out
+
+
 def test_aucun_texte_des_referentiels_n_est_oublie():
-    missing = sorted({t for t in _french_texts() if t not in table()})
+    missing = sorted({t for t in _french_texts() + _error_messages() if t not in table()})
     assert not missing, f"À traduire dans data/seed/traductions_ar.json : {missing[:10]}"
     assert all(ARABIC.search(v) for v in table().values())
 
@@ -52,6 +66,16 @@ def test_phrases_fabriquees_par_le_serveur():
     text = "vend des pièces pour toutes les marques depuis 1998"
     assert translate(text) == text
     assert translate("Garage du quartier") == "Garage du quartier"
+    # Messages d'erreur avec une valeur
+    assert translate("Value error, Code OBD-II invalide : X12. Un code commence par P, C, B ou U, puis 4 caractères "
+                     "dont le premier va de 0 à 3 (exemple : P0420). Vérifiez la lecture de la valise.").startswith("رمز OBD-II غير صالح: X12.")
+    assert translate("Prénom ou nom : ne peut pas être vide") == "الاسم أو اللقب: لا يمكن أن يكون فارغًا"
+    assert translate("3 voitures au plus par compte") == "3 سيارات على الأكثر لكل حساب"
+
+
+def test_erreur_de_l_api_en_arabe(client):
+    r = client.post("/api/v1/auth/login", json={"phone": "0550123456", "password": "mauvais-mdp-123"}, headers={"X-Lang": "ar"})
+    assert r.status_code in (401, 404, 422) and ARABIC.search(r.text), r.text
 
 
 def test_diagnostic_en_arabe_avec_l_en_tete(client):

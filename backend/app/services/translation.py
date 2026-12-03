@@ -4,7 +4,8 @@ Le serveur garde et calcule tout en français (base, diagnostic, règles). Quand
 par l'en-tête `X-Lang: ar` ; le middleware de `main.py` passe alors chaque réponse JSON par `localize`, qui remplace :
 - les textes exacts des référentiels (pannes, questions, pièces, messages, entretien, spécialités, codes OBD), traduits
   dans `data/seed/traductions_ar.json` ;
-- les phrases fabriquées par le serveur (raisons du classement, horaires, ouvert ou fermé), par des motifs ;
+- les phrases fabriquées par le serveur (raisons du classement, horaires, ouvert ou fermé, messages d'erreur avec une
+  valeur), par des motifs ;
 - un message fait de plusieurs phrases connues (conseils de sûreté de plusieurs voyants), phrase par phrase.
 Tout le reste (noms des magasins, textes des utilisateurs, rappels officiels en français) passe tel quel.
 """
@@ -73,7 +74,21 @@ PATTERNS: list[tuple[re.Pattern, Any]] = [
      lambda m: f"{_days(m.group(1))} {m.group(2)}-{m.group(3)}" + (f" (استراحة {m.group(4)}-{m.group(5)})" if m.group(4) else "")),
     (re.compile(rf"^Ouvert, ferme à ({HOUR})$"), lambda m: f"مفتوح، يغلق على {m.group(1)}"),
     (re.compile(rf"^En pause, rouvre à ({HOUR})$"), lambda m: f"في استراحة، يعيد الفتح على {m.group(1)}"),
-    (re.compile(r"^Fermé exceptionnellement jusqu'au (\d\d/\d\d)(.*)$"), lambda m: f"مغلق استثنائيًا إلى غاية {m.group(1)}{m.group(2)}"),
+    (re.compile(r"^Fermé exceptionnellement jusqu'au (\d\d/\d\d)(.*)$"), lambda m: f"مغلق استثنائيًا إلى غاية {m.group(1)}{m.group(2)}"),    # Messages d'erreur de l'API qui contiennent une valeur
+    (re.compile(r"^Value error, (.+)$", re.S), lambda m: translate(m.group(1))),
+    (re.compile(r"^Code OBD-II invalide : (\S+)\. Un code commence"),
+     lambda m: f"رمز OBD-II غير صالح: {m.group(1)}. يبدأ الرمز بـ P أو C أو B أو U، ثم 4 خانات أولها من 0 إلى 3 "
+               "(مثال: P0420). تحقق من قراءة الجهاز."),
+    (re.compile(r"^Prénom ou nom : (.+)$"), lambda m: f"الاسم أو اللقب: {translate(m.group(1))}"),
+    (re.compile(r"^Accès inconnu : (.+)$"), lambda m: f"صلاحية غير معروفة: {m.group(1)}"),
+    (re.compile(r"^Champ impossible à effacer : (.+)$"), lambda m: f"حقل لا يمكن مسحه: {m.group(1)}"),
+    (re.compile(r"^[Ss]pécialité inconnue : (.+)$"), lambda m: f"تخصص غير معروف: {m.group(1)}"),
+    (re.compile(r"^(?:Véhicule inconnu|véhicule non reconnu) : (.+)$"), lambda m: f"سيارة غير معروفة: {m.group(1)}"),
+    (re.compile(r"^commune inconnue : (.+)$"), lambda m: f"بلدية غير معروفة: {m.group(1)}"),
+    (re.compile(r"^famille (?:de pièces inconnue|introuvable) : (.+)$"), lambda m: f"عائلة قطع غير معروفة: {m.group(1)}"),
+    (re.compile(r"^marque inconnue : (.+)$"), lambda m: f"علامة غير معروفة: {m.group(1)}"),
+    (re.compile(r"^(\d+) voitures au plus par compte$"), lambda m: f"{m.group(1)} سيارات على الأكثر لكل حساب"),
+    (re.compile(r"^(\d+) pièces suivies au plus : retirez-en une$"), lambda m: f"{m.group(1)} قطع متابَعة على الأكثر: أزل واحدة"),
 ]
 
 

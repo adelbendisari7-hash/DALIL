@@ -888,9 +888,9 @@
     "semantic_hash": ""
   },
   "docs/SUIVI.md": {
-    "mtime": 1796310803.732869,
-    "seen": 1796310809.2930272,
-    "ast_hash": "d54ccfa2052e9233a1dd10eeb07ad9dc",
+    "mtime": 1796313010.8821087,
+    "seen": 1796313027.1938229,
+    "ast_hash": "c21fafc93ea53e7043783a120223d546",
     "semantic_hash": ""
   },
   "ml/results/20261115-2244-lora-q8.md": {
@@ -2238,21 +2238,21 @@
     "semantic_hash": ""
   },
   "backend/app/services/translation.py": {
-    "mtime": 1796310740.5838692,
-    "seen": 1796310809.2930272,
-    "ast_hash": "945ebbdfe3566d49eff9323a2f14f9d0",
+    "mtime": 1796312616.720035,
+    "seen": 1796313027.1938229,
+    "ast_hash": "024d64d54b2e7a58e82c6f7adca3dac9",
     "semantic_hash": ""
   },
   "backend/tests/test_traduction.py": {
-    "mtime": 1796310469.2525542,
-    "seen": 1796310809.2930272,
-    "ast_hash": "b8e15d42a99207204f3ba907f7c0004c",
+    "mtime": 1796312616.7354045,
+    "seen": 1796313027.1938229,
+    "ast_hash": "8b255064c6cf24c1ad4a00dd4e6d67d6",
     "semantic_hash": ""
   },
   "data/seed/traductions_ar.json": {
-    "mtime": 1796310396.6862936,
-    "seen": 1796310809.2930272,
-    "ast_hash": "bdf49961ff9c56b24826577d890f6eca",
+    "mtime": 1796312635.0680692,
+    "seen": 1796313027.1938229,
+    "ast_hash": "8654256367f1ecd437b2d602e84a4947",
     "semantic_hash": ""
   },
   "frontend/package-lock.json": {
