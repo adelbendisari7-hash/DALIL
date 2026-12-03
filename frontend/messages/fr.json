@@ -937,5 +937,19 @@
   "shops.cond.neuf": "Neuf",
   "shops.cond.occasion": "Occasion",
   "shops.cond.empty.neuf": "Aucun magasin proche ne propose cette pièce neuve pour l'instant.",
-  "shops.cond.empty.occasion": "Aucune casse ni aucun magasin proche ne propose cette pièce d'occasion pour l'instant."
+  "shops.cond.empty.occasion": "Aucune casse ni aucun magasin proche ne propose cette pièce d'occasion pour l'instant.",
+  "push.title": "Notifications sur ce téléphone",
+  "push.state.loading": "…",
+  "push.state.unsupported": "Pas disponibles sur ce navigateur",
+  "push.state.unavailable": "Bientôt disponibles",
+  "push.state.denied": "Bloquées par le navigateur",
+  "push.state.off": "Désactivées",
+  "push.state.on": "Activées",
+  "push.help": "DALIL vous prévient, même fermé : un magasin a votre pièce, une pièce est gardée pour vous, vos papiers finissent bientôt, un entretien est à faire, le prix d'une pièce suivie baisse.",
+  "push.enable": "Activer les notifications",
+  "push.disable": "Désactiver",
+  "push.test": "Envoyer un essai",
+  "push.testSent": "Essai envoyé : il arrive dans quelques secondes.",
+  "push.deniedHelp": "Autorisez les notifications pour ce site dans les réglages du navigateur, puis revenez ici.",
+  "push.error": "Impossible d'activer les notifications sur ce téléphone pour l'instant."
 }

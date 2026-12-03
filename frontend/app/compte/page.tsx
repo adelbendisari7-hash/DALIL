@@ -7,6 +7,7 @@ import Fuel, { lPer100 } from "@/components/Fuel";
 import Maintenance from "@/components/Maintenance";
 import Papers from "@/components/Papers";
 import PriceWatches from "@/components/PriceWatches";
+import PushToggle from "@/components/PushToggle";
 import Recalls from "@/components/Recalls";
 import { TakeOver, TransferPanel } from "@/components/Transfer";
 import VehiclePicker from "@/components/VehiclePicker";
@@ -515,6 +516,7 @@ function Account() {
           </summary>
           <PasswordForm user={user} onSaved={() => setUser({ ...user, has_password: true })} />
         </details>
+        <PushToggle />
         <details className="acc-fold acc-fold-danger">
           <summary>
             <span><strong>{t("account.delete.title")}</strong><span className="meta">{t("account.delete.hint")}</span></span>

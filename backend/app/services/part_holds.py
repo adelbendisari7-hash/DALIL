@@ -30,6 +30,14 @@ def _aware(d: datetime) -> datetime:
     return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
 
 
+def local_time(d: datetime) -> str:
+    """Heure d'Alger, pour les notifications : « 18h30 » aujourd'hui, sinon « 04/12 18h30 »."""
+    from .shop_onboarding import ALGIERS
+    t = _aware(d).astimezone(ALGIERS)
+    hm = f"{t.hour}h{t.minute:02d}"
+    return hm if t.date() == datetime.now(ALGIERS).date() else f"{t:%d/%m} {hm}"
+
+
 def refresh(h: PartHold, now: datetime | None = None) -> PartHold:
     if h.status in ACTIVE and _aware(h.until) < (now or datetime.now(timezone.utc)):
         h.status = "expired"

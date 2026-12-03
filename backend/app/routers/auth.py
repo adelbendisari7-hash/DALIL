@@ -11,7 +11,8 @@ from sqlalchemy.orm import Session
 
 from ..config import get_settings
 from ..db import get_db
-from ..models import Commune, DiagnosisSession, OtpCode, PartRequest, PlateReport, PriceWatch, Shop, ShopMember, User, UserVehicle
+from ..models import (Commune, DiagnosisSession, NotificationSent, OtpCode, PartRequest, PlateReport, PriceWatch,
+                      PushSubscription, Shop, ShopMember, User, UserVehicle)
 from ..services.media import storage
 from ..schemas import LoginIn, MePatch, OtpRequest, OtpVerify, PasswordChange, RegisterIn
 from ..security import (
@@ -178,6 +179,9 @@ def me_delete(user: User = Depends(current_user), db: Session = Depends(get_db))
         db.delete(w)
     for m in db.scalars(select(ShopMember).where(ShopMember.user_id == user.id)):   # quitte toutes les équipes
         db.delete(m)
+    for model in (PushSubscription, NotificationSent):   # plus aucune notification sur ses téléphones
+        for row in db.scalars(select(model).where(model.user_id == user.id)):
+            db.delete(row)
     for r in db.scalars(select(PlateReport).where(PlateReport.reporter_user_id == user.id)):
         r.reporter_user_id, r.message = None, None
     user.phone = f"supprime-{user.id}"

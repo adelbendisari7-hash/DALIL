@@ -41,7 +41,7 @@ from ..schemas import (
 from ..security import client_hash, current_user, current_user_optional, feedback_limiter, normalize_phone, require_role
 from ..services.imports import import_products, product_template, read_table
 from ..services import shop_onboarding as onboarding
-from ..services import garages, part_holds, price_history, shop_reviews, shop_stats
+from ..services import garages, part_holds, price_history, push, shop_reviews, shop_stats
 from ..services import shop_team as team
 from ..services.media import InvalidImage, storage
 from ..services.recommendation import RECOMMENDABLE_STATUSES, category_lineage, offers, recommend, sells_condition
@@ -571,11 +571,17 @@ def part_request_create(body: PartRequestIn, db: Session = Depends(get_db), user
         brand_id = db.get(VehicleVariant, body.variant_id).model.brand_id
         shop_ids &= set(db.scalars(select(ShopBrand.shop_id).where(ShopBrand.brand_id == brand_id)))
     owned = db.scalars(select(Shop).where(Shop.id.in_(shop_ids), Shop.status.in_(RECOMMENDABLE_STATUSES), Shop.owner_user_id.is_not(None)))
-    n = 0
+    n, notified = 0, []
     for shop in owned:
         db.add(RequestResponse(request_id=req.id, shop_id=shop.id))
+        notified.append(shop.id)
         n += 1
     db.commit()
+    # Magasins prévenus sur leur téléphone (gérant et employés qui répondent aux demandes)
+    cat = db.get(PartCategory, req.category_id)
+    v = db.get(VehicleVariant, req.variant_id) if req.variant_id else None
+    push.notify(db, [u for sid in notified for u in team.recipients(db, sid, "requests")], "request.new", "/espace-magasin",
+                part=cat.name_fr if cat else "", vehicle=f", {v.model.brand.name} {v.model.name}" if v else "")
     return {"id": req.id, "token": req.token, "notified_shops": n}
 
 
@@ -627,6 +633,10 @@ def part_request_respond(request_id: int, body: PartResponseIn, shop_id: int, db
              f"{cat.name_fr if cat else ''} : {'disponible' if body.available else 'pas en stock'}"
              f"{f', {body.price:g} DA' if body.available and body.price else ''}")
     db.commit()
+    if body.available and req.user_id:
+        shop = db.get(Shop, shop_id)
+        push.notify(db, [req.user_id], "request.answer", "/demandes", shop=shop.name if shop else "",
+                    part=cat.name_fr if cat else "", price=f", {body.price:g} DA" if body.price else "")
     return {"ok": True}
 
 

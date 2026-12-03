@@ -114,8 +114,16 @@ L'offre de 4 Go ne suffit pas (5,1 Go pour l'API seule).
 
 ## Après l'ouverture (à développer, maintenant possible grâce au https)
 
-- **Notifications envoyées par DALIL** (rappels d'assurance et de contrôle technique, réponses des magasins, baisses
-  de prix) : notifications web, qui demandent le https et un petit service d'envoi.
+- **Notifications envoyées par DALIL** : **programmées le 03/12/2026** (Web Push, gratuites). Il reste à les
+  activer sur l'hébergement :
+  1. créer les clés une seule fois : `cd backend && python -m app.push_keys` ;
+  2. mettre dans les secrets de l'hébergeur `DALIL_PUSH_PROVIDER=webpush`, `DALIL_PUSH_VAPID_PUBLIC_KEY`,
+     `DALIL_PUSH_VAPID_PRIVATE_KEY` (secrète, jamais dans git) et `DALIL_PUSH_SUBJECT=mailto:<adresse de l'équipe>` ;
+  3. rappels du jour (papiers, entretien, baisses de prix) : `python -m app.notifications` chaque jour vers 9 h, ou
+     `DALIL_PUSH_DAILY_HOUR=9` pour que l'API les lance elle-même (hébergement sans planificateur, Space Hugging Face) ;
+  4. sur un vrai téléphone, en https : Mon compte > Notifications sur ce téléphone > Activer, puis « Envoyer un essai ».
+  Envoyés tout de suite : réponse « disponible » d'un magasin, pièce gardée ou refusée ; côté magasin, nouvelle demande
+  et pièce à mettre de côté. Changer de clés désabonne tous les téléphones.
 - **SMS** (vérification du numéro) : seulement si un fournisseur et un budget sont choisis ; le code est prêt.
 
 ## Sources consultées

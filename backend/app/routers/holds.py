@@ -7,9 +7,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..db import get_db
-from ..models import PartHold, User
+from ..models import PartHold, Shop, User
 from ..security import current_user, feedback_limiter
-from ..services import part_holds
+from ..services import part_holds, push
 from ..services import shop_team as team
 
 router = APIRouter()
@@ -29,7 +29,10 @@ def hold_create(body: HoldIn, user: User = Depends(current_user), db: Session = 
     """Demander à un magasin de garder un produit de son catalogue jusqu'à une heure donnée."""
     h = part_holds.create(db, user, body.product_id, body.hours)
     db.commit()
-    return part_holds.out(db, h)
+    out = part_holds.out(db, h)
+    push.notify(db, team.recipients(db, h.shop_id, "requests"), "hold.new", "/espace-magasin",
+                client=user.first_name or "Un client", title=h.title, until=part_holds.local_time(h.until))
+    return out
 
 
 @router.get("/me/holds")
@@ -74,4 +77,8 @@ def shop_hold_action(shop_id: int, hold_id: int, body: HoldAction, user: User = 
     labels = {"confirm": "confirmée", "refuse": "refusée", "collected": "retirée", "no_show": "client pas venu"}
     team.log(db, shop_id, user, "hold." + body.action, f"{h.title} : {labels[body.action]}")
     db.commit()
+    if body.action in ("confirm", "refuse"):
+        shop = db.get(Shop, shop_id)
+        push.notify(db, [h.user_id], "hold.confirmed" if body.action == "confirm" else "hold.refused", "/demandes",
+                    shop=shop.name if shop else "", title=h.title, until=part_holds.local_time(h.until), code=h.code)
     return part_holds.out(db, h, for_shop=True)

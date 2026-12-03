@@ -398,3 +398,13 @@ test("dépenses : bilan des 12 mois par poste, au kilomètre, mois par mois", as
   await panel.locator(".cost-col").last().focus();
   await expect(panel.locator(".cost-month-readout")).toContainText("DA");
 });
+
+test("notifications : réglage visible dans « Mon compte » (envoi réel seulement une fois les clés configurées)", async ({ page }) => {
+  await inscrire(page, phone(), "Rania", "Notif", "/compte");
+  const fold = page.locator("summary", { hasText: "Notifications sur ce téléphone" });
+  await expect(fold).toBeVisible();
+  // Base des tests : fournisseur « console », sans clé publique -> « Bientôt disponibles », aucun bouton d'activation
+  await expect(fold).toContainText("Bientôt disponibles");
+  await fold.click();
+  await expect(page.getByRole("button", { name: "Activer les notifications" })).toHaveCount(0);
+});

@@ -8,7 +8,7 @@ from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import get_settings
-from .routers import account, admin, auth, holds, public, shops, team
+from .routers import account, admin, auth, holds, public, push, shops, team
 from .services.translation import localize, wants_arabic
 
 app = FastAPI(
@@ -44,7 +44,7 @@ async def arabic_content(request: Request, call_next):
                     headers=headers, media_type="application/json")
 
 
-for r in (public.router, shops.router, holds.router, team.router, auth.router, account.router, admin.router):
+for r in (public.router, shops.router, holds.router, push.router, team.router, auth.router, account.router, admin.router):
     app.include_router(r, prefix="/api/v1")
 
 
@@ -107,3 +107,7 @@ def start_warmup() -> None:
         threading.Thread(target=warmup, name="dalil-warmup", daemon=True).start()
     else:
         READY.set()
+    hour = getattr(get_settings(), "push_daily_hour", -1)
+    if 0 <= hour <= 23:   # rappels du jour envoyés par l'API quand l'hébergement n'a pas de planificateur
+        from .notifications import start_daily_loop
+        start_daily_loop(hour)

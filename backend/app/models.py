@@ -220,6 +220,29 @@ class PlateReport(Base):
     resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
+class PushSubscription(Base):
+    """Téléphone (ou navigateur) d'un client qui accepte les notifications de DALIL (migration 0024). L'adresse
+    d'envoi et ses clés viennent du navigateur ; elles sont supprimées quand le service d'envoi les refuse."""
+    __tablename__ = "push_subscriptions"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    endpoint: Mapped[str] = mapped_column(String(600), unique=True)
+    p256dh: Mapped[str] = mapped_column(String(200))
+    auth: Mapped[str] = mapped_column(String(100))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    last_ok_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class NotificationSent(Base):
+    """Rappel déjà envoyé (« papiers:12:j7 », « prix:4:3500 ») : chaque rappel part une seule fois par client."""
+    __tablename__ = "notifications_sent"
+    __table_args__ = (UniqueConstraint("user_id", "key", name="uq_notification_user_key"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    key: Mapped[str] = mapped_column(String(120))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
 class OtpCode(Base):
     __tablename__ = "otp_codes"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)

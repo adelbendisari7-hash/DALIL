@@ -44,6 +44,10 @@ Cahier des charges complet : `docs/cahier-des-charges.md` (le relire pour toute 
 - `backend/app/services/shop_onboarding.py` : inscription des magasins (horaires et « ouvert maintenant », recherche d'adresse Nominatim, fiches proches à revendiquer, doublons) ; plan du côté magasin : `docs/plan-espace-magasin.md`.
 - `backend/app/services/media.py` : photos des produits et des devantures (JPEG seulement, métadonnées et position GPS retirées, `data/uploads/` hors git).
 - `backend/app/services/shop_stats.py` : statistiques du magasin (apparitions et vues une fois par client et par jour, contacts, demandes et délai, recherches à moins de 10 km), badge « Répond vite ».
+- `backend/app/services/fuel.py` et `expenses.py` : pleins et consommation réelle (plein à plein, hausse anormale) ; bilan des dépenses par voiture (carnet, papiers, pleins).
+- `backend/app/services/part_holds.py` (routeur `holds`) : pièce mise de côté (le magasin voit le prénom et un code de retrait, jamais le numéro).
+- `backend/app/services/push.py` (routeur `push`) et `backend/app/notifications.py` : notifications Web Push (envois immédiats ; rappels du jour `python -m app.notifications`, une seule fois chacun) ; clés : `python -m app.push_keys`.
+- `backend/app/services/garages.py` : aussi `roadside` (« En panne sur la route », page `/panne`) ; un dépanneur est un garage avec la spécialité `depannage`.
 - `backend/app/services/maintenance.py` : entretien des voitures du client (référentiel indicatif `data/seed/maintenance.json`, le carnet du constructeur fait foi).
 - `backend/app/services/garages.py` : spécialités des garages et classement des mécaniciens après un diagnostic.
 - `backend/app/services/recalls.py` : rappels des constructeurs (RappelConso) pour le modèle d'une voiture du client.

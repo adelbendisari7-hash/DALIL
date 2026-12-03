@@ -62,3 +62,13 @@ def my_shops(db: Session, user: User) -> list[tuple[Shop, str, list[str]]]:
 
 def log(db: Session, shop_id: int, user: User | None, action: str, target: str | None = None) -> None:
     db.add(ShopActivity(shop_id=shop_id, user_id=user.id if user else None, action=action, target=(target or "")[:200] or None))
+
+
+def recipients(db: Session, shop_id: int, perm: str) -> list[int]:
+    """Comptes à prévenir pour ce magasin : le gérant, et les employés actifs qui ont l'accès `perm`."""
+    shop = db.get(Shop, shop_id)
+    ids = [shop.owner_user_id] if shop and shop.owner_user_id else []
+    for m in db.scalars(select(ShopMember).where(ShopMember.shop_id == shop_id, ShopMember.status == "active")):
+        if perm in (m.permissions or []):
+            ids.append(m.user_id)
+    return ids

@@ -555,7 +555,9 @@
       "Cette demande a déjà changé : rechargez la page": "تغيّر هذا الطلب: أعد تحميل الصفحة",
       "Cette demande n'est plus en cours": "هذا الطلب لم يعد جاريًا",
       "Durée de 1 à 48 heures": "مدة من 1 إلى 48 ساعة",
-      "Vous avez déjà demandé de mettre cette pièce de côté": "سبق أن طلبت حجز هذه القطعة"
+      "Vous avez déjà demandé de mettre cette pièce de côté": "سبق أن طلبت حجز هذه القطعة",
+      "Aucun téléphone abonné aux notifications sur ce compte": "لا يوجد هاتف مشترك في الإشعارات على هذا الحساب",
+      "Les notifications ne sont pas encore disponibles": "الإشعارات غير متاحة بعد"
     }
   }
 }

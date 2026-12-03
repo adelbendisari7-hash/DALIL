@@ -1,7 +1,7 @@
 # DALIL : suivi du projet
 
 > À lire au début de chaque session. À mettre à jour à la fin de chaque étape, et chaque fois qu'une décision est prise.
-> Dernière mise à jour : 03/12/2026 (page « Mon compte » refaite) ; avant : 28/11/2026, troisième série (7 pistes : photo de demande, prix suivis, rappels constructeurs, « Votre semaine », mécaniciens, carnet transmis, démonstration de soutenance) et correctif du reclassement au démarrage ; le terrain est reporté.
+> Dernière mise à jour : 03/12/2026, quatrième série (7 pistes : pleins, dépenses, en panne sur la route, pièce mise de côté, demande sans offre, neuf ou occasion, notifications) ; plus tôt le même jour : page « Mon compte » refaite ; avant : 28/11/2026, troisième série (7 pistes : photo de demande, prix suivis, rappels constructeurs, « Votre semaine », mécaniciens, carnet transmis, démonstration de soutenance) et correctif du reclassement au démarrage ; le terrain est reporté.
 
 ## 1. Où on en est
 
@@ -43,6 +43,7 @@ Résultats sur les jeux écrits par l'équipe, qui sont biaisés en faveur du mo
 
 ## 3. Prochaines actions, dans l'ordre
 
+0. **Quatrième série terminée (03/12/2026)** : tout est testé et envoyé sur GitHub. La base passe à **0024** au prochain lancement. Pour **activer les notifications** sur l'hébergement : suivre `docs/plan-mise-en-ligne.md` (« Après l'ouverture ») : clés `python -m app.push_keys`, secrets, rappels du jour. Sur le terrain s'ajoutent les **dépanneurs** (garages avec la spécialité « Dépannage et remorquage », vérifiés comme les magasins) ; sans eux, la page « En panne sur la route » renvoie vers la gendarmerie (1055) et la police (17).
 0. **À faire au prochain lancement (utilisateur)** : relancer `DEMARRER-DALIL.bat`. La base passera de 0013 à **0018**, et le **reclassement de la recherche hybride** sera de nouveau actif : il ne se chargeait plus au démarrage depuis le chargement en parallèle (27/11), et DALIL tournait en mots-clés seuls sans rien afficher (corrigé le 28/11 ; `/health` dit désormais `models: {embedder, reranker}`). Liste de visite régénérée le 28/11 avec la colonne « Spécialités » (fait).
 0. **Mise en ligne préparée (28/11/2026)** : décisions de l'utilisateur attendues (tableau en tête de `docs/plan-mise-en-ligne.md` : hébergeur en Algérie recommandé, 4 cœurs et 12 Go, domaine, administrateur, date). Rien n'est acheté.
 0. **Reprise (session du 28/11/2026, troisième série terminée)** : tout est fait, testé et envoyé sur GitHub. À la reprise, **proposer à l'utilisateur** : (a) la mise en ligne (étape 12 : https, qui débloque les notifications envoyées par DALIL, la dictée, l'installation et le hors-ligne complet ; hébergement, sauvegardes, déclaration à l'ANPDP) ; (b) la traduction arabe ; (c) répéter la démonstration (`docs/demo-soutenance.md`). Remesurer les jeux de contrôle avec le reclassement réellement actif, puisque les mesures faites par le lanceur depuis le 27/11 l'étaient sans lui (celles d'`ml/evaluate.py` ne passent pas par le démarrage et ne sont pas touchées). Le terrain reste reporté ; il inclut maintenant la visite des 33 garages (spécialités).
@@ -94,8 +95,8 @@ Résultats sur les jeux écrits par l'équipe, qui sont biaisés en faveur du mo
 
 ## 4. Pour reprendre le travail
 
-- **Tests du backend** : `cd backend && .venv/Scripts/python -m pytest -q` (266 tests).
-- **Tests du site sur téléphone simulé** : `cd frontend && npx playwright test` (44 tests ; si DALIL tourne déjà, `E2E_API_PORT=8100 E2E_WEB_PORT=3100 npx playwright test`).
+- **Tests du backend** : `cd backend && .venv/Scripts/python -m pytest -q` (316 tests).
+- **Tests du site sur téléphone simulé** : `cd frontend && npx playwright test` (50 tests ; si DALIL tourne déjà, `E2E_API_PORT=8100 E2E_WEB_PORT=3100 npx playwright test`).
 - **Ouvrir le site sur un téléphone** : `DEMARRER-DALIL.bat` affiche l'adresse Wi-Fi du PC (fiche : `docs/test-telephone.md`).
 - **Tests du pipeline de données** : `cd backend && .venv/Scripts/python -m pytest -q ../data/pipeline/tests`.
 - **Servir le modèle affiné** :
@@ -187,3 +188,4 @@ Résultats sur les jeux écrits par l'équipe, qui sont biaisés en faveur du mo
 | 03/12/2026 | **Logo** : proposition 1 générée par Gemini (repère de carte en forme d'écrou) retenue et redessinée en SVG : hexagones réguliers, triangle jaune retiré, mot « DALIL » en Barlow ExtraBold (licence OFL) converti en tracés. Fichiers dans `frontend/public/` : `logo.svg` (fond clair), `logo-negatif.svg` (fond bleu), `logo-symbole.svg`, `logo-symbole-blanc.svg`, `icon.svg` (carré arrondi, zone sûre des icônes « maskable »), `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`. Manifeste, icône iPhone et cache du service worker (`dalil-shell-v2`) mis à jour ; le symbole remplace la pastille jaune de la barre du haut |
 | 03/12/2026 | **Logo bilingue** : `logo-bilingue.svg` et `logo-bilingue-negatif.svg` (`frontend/public/`) : « DALIL » et, dessous, « دليل » aligné à droite, en Cairo ExtraBold (licence OFL), lettres liées par HarfBuzz puis converties en tracés |
 | 03/12/2026 | **Remesure du modèle en service** (réglages du lanceur, copies isolées de la base et des vecteurs) avant et après les 6 fiches des voyants : « avant » = chiffres V2 du 27/11 au point près (les mesures d'`evaluate.py` sont donc restées valables) ; « après » : audit d'Oran 89/91 -> 91/93 %, contrôle L'Argus 42/65 -> 44/63 % (un cas gagné en top-1, un perdu en top-3), tout le reste identique. Pas de recul comme avec les 10 fiches du 26/11 : fiches gardées. Détail : `ml/README.md` (Remesure du 03/12/2026). |
+| 03/12/2026 | Quatrième série, 7 pistes, une par commit : **pleins** et consommation réelle (migration 0021, hausse de 20 % -> diagnostic proposé, pleins non transmis à la revente) ; **bilan des dépenses** (12 mois par poste, au km, mois par mois, par année) ; **en panne sur la route** (`/panne` : sécurité, 14 / 1055 / 17, position à partager, dépanneurs puis garages ouverts d'abord ; spécialité `depannage`, dépanneur [DÉMO] 24h/24) ; **pièce mise de côté** (migration 0022, prénom + code de retrait, jamais le numéro ; « Votre semaine ») ; **demande sans offre** (migration 0023 : chaque recherche garde le nombre d'offres à moins de 10 km ; recoupe en partie « pièces cherchées près de vous » de « Votre semaine », qui existait déjà) ; **neuf ou occasion** dans la comparaison des prix ; **notifications Web Push** (migration 0024, `pywebpush`, envois immédiats + `python -m app.notifications`, fournisseur « console » en local). Graphe mis à jour |

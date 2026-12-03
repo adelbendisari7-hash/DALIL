@@ -20,6 +20,13 @@ class Settings(BaseSettings):
     admin_phones: str = ""
     # Fournisseur SMS : "console" écrit le code dans le journal (développement).
     sms_provider: str = "console"
+    # Notifications envoyées par DALIL (Web Push) : « console » (gardées en mémoire, tests et développement) ou
+    # « webpush » (envoi réel, https obligatoire). Clés VAPID créées par `python -m app.push_keys`, jamais dans git.
+    push_provider: str = "console"
+    push_vapid_public_key: str = ""
+    push_vapid_private_key: str = ""
+    push_subject: str = ""   # adresse de contact exigée par les services d'envoi : « mailto:... » ou « https://... »
+    push_daily_hour: int = -1   # 0 à 23 : rappels du jour lancés par l'API à cette heure (Alger) ; -1 : par une commande
     # Code fixe pour les tests de bout en bout (Playwright). Ignoré sauf avec sms_provider = "console".
     otp_test_code: str = ""
 

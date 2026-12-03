@@ -13,3 +13,4 @@ psycopg2-binary>=2.9
 pgvector>=0.3
 numpy>=1.26
 pytest>=8
+pywebpush>=2.0
