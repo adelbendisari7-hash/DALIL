@@ -101,8 +101,10 @@ for (const scheme of ["light", "dark"] as const) {
       await page.request.post(`${BASE}/api/v1/me/vehicles/${car.id}/papers`, { headers, data: {
         kind: "controle", done_on: iso(-200), valid_until: iso(530), provider: "Centre de contrôle", price: 2500 } });
       await page.goto(`${BASE}/compte`);
+      await shot(page, "06f-compte-voiture", scheme);
       await page.getByRole("button", { name: "Papiers" }).click();
       await page.locator(".papers").waitFor();
+      await shot(page, "06g-compte-papiers-ouverts", scheme);
       await page.locator(".papers").screenshot({ path: `${OUT}/${scheme}-06d-papiers.png` });
       await page.goto(`${BASE}/`);
       await page.locator(".papers-banner").waitFor();

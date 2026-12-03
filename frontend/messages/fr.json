@@ -787,5 +787,22 @@
   "transfer.previewNoPrices": "Sans les prix payés (choix du vendeur).",
   "transfer.accept": "Reprendre la voiture et son carnet",
   "transfer.takenHint": "Vous venez d'acheter cette voiture ? Demandez au vendeur un code de transfert (Mon compte > Vendre), puis « Reprendre le carnet d'une voiture achetée ». Sinon, signalez-le à l'équipe DALIL.",
-  "alerts.title": "À faire pour vos voitures"
+  "alerts.title": "À faire pour vos voitures",
+  "account.section.activity": "Mon activité",
+  "account.section.settings": "Compte et sécurité",
+  "account.profile.hint": "Nom, e-mail, commune, langue",
+  "account.password.hint": "Changer de mot de passe",
+  "account.password.missing": "Aucun mot de passe : à choisir",
+  "car.gauges": "État de {car}",
+  "car.status.maint.due": "{n} à faire",
+  "car.status.maint.soon": "{n} bientôt",
+  "car.status.maint.noKm": "Kilométrage à indiquer",
+  "car.status.maint.ok": "Rien à prévoir",
+  "car.status.papers.days": "{doc} : {n} j",
+  "car.status.papers.expired": "{doc} : date dépassée",
+  "car.status.papers.many": "{n} à renouveler",
+  "car.status.papers.empty": "À renseigner",
+  "car.status.papers.ok": "En règle",
+  "car.status.recalls.some": "{n} à lire",
+  "car.status.recalls.none": "Aucun connu"
 }

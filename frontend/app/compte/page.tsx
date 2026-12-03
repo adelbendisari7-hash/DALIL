@@ -67,7 +67,6 @@ function ProfileForm({ user, onSaved }: { user: User; onSaved: (u: User) => void
           <input id="last_name" autoComplete="family-name" required maxLength={60} value={f.last_name} onChange={set("last_name")} />
         </div>
       </div>
-      <p className="help">{t("account.phone")} : <strong>{user.phone}</strong> ({t("account.phone.verified")})</p>
       <label htmlFor="email">{t("account.email")}{opt}</label>
       <input id="email" type="email" inputMode="email" autoComplete="email" maxLength={160} value={f.email} onChange={set("email")} />
       <label htmlFor="commune">{t("account.commune")}{opt}</label>
@@ -253,18 +252,100 @@ function CarForm({ car, onDone, onCancel }: { car: UserCar | null; onDone: () =>
   );
 }
 
+type Panel = "maint" | "papers" | "recalls" | "sell";
+type Level = "alert" | "warn" | "ok" | "none";
+
+/** État de chaque témoin d'une voiture, lu dans les données déjà renvoyées par /me/vehicles. */
+function gauges(c: UserCar): { panel: Panel; label: string; level: Level; status: string }[] {
+  const items = c.maintenance_items;
+  const due = items ? items.filter((i) => i.status === "due").length : (c.maintenance_due ?? 0);
+  const soon = items ? items.filter((i) => i.status === "soon").length : 0;
+  const maint: [Level, string] = due > 0 ? ["alert", t("car.status.maint.due", { n: due })]
+    : soon > 0 ? ["warn", t("car.status.maint.soon", { n: soon })]
+    : c.mileage_km == null ? ["none", t("car.status.maint.noKm")]
+    : ["ok", t("car.status.maint.ok")];
+
+  const alerts = [...(c.papers_alerts ?? [])].sort((a, b) => a.days_left - b.days_left);
+  const hasPapers = Boolean(c.papers?.controle || c.papers?.assurance);
+  let papers: [Level, string];
+  if (alerts.length > 1) {
+    papers = [alerts.some((a) => a.status !== "soon") ? "alert" : "warn", t("car.status.papers.many", { n: alerts.length })];
+  } else if (alerts.length === 1) {
+    const a = alerts[0];
+    const doc = t(`papers.${a.kind}`);
+    papers = [a.status === "soon" ? "warn" : "alert",
+      a.status === "expired" ? t("car.status.papers.expired", { doc }) : t("car.status.papers.days", { doc, n: a.days_left })];
+  } else papers = hasPapers ? ["ok", t("car.status.papers.ok")] : ["none", t("car.status.papers.empty")];
+
+  const nr = c.recalls_count ?? 0;
+  const recalls: [Level, string] = nr > 0 ? ["warn", t("car.status.recalls.some", { n: nr })] : ["ok", t("car.status.recalls.none")];
+  return [
+    { panel: "maint", label: t("maint.button"), level: maint[0], status: maint[1] },
+    { panel: "papers", label: t("papers.button"), level: papers[0], status: papers[1] },
+    { panel: "recalls", label: t("recalls.button"), level: recalls[0], status: recalls[1] },
+  ];
+}
+
+/** Une voiture : bandeau (nom, plaque, kilométrage), trois témoins qui ouvrent leur panneau, actions secondaires. */
+function CarDash({ c, open, setOpen, onEdit, onRemove, reload }: {
+  c: UserCar; open: Panel | null; setOpen: (p: Panel | null) => void; onEdit: () => void; onRemove: () => void; reload: () => void;
+}) {
+  const toggle = (p: Panel) => setOpen(open === p ? null : p);
+  const panelId = `car-panel-${c.id}`;
+  return (
+    <li className="car-dash" id={`voiture-${c.id}`}>
+      <div className="car-dash-head">
+        <div className="car-dash-id">
+          <h3 className="car-dash-name">{c.nickname || c.display}</h3>
+          {c.nickname && <span className="car-dash-model">{c.display}</span>}
+        </div>
+        <div className="car-dash-plate">
+          <span className="plate">{c.plate}</span>
+          {c.mileage_km != null && <span className="car-dash-km">{t("account.cars.km", { km: c.mileage_km.toLocaleString("fr-FR") })}</span>}
+        </div>
+      </div>
+      <div className="car-gauges" role="group" aria-label={t("car.gauges", { car: c.nickname || c.display })}>
+        {gauges(c).map((g) => (
+          <button key={g.panel} type="button" className={`gauge is-${g.level}`} aria-expanded={open === g.panel} aria-controls={panelId}
+            aria-labelledby={`g-${c.id}-${g.panel}`} aria-describedby={`gs-${c.id}-${g.panel}`} onClick={() => toggle(g.panel)}>
+            <span className="gauge-lamp" aria-hidden />
+            <span className="gauge-label" id={`g-${c.id}-${g.panel}`}>{g.label}</span>
+            <span className="gauge-status" id={`gs-${c.id}-${g.panel}`}>{g.status}</span>
+          </button>
+        ))}
+      </div>
+      {open && (
+        <div className="car-panel" id={panelId}>
+          {open === "maint" && <Maintenance car={c} onChange={reload} />}
+          {open === "papers" && <Papers car={c} onChange={reload} />}
+          {open === "recalls" && <Recalls car={c} />}
+          {open === "sell" && <TransferPanel car={c} />}
+        </div>
+      )}
+      <div className="car-dash-foot">
+        <button type="button" className="link-btn" onClick={onEdit}>{t("account.cars.edit")}</button>
+        <button type="button" className="link-btn" aria-expanded={open === "sell"} aria-controls={panelId} onClick={() => toggle("sell")}>
+          {t("transfer.button")}
+        </button>
+        <button type="button" className="link-btn is-danger" onClick={onRemove}>{t("account.cars.remove")}</button>
+      </div>
+    </li>
+  );
+}
+
 function Cars({ cars, reload, openUpkeep, openPapers, openRecalls }: { cars: UserCar[]; reload: () => void;
   openUpkeep?: number | null; openPapers?: number | null; openRecalls?: number | null }) {
   const [editing, setEditing] = useState<UserCar | "new" | null>(cars.length ? null : "new");
-  // Voiture dont le panneau « Entretien » est ouvert (?entretien=<id> : depuis le rappel de l'accueil)
-  const [upkeep, setUpkeep] = useState<number | null>(openUpkeep ?? null);
-  // Voiture dont le panneau « Papiers » (contrôle technique, assurance) est ouvert (?papiers=<id>)
-  const [papers, setPapers] = useState<number | null>(openPapers ?? null);
-  // Voiture dont le panneau « Rappels » est ouvert (?rappels=<id>)
-  const [recallsOpen, setRecallsOpen] = useState<number | null>(openRecalls ?? null);
-  // Voiture dont le panneau « Vendre » (carnet transmis à l'acheteur) est ouvert
-  const [selling, setSelling] = useState<number | null>(null);
+  // Un seul panneau ouvert à la fois ; ouvert d'emblée par ?entretien=, ?papiers= ou ?rappels= (rappels de l'accueil)
+  const initial: { car: number; panel: Panel } | null = openUpkeep ? { car: openUpkeep, panel: "maint" }
+    : openPapers ? { car: openPapers, panel: "papers" } : openRecalls ? { car: openRecalls, panel: "recalls" } : null;
+  const [open, setOpen] = useState(initial);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (initial) document.getElementById(`voiture-${initial.car}`)?.scrollIntoView({ block: "start" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function remove(c: UserCar) {
     if (!window.confirm(t("account.cars.remove.confirm"))) return;
@@ -275,57 +356,29 @@ function Cars({ cars, reload, openUpkeep, openPapers, openRecalls }: { cars: Use
       setError(errText(err));
     }
   }
+  const done = () => { setEditing(null); reload(); };
 
   return (
     <>
       {cars.length === 0 && editing === null && <p className="help">{t("account.cars.empty")}</p>}
-      <ul className="list">
-        {cars.map((c) => (
-          <li key={c.id} className="car" id={`voiture-${c.id}`}>
-            <span>
-              <strong>{c.nickname || c.display}</strong>
-              {c.nickname && <><br /><span className="meta">{c.display}</span></>}
-              <br />
-              <span className="plate">{c.plate}</span>
-              {c.mileage_km != null && <span className="meta"> · {t("account.cars.km", { km: c.mileage_km.toLocaleString("fr-FR") })}</span>}
-            </span>
-            <span className="actions" style={{ marginTop: 0 }}>
-              <button className="btn btn-ghost" aria-expanded={upkeep === c.id} onClick={() => setUpkeep(upkeep === c.id ? null : c.id)}>
-                {t("maint.button")}
-                {(c.maintenance_due ?? 0) > 0 && <span className="maint-count" aria-label={t("maint.dueCount", { n: c.maintenance_due ?? 0 })}>{c.maintenance_due}</span>}
-              </button>
-              <button className="btn btn-ghost" aria-expanded={papers === c.id} onClick={() => setPapers(papers === c.id ? null : c.id)}>
-                {t("papers.button")}
-                {(c.papers_alerts?.length ?? 0) > 0 && (
-                  <span className="maint-count" aria-label={t("papers.alertCount", { n: c.papers_alerts!.length })}>{c.papers_alerts!.length}</span>
-                )}
-              </button>
-              {(c.recalls_count ?? 0) > 0 && (
-                <button className="btn btn-ghost" aria-expanded={recallsOpen === c.id} onClick={() => setRecallsOpen(recallsOpen === c.id ? null : c.id)}>
-                  {t("recalls.button")}
-                  <span className="maint-count recall-count" aria-label={t("recalls.count", { n: c.recalls_count ?? 0 })}>{c.recalls_count}</span>
-                </button>
-              )}
-              <button className="btn btn-ghost" onClick={() => setEditing(c)}>{t("account.cars.edit")}</button>
-              <button className="btn btn-ghost" aria-expanded={selling === c.id} onClick={() => setSelling(selling === c.id ? null : c.id)}>{t("transfer.button")}</button>
-              <button className="btn btn-ghost" onClick={() => remove(c)}>{t("account.cars.remove")}</button>
-            </span>
-            {papers === c.id && <Papers car={c} onChange={reload} />}
-            {recallsOpen === c.id && <Recalls car={c} />}
-            {selling === c.id && <TransferPanel car={c} />}
-            {upkeep === c.id && <Maintenance car={c} onChange={reload} />}
+      <ul className="car-list">
+        {cars.map((c) => (editing !== "new" && editing?.id === c.id ? (
+          <li key={c.id} className="car-dash" id={`voiture-${c.id}`}>
+            <CarForm car={c} onDone={done} onCancel={() => setEditing(null)} />
           </li>
-        ))}
+        ) : (
+          <CarDash key={c.id} c={c} reload={reload} open={open?.car === c.id ? open.panel : null}
+            setOpen={(p) => setOpen(p ? { car: c.id, panel: p } : null)} onEdit={() => setEditing(c)} onRemove={() => remove(c)} />
+        )))}
       </ul>
       {error && <p className="err" role="alert">{error}</p>}
-      {editing ? (
-        <CarForm key={editing === "new" ? "new" : editing.id} car={editing === "new" ? null : editing}
-          onDone={() => { setEditing(null); reload(); }} onCancel={() => setEditing(null)} />
+      {editing === "new" ? (
+        <CarForm key="new" car={null} onDone={done} onCancel={() => setEditing(null)} />
       ) : (
         <div className="actions"><button className="btn" onClick={() => setEditing("new")}>{t("account.cars.add")}</button></div>
       )}
       {/* Une voiture achetée d'occasion : son carnet se reprend avec le code du vendeur (même sans autre voiture) */}
-      <div className="actions"><TakeOver onDone={() => { setEditing(null); reload(); }} /></div>
+      <div className="actions"><TakeOver onDone={done} /></div>
     </>
   );
 }
@@ -415,22 +468,51 @@ function Account() {
   }
   const complete = Boolean(user.first_name && user.last_name);
   const initials = ((user.first_name?.[0] ?? "") + (user.last_name?.[0] ?? "")).toUpperCase() || "?";
-  const carsCard = complete && (
-    <div className="card">
-      <h2 className="card-title">{t("account.cars")}</h2>
+  const carsSection = complete && (
+    <section className="acc-section" aria-labelledby="acc-cars">
+      <h2 id="acc-cars" className="acc-section-title">{t("account.cars")}</h2>
       {cars ? <Cars cars={cars} reload={loadCars} openUpkeep={params.get("entretien") ? Number(params.get("entretien")) : null}
           openPapers={params.get("papiers") ? Number(params.get("papiers")) : null}
           openRecalls={params.get("rappels") ? Number(params.get("rappels")) : null} /> : <p>{t("common.loading")}</p>}
       {welcome && next && next !== "/compte" && (
         <div className="actions"><button className="btn btn-primary btn-block" onClick={() => router.push(next)}>{t("account.continue")}</button></div>
       )}
-    </div>
+    </section>
   );
-  const profileCard = (
-    <div className="card">
-      <h2 className="card-title">{t("account.profile")}</h2>
-      <ProfileForm user={user} onSaved={setUser} />
-    </div>
+  // Profil replié une fois rempli : une ligne qui le résume, ouverte d'emblée tant que le prénom ou le nom manque
+  const profileSummary = user.email || t("account.profile.hint");
+  const settingsSection = (
+    <section className="acc-section" aria-labelledby="acc-settings">
+      <h2 id="acc-settings" className="acc-section-title">{t("account.section.settings")}</h2>
+      <div className="card acc-settings">
+        <details className="acc-fold" open={!complete}>
+          <summary>
+            <span><strong>{t("account.profile")}</strong><span className="meta">{profileSummary}</span></span>
+            <span className="chev" aria-hidden />
+          </summary>
+          <ProfileForm user={user} onSaved={setUser} />
+        </details>
+        <details className="acc-fold">
+          <summary>
+            <span><strong>{t("account.password")}</strong>
+              <span className="meta">{user.has_password === false ? t("account.password.missing") : t("account.password.hint")}</span></span>
+            <span className="chev" aria-hidden />
+          </summary>
+          <PasswordForm user={user} onSaved={() => setUser({ ...user, has_password: true })} />
+        </details>
+      </div>
+      <div className="actions" style={{ margin: "0 0 0.9rem" }}>
+        <button className="btn btn-ghost btn-block" onClick={() => { session.clear(); setUser(null); }}>{t("nav.logout")}</button>
+      </div>
+      <div className="card danger-zone">
+        <h3 className="card-title">{t("account.delete.title")}</h3>
+        <p className="help">{t("account.delete.text")}</p>
+        {error && <p className="err" role="alert">{error}</p>}
+        <div className="actions">
+          <button className="btn" onClick={remove}>{t("account.delete.button")}</button>
+        </div>
+      </div>
+    </section>
   );
   return (
     <section>
@@ -438,46 +520,32 @@ function Account() {
         <span className="avatar" aria-hidden>{initials}</span>
         <div>
           <h1>{welcome ? t("account.welcome.title") : t("account.title")}</h1>
-          <span className="meta">{[user.name, t(`account.role.${user.role}`)].filter(Boolean).join(" · ")}</span>
+          {user.name && <span className="account-name">{user.name}</span>}
+          <span className="meta">{t(`account.role.${user.role}`)}, {user.phone}</span>
         </div>
       </div>
       {welcome && <p className="lead">{complete ? t("account.welcome.cars") : t("account.welcome.text")}</p>}
 
-      {/* Juste après l'inscription, l'étape suivante (la voiture) passe en premier */}
-      {welcome && complete ? <>{carsCard}{profileCard}</> : <>{profileCard}{carsCard}</>}
+      {/* Tant que le profil n'est pas rempli, il passe en premier : c'est l'étape suivante */}
+      {!complete && settingsSection}
+      {carsSection}
 
-      <div className="card">
-        <h2 className="card-title">{t("requests.title")}</h2>
-        <p className="help" style={{ marginTop: 0 }}>{t("requests.accountHelp")}</p>
-        <div className="actions"><Link className="btn btn-ghost" href="/demandes">{t("requests.open")}</Link></div>
-      </div>
+      <section className="acc-section" aria-labelledby="acc-activity">
+        <h2 id="acc-activity" className="acc-section-title">{t("account.section.activity")}</h2>
+        <Link className="card acc-link" href="/demandes">
+          <span><strong>{t("requests.title")}</strong><span className="meta">{t("requests.accountHelp")}</span></span>
+          <span className="chev" aria-hidden />
+        </Link>
+        {complete && (
+          <div className="card">
+            <h3 className="card-title">{t("account.history")}</h3>
+            <History cars={cars ?? []} />
+          </div>
+        )}
+        <PriceWatches />
+      </section>
 
-      <PriceWatches />
-
-      {complete && (
-        <div className="card">
-          <h2 className="card-title">{t("account.history")}</h2>
-          <History cars={cars ?? []} />
-        </div>
-      )}
-
-      <div className="card">
-        <h2 className="card-title">{t("account.password")}</h2>
-        <PasswordForm user={user} onSaved={() => setUser({ ...user, has_password: true })} />
-      </div>
-
-      <div className="actions" style={{ marginBottom: "0.9rem" }}>
-        <button className="btn btn-ghost btn-block" onClick={() => { session.clear(); setUser(null); }}>{t("nav.logout")}</button>
-      </div>
-
-      <div className="card danger-zone">
-        <h2 className="card-title">{t("account.delete.title")}</h2>
-        <p className="help">{t("account.delete.text")}</p>
-        {error && <p className="err" role="alert">{error}</p>}
-        <div className="actions">
-          <button className="btn" onClick={remove}>{t("account.delete.button")}</button>
-        </div>
-      </div>
+      {complete && settingsSection}
     </section>
   );
 }
