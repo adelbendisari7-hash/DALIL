@@ -76,8 +76,8 @@ export default function TopBar() {
   useEffect(() => {
     if (!user || (user.role !== "shop_owner" && user.role !== "admin" && user.role !== "driver")) return setPending(0);
     let stop = false;
-    const read = () => api<{ pending: number }>("/part-requests/pending-count")
-      .then((r) => { if (!stop) setPending(r.pending); }).catch(() => undefined);
+    const read = () => api<{ pending: number; holds?: number }>("/part-requests/pending-count")
+      .then((r) => { if (!stop) setPending(r.pending + (r.holds ?? 0)); }).catch(() => undefined);
     read();
     const id = setInterval(read, 60_000);
     return () => { stop = true; clearInterval(id); };

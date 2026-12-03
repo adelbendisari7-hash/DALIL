@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { MyHolds } from "@/components/Holds";
 import ShopContact, { type ContactShop } from "@/components/ShopContact";
 import { api, requestStore, session } from "@/lib/api";
 import { t, locale, fmtDA } from "@/lib/i18n";
@@ -37,6 +38,7 @@ export default function MyRequests() {
     <section>
       <h1>{t("requests.title")}</h1>
       <p className="lead">{t("requests.lead")}</p>
+      {session.token() && <MyHolds />}
       {reqs.length === 0 && (
         <div className="card">
           <p>{t("requests.empty")}</p>

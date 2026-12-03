@@ -134,7 +134,18 @@ def weekly(db: Session, shop: Shop, now: datetime | None = None) -> dict:
                                                                             RequestResponse.responded_at.is_(None)))))
     stale = sum(1 for p in products if p.price is not None and
                 (p.price_confirmed_at is None or (now - _aware(p.price_confirmed_at)).days > PRICE_STALE_DAYS))
+    # Pièces mises de côté : demandées et retirées cette semaine, en attente de réponse maintenant
+    from ..models import PartHold
+    from .part_holds import refresh
+    holds = list(db.scalars(select(PartHold).where(PartHold.shop_id == shop.id, PartHold.created_at >= start - timedelta(days=7))))
+    for h in holds:
+        refresh(h, now)
+    week_holds = [h for h in holds if _aware(h.created_at) >= start]
+    cur["holds"] = len(week_holds)
+    prev["holds"] = len(holds) - len(week_holds)
     year, week, _ = now.isocalendar()
     return {"week": f"{year}-S{week:02d}", "from": start.date().isoformat(), "to": now.date().isoformat(),
             "current": cur, "previous": prev, "missing": missing[:5], "pending_requests": pending,
+            "pending_holds": sum(1 for h in holds if h.status == "pending"),
+            "collected_holds": sum(1 for h in week_holds if h.status == "collected"),
             "stale_prices": stale, "products": len(products), "fast_reply": fast_reply(db, shop.id, now)}

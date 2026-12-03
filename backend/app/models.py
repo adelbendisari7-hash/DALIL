@@ -440,6 +440,25 @@ class Product(Base):
     fitments: Mapped[list[ProductFitment]] = relationship(cascade="all, delete-orphan")
 
 
+class PartHold(Base):
+    """Pièce mise de côté (migration 0022) : le client demande à un magasin de lui garder un produit de son catalogue
+    jusqu'à une heure donnée ; le magasin confirme ou refuse, puis note « retirée » ou « pas venu ». Le magasin voit
+    le prénom du client et un code de retrait à 4 chiffres, jamais son numéro (services/part_holds.py)."""
+    __tablename__ = "part_holds"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    shop_id: Mapped[int] = mapped_column(ForeignKey("shops.id", ondelete="CASCADE"), index=True)
+    product_id: Mapped[int | None] = mapped_column(ForeignKey("products.id", ondelete="SET NULL"))
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    title: Mapped[str] = mapped_column(String(200))           # recopié du produit : la ligne survit à son retrait
+    price: Mapped[float | None] = mapped_column(Float)        # prix affiché au moment de la demande
+    code: Mapped[str] = mapped_column(String(4))
+    until: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    # pending|confirmed|refused|cancelled|collected|no_show|expired
+    status: Mapped[str] = mapped_column(String(20), default="pending", index=True)
+    answered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
 class PricePoint(Base):
     """Historique des prix (28/11/2026) : une ligne à chaque prix fixé ou changé dans un catalogue, et une ligne sans
     prix quand le produit est retiré ou n'a plus de prix. Écrite automatiquement (services/price_history.py)."""

@@ -2,6 +2,7 @@
 import dynamic from "next/dynamic";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { HoldButton } from "@/components/Holds";
 import ShopContact from "@/components/ShopContact";
 import { api, ApiError } from "@/lib/api";
 import { t, fmtDA } from "@/lib/i18n";
@@ -14,7 +15,7 @@ type Shop = {
   brands: { brand_id: number }[]; categories: { category_id: number }[];
   landmark: string | null; verified: boolean; open_status: { open: boolean; label: string } | null; photo_url: string | null; fast_reply?: boolean;
   reviews?: Reviews;
-  shop_type?: string; specialties?: string[];
+  shop_type?: string; specialties?: string[]; owner_user_id?: number | null;
 };
 type Reviews = { found: number; not_found: number; since: string | null;
   recent: { part: string | null; vehicle: string | null; date: string }[] };
@@ -128,6 +129,9 @@ export default function ShopPage() {
                   <span className="meta">{t(`shop.condition.${p.condition}`)}{p.in_stock ? "" : ` · ${t("shop.stock.out")}`}</span>
                 </span>
                 <strong className="product-side">{p.price ? `${fmtDA(p.price)}` : ""}</strong>
+                {p.in_stock && shop.owner_user_id != null && (
+                  <div className="product-hold"><HoldButton productId={p.id} shopId={shop.id} /></div>
+                )}
               </li>
             ))}
           </ul>

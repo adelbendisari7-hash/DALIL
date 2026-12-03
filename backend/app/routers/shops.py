@@ -15,6 +15,7 @@ from ..models import (
     DiagnosisSession,
     Feedback,
     PartCategory,
+    PartHold,
     PartRequest,
     Product,
     ProductFitment,
@@ -40,7 +41,7 @@ from ..schemas import (
 from ..security import client_hash, current_user, current_user_optional, feedback_limiter, normalize_phone, require_role
 from ..services.imports import import_products, product_template, read_table
 from ..services import shop_onboarding as onboarding
-from ..services import garages, price_history, shop_reviews, shop_stats
+from ..services import garages, part_holds, price_history, shop_reviews, shop_stats
 from ..services import shop_team as team
 from ..services.media import InvalidImage, storage
 from ..services.recommendation import RECOMMENDABLE_STATUSES, category_lineage, offers, recommend
@@ -574,10 +575,14 @@ def part_request_pending(db: Session = Depends(get_db), user: User = Depends(cur
     """Nombre de demandes en attente de réponse, pour le compteur de l'onglet « Magasin »."""
     shop_ids = [s.id for s, _, perms in team.my_shops(db, user) if "requests" in perms]
     if not shop_ids:
-        return {"pending": 0}
+        return {"pending": 0, "holds": 0}
     n = len(list(db.scalars(select(RequestResponse.request_id).where(RequestResponse.shop_id.in_(shop_ids),
                                                                      RequestResponse.available.is_(None)))))
-    return {"pending": n}
+    # Pièces à mettre de côté : en attente de réponse et pas encore expirées
+    holds = [part_holds.refresh(h) for h in db.scalars(select(PartHold).where(PartHold.shop_id.in_(shop_ids),
+                                                                                PartHold.status == "pending"))]
+    db.commit()
+    return {"pending": n, "holds": sum(1 for h in holds if h.status == "pending")}
 
 
 @router.get("/part-requests/inbox")

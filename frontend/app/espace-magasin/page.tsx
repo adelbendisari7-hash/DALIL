@@ -11,6 +11,7 @@ import type { Opening } from "@/components/HoursPicker";
 import { api, ApiError, session, type User } from "@/lib/api";
 import { t, locale } from "@/lib/i18n";
 import ShopWeekly from "@/components/ShopWeekly";
+import { ShopHolds } from "@/components/Holds";
 
 type Shop = Omit<ShopFormValue, "opening"> & {
   id: number; status: string; verified: boolean; photo_url: string | null;
@@ -231,6 +232,7 @@ function ShopAdmin({ shop, onChange }: { shop: Shop; onChange: () => void }) {
       </div>
       {msg && <p className="help" role="status">{msg}</p>}
 
+      {tab === "inbox" && <ShopHolds shopId={shop.id} />}
       {tab === "inbox" && (inbox.length ? (
         <div className="card">
           <ul className="list">

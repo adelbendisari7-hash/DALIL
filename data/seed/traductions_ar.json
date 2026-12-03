@@ -548,7 +548,14 @@
       "Ce numéro est déjà celui d'un autre magasin inscrit sur DALIL.": "هذا الرقم خاص بمحل آخر مسجل في DALIL.",
       "Une fiche existe déjà avec ce numéro : revendiquez-la plutôt que d'en créer une nouvelle.": "توجد بطاقة بهذا الرقم مسبقًا: اطلب ملكيتها بدل إنشاء بطاقة جديدة.",
       "Plein inconnu": "تعبئة غير معروفة",
-      "Un plein est déjà noté à ce kilométrage": "سبق تسجيل تعبئة عند هذا العدد من الكيلومترات"
+      "Un plein est déjà noté à ce kilométrage": "سبق تسجيل تعبئة عند هذا العدد من الكيلومترات",
+      "3 pièces mises de côté au plus en même temps : annulez-en une": "3 قطع محجوزة على الأكثر في الوقت نفسه: ألغِ واحدة",
+      "Ce magasin ne répond pas encore sur DALIL : appelez-le pour qu'il vous garde la pièce": "هذا المحل لا يرد بعد عبر دليل: اتصل به ليحجز لك القطعة",
+      "Ce produit n'est plus en stock dans ce magasin": "هذا المنتج لم يعد متوفرًا في هذا المحل",
+      "Cette demande a déjà changé : rechargez la page": "تغيّر هذا الطلب: أعد تحميل الصفحة",
+      "Cette demande n'est plus en cours": "هذا الطلب لم يعد جاريًا",
+      "Durée de 1 à 48 heures": "مدة من 1 إلى 48 ساعة",
+      "Vous avez déjà demandé de mettre cette pièce de côté": "سبق أن طلبت حجز هذه القطعة"
     }
   }
 }

@@ -1150,3 +1150,14 @@ html[lang="ar"] .card-title { font-weight: 700; }
 .roadside-call span { font-size: 0.75rem; font-weight: 400; }
 .roadside-steps { padding-inline-start: 1.25rem; margin: 0 0 1rem; }
 .roadside-steps li { margin: 0 0 0.5rem; line-height: 1.4; }
+
+/* Pièce mise de côté : bouton sous le produit, état, code de retrait */
+.list li.product-row:has(.product-hold) { flex-wrap: wrap; }
+.product-hold { flex-basis: 100%; }
+.hold-form { padding: 0.5rem 0 0; }
+.hold-done { margin: 0.25rem 0 0; }
+.hold-code { margin: 0.25rem 0 0; font-variant-numeric: tabular-nums; }
+.hold-pill.is-pending { background: color-mix(in srgb, var(--yellow) 30%, transparent); color: var(--ink); border-color: transparent; }
+.hold-pill.is-confirmed, .hold-pill.is-collected { background: var(--green-bg); color: var(--green); border-color: transparent; }
+.hold-pill.is-refused, .hold-pill.is-no_show { background: var(--red-bg); color: var(--red); border-color: transparent; }
+.shop-holds h2 { margin-top: 0; }

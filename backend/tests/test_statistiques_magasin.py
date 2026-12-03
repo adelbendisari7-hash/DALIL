@@ -65,7 +65,7 @@ def test_contacts_demandes_delai_et_comparaison(client, db):
     s = client.get(f"{API}/shops/{sid}/stats", headers=h).json()
     assert (s["current"]["calls"], s["current"]["whatsapp"], s["previous"]["calls"]) == (2, 1, 1)
     assert (s["current"]["requests"], s["current"]["answered"], s["current"]["response_minutes"]) == (3, 2, 20)
-    assert client.get(f"{API}/part-requests/pending-count", headers=h).json() == {"pending": 1}
+    assert client.get(f"{API}/part-requests/pending-count", headers=h).json() == {"pending": 1, "holds": 0}
 
 
 def test_ce_que_cherchent_les_clients_pres_de_chez_vous(client, db):

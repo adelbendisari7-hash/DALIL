@@ -17,7 +17,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .models import (Brand, ContactEvent, DiagnosisSession, Feedback, FuelFill, MaintenanceRecord, MaintenanceVisit,
-                     Model, PartCategory, PartRequest, PricePoint, PriceWatch, Product, RequestResponse, Shop, User, UserVehicle, VehicleDocument,
+                     Model, PartCategory, PartHold, PartRequest, PricePoint, PriceWatch, Product, RequestResponse, Shop, User, UserVehicle, VehicleDocument,
                      VehicleTransfer, VehicleVariant)
 from .security import hash_password
 from .services.shop_onboarding import hours_text
@@ -42,7 +42,8 @@ def _clear_user(db: Session, user: User) -> None:
     for rr in db.scalars(select(RequestResponse).where(RequestResponse.request_id.in_([r.id for r in reqs]))):
         db.delete(rr)
     db.flush()
-    for row in [*cars, *reqs, *db.scalars(select(PriceWatch).where(PriceWatch.user_id == user.id))]:
+    for row in [*cars, *reqs, *db.scalars(select(PriceWatch).where(PriceWatch.user_id == user.id)),
+                *db.scalars(select(PartHold).where(PartHold.user_id == user.id))]:
         db.delete(row)
     db.flush()
 

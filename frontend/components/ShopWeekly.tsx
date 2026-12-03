@@ -3,9 +3,10 @@ import { useEffect, useState } from "react";
 import { api, store } from "@/lib/api";
 import { t } from "@/lib/i18n";
 
-type Period = { impressions: number; views: number; calls: number; whatsapp: number; requests: number; answered: number };
+type Period = { impressions: number; views: number; calls: number; whatsapp: number; requests: number; answered: number; holds?: number };
 type Missing = { category_id: number; name: string; searches: number; sold: boolean; in_catalog: boolean };
 type Weekly = { week: string; current: Period; previous: Period; missing: Missing[]; pending_requests: number;
+  pending_holds?: number; collected_holds?: number;
   stale_prices: number; products: number; fast_reply: boolean };
 export type ShopTab = "inbox" | "catalog" | "stats" | "profile" | "team";
 
@@ -38,6 +39,7 @@ export default function ShopWeekly({ shopId, go }: { shopId: number; go: (tab: S
       : { text: t("weekly.notSold", { n: m.searches, part: m.name.toLowerCase() }), action: t("weekly.addFamily"), tab: "profile" });
   }
   if (w.pending_requests) todo.push({ text: t("weekly.pending", { n: w.pending_requests }), action: t("weekly.answer"), tab: "inbox" });
+  if (w.pending_holds) todo.push({ text: t("weekly.holds", { n: w.pending_holds }), action: t("weekly.answer"), tab: "inbox" });
   if (w.stale_prices) todo.push({ text: t("weekly.stale", { n: w.stale_prices }), action: t("weekly.confirm"), tab: "catalog" });
 
   return (
@@ -54,6 +56,7 @@ export default function ShopWeekly({ shopId, go }: { shopId: number; go: (tab: S
         <div><strong>{c.calls + c.whatsapp}</strong><span>{t("weekly.contacts")} ({delta(c.calls + c.whatsapp, p.calls + p.whatsapp)})</span></div>
         <div><strong>{c.requests}</strong><span>{t("weekly.requests")} ({delta(c.requests, p.requests)})</span></div>
       </div>
+      {(c.holds ?? 0) > 0 && <p className="help">{t("weekly.holdsDone", { n: c.holds ?? 0, m: w.collected_holds ?? 0 })}</p>}
       <p className="help" style={{ marginTop: 0 }}>{t("weekly.compare")}</p>
       {todo.length === 0 ? <p className="ok">{t("weekly.nothing")}</p> : (
         <ul className="upkeep-list weekly-todo">
