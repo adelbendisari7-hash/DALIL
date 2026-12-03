@@ -1,7 +1,7 @@
 // Service worker DALIL : application installable (F15) et listes consultables hors ligne.
-const SHELL = "dalil-shell-v2";
+const SHELL = "dalil-shell-v3";
 const DATA = "dalil-data-v1";
-const SHELL_URLS = ["/", "/pieces", "/manifest.webmanifest", "/icon.svg", "/logo-symbole-blanc.svg"];
+const SHELL_URLS = ["/", "/pieces", "/manifest.webmanifest", "/icon.svg", "/logo-symbole-blanc.svg", "/logo-symbole.svg"];
 // Listes de référence gardées pour la consultation hors ligne après un premier chargement.
 const CACHEABLE_API = ["/vehicles/", "/parts/categories", "/shops/recommend", "/shops?", "/geo/communes"];
 
@@ -45,7 +45,7 @@ self.addEventListener("push", (e) => {
     msg = { title: "DALIL", body: e.data ? e.data.text() : "" };
   }
   e.waitUntil(self.registration.showNotification(msg.title || "DALIL", {
-    body: msg.body || "", tag: msg.tag || undefined, icon: "/icon-192.png", badge: "/icon-192.png",
+    body: msg.body || "", tag: msg.tag || undefined, icon: "/icon-192.png", badge: "/badge-96.png",
     data: { url: msg.url || "/" },
   }));
 });

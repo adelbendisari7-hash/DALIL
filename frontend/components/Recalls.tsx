@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { api, store, type UserCar } from "@/lib/api";
 import { t, locale } from "@/lib/i18n";
+import Loading from "@/components/Logo";
 
 type Recall = { id: number; models: string; motif: string; risque: string | null; date: string | null; url: string | null;
   match: "generation" | "model" };
@@ -23,7 +24,7 @@ export default function Recalls({ car }: { car: UserCar }) {
       .catch(() => setData({ recalls: [], vin: null, source: "" }));
   }, [car.id]);
 
-  if (!data) return <p>{t("common.loading")}</p>;
+  if (!data) return <Loading />;
   return (
     <div className="maintenance recalls">
       <p className="notice" style={{ marginTop: 0 }}>{t("recalls.warning")}</p>

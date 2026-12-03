@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api, ApiError, type Paper, type UserCar } from "@/lib/api";
 import { downloadIcs } from "@/lib/ics";
 import { t, locale, fmtDA } from "@/lib/i18n";
+import Loading from "@/components/Logo";
 
 type Kind = "controle" | "assurance";
 const KINDS: Kind[] = ["controle", "assurance"];
@@ -128,7 +129,7 @@ export default function Papers({ car, onChange }: { car: UserCar; onChange: () =
     }, `dalil-${kind}-${car.plate.replace(/\W/g, "")}.ics`);
   }
 
-  if (!data) return <p>{t("common.loading")}</p>;
+  if (!data) return <Loading />;
   const blank = (kind: Kind, from: Paper | null): Draft => from
     ? { done_on: from.done_on ?? "", valid_until: from.valid_until, provider: from.provider ?? "", price: from.price != null ? String(from.price) : "", note: from.note ?? "" }
     : { done_on: today(), valid_until: "", provider: data.current[kind]?.provider ?? "", price: "", note: "" };

@@ -5,6 +5,7 @@ import { Suspense, useEffect, useState } from "react";
 import ShopContact from "@/components/ShopContact";
 import { api } from "@/lib/api";
 import { t } from "@/lib/i18n";
+import Loading from "@/components/Logo";
 
 type Garage = {
   id: number; name: string; commune: string | null; phone: string | null; whatsapp: string | null; is_demo: boolean;
@@ -45,12 +46,12 @@ function Garages() {
       <p className="lead">{t("garages.lead")}</p>
       {!me && (
         <div className="actions">
-          <button className="btn btn-ghost" onClick={locate} disabled={geo === "busy"}>{geo === "busy" ? t("shops.locating") : t("shops.locate")}</button>
+          <button className={`btn btn-ghost${geo === "busy" ? " is-busy" : ""}`} onClick={locate} disabled={geo === "busy"}>{geo === "busy" ? t("shops.locating") : t("shops.locate")}</button>
         </div>
       )}
       {geo === "denied" && <p className="help">{t("shops.locate.denied")}</p>}
       {error && <p className="err" role="alert">{error}</p>}
-      {!list && !error && <p>{t("common.loading")}</p>}
+      {!list && !error && <Loading />}
       {list && list.length === 0 && (
         <div className="card">
           <p style={{ marginTop: 0 }}>{t("garages.empty")}</p>
@@ -86,7 +87,7 @@ function Garages() {
 
 export default function GaragesPage() {
   return (
-    <Suspense fallback={<p>{t("common.loading")}</p>}>
+    <Suspense fallback={<Loading />}>
       <Garages />
     </Suspense>
   );

@@ -13,6 +13,7 @@ import { TakeOver, TransferPanel } from "@/components/Transfer";
 import VehiclePicker from "@/components/VehiclePicker";
 import { api, ApiError, lastDiagnosis, session, type User, type UserCar, type Vehicle } from "@/lib/api";
 import { chooseLang, getLang, isLang, locale, t } from "@/lib/i18n";
+import Loading from "@/components/Logo";
 
 type Commune = { id: number; nom_fr: string };
 type HistoryItem = {
@@ -471,7 +472,7 @@ function Account() {
     }
   }
 
-  if (!ready) return <p>{t("common.loading")}</p>;
+  if (!ready) return <Loading />;
   if (done) return (<section><h1>{t("account.title")}</h1><p className="ok" role="status">{t("account.deleted")}</p></section>);
   if (!user) {
     return (
@@ -489,7 +490,7 @@ function Account() {
       <h2 id="acc-cars" className="acc-section-title">{t("account.cars")}</h2>
       {cars ? <Cars cars={cars} reload={loadCars} openUpkeep={params.get("entretien") ? Number(params.get("entretien")) : null}
           openPapers={params.get("papiers") ? Number(params.get("papiers")) : null}
-          openRecalls={params.get("rappels") ? Number(params.get("rappels")) : null} /> : <p>{t("common.loading")}</p>}
+          openRecalls={params.get("rappels") ? Number(params.get("rappels")) : null} /> : <Loading />}
       {welcome && next && next !== "/compte" && (
         <div className="actions"><button className="btn btn-primary btn-block" onClick={() => router.push(next)}>{t("account.continue")}</button></div>
       )}

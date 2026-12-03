@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { locale, t } from "@/lib/i18n";
+import Loading from "@/components/Logo";
 
 type Help = {
   id: number; name: string; commune: string | null; phone: string | null; whatsapp: string | null; is_demo: boolean;
@@ -143,7 +144,7 @@ export default function Roadside() {
       ) : (
         <>
           <div className="actions">
-            <button type="button" className="btn" onClick={locate} disabled={geo === "busy"}>
+            <button type="button" className={`btn${geo === "busy" ? " is-busy" : ""}`} onClick={locate} disabled={geo === "busy"}>
               {geo === "busy" ? t("shops.locating") : t("roadside.locate")}
             </button>
           </div>
@@ -152,7 +153,7 @@ export default function Roadside() {
       )}
 
       {error && <p className="err" role="alert">{error}</p>}
-      {!data && !error && <p>{t("common.loading")}</p>}
+      {!data && !error && <Loading />}
       {data && (
         <>
           <HelpList items={data.towing} title={t("roadside.towing")} empty={t("roadside.towing.empty")} />

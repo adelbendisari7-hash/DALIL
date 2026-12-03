@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { LogoMark } from "@/components/Logo";
 import { api, session, type User } from "@/lib/api";
 import { chooseLang, getLang, t } from "@/lib/i18n";
 
@@ -48,12 +49,25 @@ export default function TopBar() {
   const [unseen, setUnseen] = useState(0);
   const [papers, setPapers] = useState(0);
   const [prices, setPrices] = useState(0);
+  // Une requête au serveur dure plus de 300 ms : l'écrou du logo tourne jusqu'à la fin de la dernière
+  const [loading, setLoading] = useState(false);
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const on = (e: Event) => {
+      const n = (e as CustomEvent<number>).detail;
+      clearTimeout(timer);
+      if (n > 0) timer = setTimeout(() => setLoading(true), 300);
+      else setLoading(false);
+    };
+    window.addEventListener("dalil-busy", on);
+    return () => { clearTimeout(timer); window.removeEventListener("dalil-busy", on); };
+  }, []);
 
   // Réponses de magasins pas encore lues (client connecté) : repère sur l'onglet Compte
   useEffect(() => {
     if (!user) return setUnseen(0);
     let stop = false;
-    const read = () => api<{ unseen: number }>("/me/part-requests/unseen")
+    const read = () => api<{ unseen: number }>("/me/part-requests/unseen", { background: true })
       .then((r) => { if (!stop) setUnseen(r.unseen); }).catch(() => undefined);
     read();
     const id = setInterval(read, 60_000);
@@ -65,7 +79,7 @@ export default function TopBar() {
   useEffect(() => {
     if (!user) { setPrices(0); return setPapers(0); }
     let stop = false;
-    const read = () => api<{ papers: number; prices?: number }>("/me/alerts")
+    const read = () => api<{ papers: number; prices?: number }>("/me/alerts", { background: true })
       .then((r) => { if (!stop) { setPapers(r.papers); setPrices(r.prices ?? 0); } }).catch(() => undefined);
     read();
     window.addEventListener("dalil-alerts", read);
@@ -76,7 +90,7 @@ export default function TopBar() {
   useEffect(() => {
     if (!user || (user.role !== "shop_owner" && user.role !== "admin" && user.role !== "driver")) return setPending(0);
     let stop = false;
-    const read = () => api<{ pending: number; holds?: number }>("/part-requests/pending-count")
+    const read = () => api<{ pending: number; holds?: number }>("/part-requests/pending-count", { background: true })
       .then((r) => { if (!stop) setPending(r.pending + (r.holds ?? 0)); }).catch(() => undefined);
     read();
     const id = setInterval(read, 60_000);
@@ -118,7 +132,8 @@ export default function TopBar() {
     <header className="topbar">
       {!online && <div className="offline" role="status">{t("common.offline")}</div>}
       <div className="topbar-inner">
-        <Link href="/" className="brand" aria-label={t("nav.home")}>
+        <Link href="/" className="brand" aria-label={t("nav.home")} aria-busy={loading}>
+          <LogoMark tone="white" spinning={loading} />
           {t("app.name")}
         </Link>
         {/* Changer de langue : le nom de l'autre langue, écrit dans cette langue */}

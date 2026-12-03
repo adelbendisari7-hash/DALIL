@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiError, type UserCar } from "@/lib/api";
 import { t, locale, fmtDA, fmtKm } from "@/lib/i18n";
+import Loading from "@/components/Logo";
 
 export type FuelRise = { last: number; usual: number; pct: number };
 type Fill = {
@@ -120,7 +121,7 @@ export default function Fuel({ car, onChange }: { car: UserCar; onChange: () => 
     }
   }
 
-  if (!data) return <p>{t("common.loading")}</p>;
+  if (!data) return <Loading />;
   const lastKm = data.fills[0]?.km;
   const blank: Draft = { done_on: today(), km: "", liters: "", price: "", full: true, station: data.fills[0]?.station ?? "" };
   const fromFill = (f: Fill): Draft => ({ done_on: f.done_on, km: String(f.km), liters: String(f.liters),

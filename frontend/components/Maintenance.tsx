@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiError, type UserCar } from "@/lib/api";
 import { t, locale, fmtDA, fmtKm } from "@/lib/i18n";
+import Loading from "@/components/Logo";
 
 type Item = {
   item: string; name: string; why: string; every_km: number; every_months: number;
@@ -174,7 +175,7 @@ export default function Maintenance({ car, onChange }: { car: UserCar; onChange:
     onChange();
   }
 
-  if (!items) return <p>{t("common.loading")}</p>;
+  if (!items) return <Loading />;
   return (
     <div className="maintenance">
       {car.mileage_km == null && <p className="notice">{t("maint.noMileage")}</p>}

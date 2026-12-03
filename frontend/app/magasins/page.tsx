@@ -9,6 +9,7 @@ import ShopContact from "@/components/ShopContact";
 import { api, ApiError, lastDiagnosis, requestStore, vehicleStore } from "@/lib/api";
 import { t, locale, fmtDA } from "@/lib/i18n";
 import { photoForm, shrinkPhoto } from "@/lib/photo";
+import Loading from "@/components/Logo";
 
 const ShopMap = dynamic(() => import("@/components/ShopMap"), { ssr: false });
 
@@ -129,7 +130,7 @@ function Shops() {
           <button aria-pressed={view === "map"} onClick={() => setView("map")}>{t("shops.map")}</button>
         </div>
         {!me && (
-          <button className="btn btn-ghost" onClick={locate} disabled={geo === "busy"}>
+          <button className={`btn btn-ghost${geo === "busy" ? " is-busy" : ""}`} onClick={locate} disabled={geo === "busy"}>
             {geo === "busy" ? t("shops.locating") : t("shops.locate")}
           </button>
         )}
@@ -142,7 +143,7 @@ function Shops() {
         </p>
       )}
       {error && <p className="err" role="alert">{error}</p>}
-      {!shops && !error && <p>{t("common.loading")}</p>}
+      {!shops && !error && <Loading />}
       {shops && (shops.length > 0 || cond !== "all") && view === "list" && (
         <div className="toggle sort-toggle" role="group" aria-label={t("shops.cond")}>
           {(["all", "neuf", "occasion"] as const).map((c) => (
@@ -228,7 +229,7 @@ function Shops() {
 
 export default function ShopsPage() {
   return (
-    <Suspense fallback={<p>{t("common.loading")}</p>}>
+    <Suspense fallback={<Loading />}>
       <Shops />
     </Suspense>
   );

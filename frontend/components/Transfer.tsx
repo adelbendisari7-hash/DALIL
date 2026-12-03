@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { api, ApiError, type UserCar } from "@/lib/api";
 import { t, locale, fmtKm } from "@/lib/i18n";
+import Loading from "@/components/Logo";
 
 type Pending = { id: number; status: string; include_prices: boolean; expires_at: string; code?: string };
 type Preview = { vehicle: string; mileage_km: number | null; visits: number; last_visit: string | null; controles: number;
@@ -38,7 +39,7 @@ export function TransferPanel({ car }: { car: UserCar }) {
     catch { window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener"); }
   }
 
-  if (pending === undefined) return <p>{t("common.loading")}</p>;
+  if (pending === undefined) return <Loading />;
   return (
     <div className="maintenance transfer">
       <p style={{ marginTop: 0 }}>{t("transfer.intro")}</p>

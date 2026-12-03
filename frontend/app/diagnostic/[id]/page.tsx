@@ -4,6 +4,7 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, ApiError, lastDiagnosis } from "@/lib/api";
 import { t, locale } from "@/lib/i18n";
+import Loading, { LogoMark } from "@/components/Logo";
 
 type Part = { category_id: number; slug: string; name: string };
 type Ref = { oem_ref: string; part_brand: string | null; level: number; source: string };
@@ -214,7 +215,7 @@ export default function DiagnosticResult() {
   }
 
   if (error) return <p className="err" role="alert">{error}</p>;
-  if (!r) return <p>{t("common.loading")}</p>;
+  if (!r) return <Loading />;
 
   return (
     <article>
@@ -228,7 +229,7 @@ export default function DiagnosticResult() {
       {(r.lights?.length ?? 0) > 0 && (
         <p className="meta">{t("result.lights")} {r.lights!.map((l) => t(`lights.${l.id}`) + (l.state === "clignote" ? ` (${t("lights.state.clignote").toLowerCase()})` : "")).join(", ")}</p>
       )}
-      {r.llm === "pending" && <p className="notice" role="status">{t("result.refining")}</p>}
+      {r.llm === "pending" && <p className="notice notice-loading" role="status"><LogoMark spinning />{t("result.refining")}</p>}
       {r.safety.do_not_drive && <div className="danger" role="alert">{r.safety.message}</div>}
 
       {r.dtc.length > 0 && (

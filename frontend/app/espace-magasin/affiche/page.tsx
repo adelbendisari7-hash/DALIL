@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { api } from "@/lib/api";
 import { t } from "@/lib/i18n";
+import Loading from "@/components/Logo";
 
 type Shop = { id: number; name: string; address: string | null; landmark: string | null; commune: string | null;
   hours: string | null; verified: boolean };
@@ -31,7 +32,7 @@ function Poster() {
     if (id) api<Shop>(`/shops/${id}`).then(setShop).catch(() => setShop(null));
   }, [id]);
 
-  if (!shop) return <p>{t("common.loading")}</p>;
+  if (!shop) return <Loading />;
   const url = `${origin}/magasins/${shop.id}`;
   const provisional = /localhost|127\.0\.0\.1|^http:\/\/(192\.168|10\.|172\.)/.test(origin);
   return (

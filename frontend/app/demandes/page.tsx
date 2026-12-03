@@ -5,6 +5,7 @@ import { MyHolds } from "@/components/Holds";
 import ShopContact, { type ContactShop } from "@/components/ShopContact";
 import { api, requestStore, session } from "@/lib/api";
 import { t, locale, fmtDA } from "@/lib/i18n";
+import Loading from "@/components/Logo";
 
 type Answer = { shop: ContactShop & { commune: string | null; verified?: boolean }; available: boolean; price: number | null; responded_at: string };
 type Req = { id: number; created_at: string; part: string | null; vehicle: string | null; category_id: number; variant_id: number | null;
@@ -33,7 +34,7 @@ export default function MyRequests() {
     })();
   }, []);
 
-  if (!reqs) return <p>{t("common.loading")}</p>;
+  if (!reqs) return <Loading />;
   return (
     <section>
       <h1>{t("requests.title")}</h1>

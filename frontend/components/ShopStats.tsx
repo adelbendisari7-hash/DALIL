@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { t } from "@/lib/i18n";
+import Loading from "@/components/Logo";
 
 type Period = {
   impressions: number; views: number; calls: number; whatsapp: number; requests: number; answered: number;
@@ -31,7 +32,7 @@ export default function ShopStats({ shopId, onEditProfile, onCatalog }: {
 }) {
   const [s, setS] = useState<Stats | null>(null);
   useEffect(() => { api<Stats>(`/shops/${shopId}/stats`).then(setS).catch(() => undefined); }, [shopId]);
-  if (!s) return <p>{t("common.loading")}</p>;
+  if (!s) return <Loading />;
   const c = s.current;
   const p = s.previous;
   const found = c.found_yes + c.found_no;

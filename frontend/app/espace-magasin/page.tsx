@@ -12,6 +12,7 @@ import { api, ApiError, session, type User } from "@/lib/api";
 import { t, locale } from "@/lib/i18n";
 import ShopWeekly from "@/components/ShopWeekly";
 import { ShopHolds } from "@/components/Holds";
+import Loading from "@/components/Logo";
 
 type Shop = Omit<ShopFormValue, "opening"> & {
   id: number; status: string; verified: boolean; photo_url: string | null;
@@ -53,7 +54,7 @@ export default function ShopSpace() {
     }
   }
 
-  if (!ready) return <p>{t("common.loading")}</p>;
+  if (!ready) return <Loading />;
   if (!user) {
     return (
       <section>
@@ -69,7 +70,7 @@ export default function ShopSpace() {
       </section>
     );
   }
-  if (shops === null) return <p>{t("common.loading")}</p>;
+  if (shops === null) return <Loading />;
 
   const pending = claims.filter((c) => c.status === "pending");
   return (

@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { api, type UserCar } from "@/lib/api";
 import { t, locale, fmtDA, fmtKm } from "@/lib/i18n";
+import Loading from "@/components/Logo";
 
 type ByKind = Partial<Record<Kind, number>>;
 type Kind = "carburant" | "entretien" | "reparations" | "assurance" | "controle";
@@ -48,7 +49,7 @@ export default function Expenses({ car }: { car: UserCar }) {
   }, [car.id]);
 
   if (failed) return <p className="err" role="alert">{t("common.error")}</p>;
-  if (!data) return <p>{t("common.loading")}</p>;
+  if (!data) return <Loading />;
   if (data.total === 0) return <div className="maintenance costs"><p className="help">{t("costs.empty")}</p></div>;
 
   const last = data.last_12;

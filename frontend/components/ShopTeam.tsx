@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { t, locale } from "@/lib/i18n";
+import Loading from "@/components/Logo";
 
 type Member = { user_id: number; name: string | null; phone: string | null; permissions: string[]; status: string };
 type Team = { manager: { name: string | null; phone: string }; members: Member[]; permissions: string[];
@@ -44,7 +45,7 @@ export default function ShopTeam({ shopId, onTransferred }: { shopId: number; on
   const toggle = (m: Member, p: string) =>
     patch(m, { permissions: m.permissions.includes(p) ? m.permissions.filter((x) => x !== p) : [...m.permissions, p] });
 
-  if (!team) return <p>{t("common.loading")}</p>;
+  if (!team) return <Loading />;
   return (
     <>
       {msg && <p className={msg.ok ? "ok" : "err"} role={msg.ok ? "status" : "alert"}>{msg.text}</p>}

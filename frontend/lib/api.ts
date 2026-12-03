@@ -72,7 +72,25 @@ export class ApiError extends Error {
   }
 }
 
-export async function api<T = unknown>(path: string, init: RequestInit & { json?: unknown } = {}): Promise<T> {
+/** Requêtes au serveur en cours (hors relèves de fond) : le logo de la barre du haut tourne tant qu'il en reste. */
+let inflight = 0;
+function busy(delta: number) {
+  inflight = Math.max(0, inflight + delta);
+  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("dalil-busy", { detail: inflight }));
+}
+export const busyCount = () => inflight;
+
+export async function api<T = unknown>(path: string, init: RequestInit & { json?: unknown; background?: boolean } = {}): Promise<T> {
+  if (init.background) return request<T>(path, init);
+  busy(1);
+  try {
+    return await request<T>(path, init);
+  } finally {
+    busy(-1);
+  }
+}
+
+async function request<T>(path: string, init: RequestInit & { json?: unknown; background?: boolean }): Promise<T> {
   const headers = new Headers(init.headers);
   const token = session.token();
   if (token) headers.set("Authorization", `Bearer ${token}`);
@@ -85,7 +103,8 @@ export async function api<T = unknown>(path: string, init: RequestInit & { json?
   }
   let res: Response;
   try {
-    res = await fetch(`${API}${path}`, { ...init, headers, body });
+    const { json: _json, background: _bg, ...rest } = init;
+    res = await fetch(`${API}${path}`, { ...rest, headers, body });
   } catch {
     throw new ApiError(0, "");
   }

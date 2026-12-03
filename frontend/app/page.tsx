@@ -10,6 +10,7 @@ import VoiceInput from "@/components/VoiceInput";
 import WarningLights, { type Light, type LightState, type LitLight } from "@/components/WarningLights";
 import { api, ApiError, lastDiagnosis, session, store, type LastDiagnosis, type UserCar, type Vehicle } from "@/lib/api";
 import { t, locale } from "@/lib/i18n";
+import Loading, { LogoMark } from "@/components/Logo";
 
 type Due = NonNullable<UserCar["maintenance_items"]>[number];
 function upkeepWhen(x: Due): string {
@@ -140,7 +141,7 @@ export default function Home() {
         <span className="roadside-entry-title">{t("roadside.entry")}</span>
         <span className="roadside-entry-help">{t("roadside.entry.help")}</span>
       </Link>
-      {warming && <p className="notice" role="status">{t("home.warming")}</p>}
+      {warming && <p className="notice notice-loading" role="status"><LogoMark spinning />{t("home.warming")}</p>}
 
       {/* Ce qui attend le client pour ses voitures, en une seule carte compacte : la description de la panne,
           tâche principale de l'accueil, reste près du haut de l'écran même avec plusieurs rappels */}
@@ -308,7 +309,8 @@ export default function Home() {
         <button className={`btn btn-primary btn-block${busy ? " is-busy" : ""}`} disabled={busy}>
           {busy ? t("home.submitting") : t("home.submit")}
         </button>
-        {busy && slow && <p className="help" role="status" style={{ textAlign: "center" }}>{t("home.slow")}</p>}
+        {/* Diagnostic en cours (3 à 8 s) : l'écrou du logo tourne ; au-delà de 3 s, on dit que ça avance */}
+        {busy && <Loading label={slow ? t("home.slow") : t("home.submitting")} />}
       </div>
 
       <div className="aside-link">

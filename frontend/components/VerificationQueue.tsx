@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { t } from "@/lib/i18n";
+import Loading from "@/components/Logo";
 
 type QShop = {
   id: number; name: string; phone: string | null; address: string | null; landmark: string | null; commune: string | null;
@@ -38,7 +39,7 @@ export default function VerificationQueue() {
   const tick = (id: number, k: string, v: boolean) => setChecks({ ...checks, [id]: { ...(checks[id] ?? {}), [k]: v } });
   const call = (phone: string | null) => phone && <a className="btn" href={`tel:${phone}`}>{t("admin.verify.call")} {phone}</a>;
 
-  if (!data) return <p>{t("common.loading")}</p>;
+  if (!data) return <Loading />;
   return (
     <>
       {msg && <p className="err" role="alert">{msg}</p>}

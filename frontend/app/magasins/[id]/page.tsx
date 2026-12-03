@@ -6,6 +6,7 @@ import { HoldButton } from "@/components/Holds";
 import ShopContact from "@/components/ShopContact";
 import { api, ApiError } from "@/lib/api";
 import { t, fmtDA } from "@/lib/i18n";
+import Loading from "@/components/Logo";
 
 const ShopMap = dynamic(() => import("@/components/ShopMap"), { ssr: false });
 
@@ -83,7 +84,7 @@ export default function ShopPage() {
   }, [id]);
 
   if (error) return <p className="err">{error}</p>;
-  if (!shop) return <p>{t("common.loading")}</p>;
+  if (!shop) return <Loading />;
   const name = (list: Named[], i: number) => list.find((x) => x.id === i)?.name;
   const specialtyName = Object.fromEntries(specialties.map((s) => [s.slug, s.name]));
 

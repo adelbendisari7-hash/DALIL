@@ -1161,3 +1161,42 @@ html[lang="ar"] .card-title { font-weight: 700; }
 .hold-pill.is-confirmed, .hold-pill.is-collected { background: var(--green-bg); color: var(--green); border-color: transparent; }
 .hold-pill.is-refused, .hold-pill.is-no_show { background: var(--red-bg); color: var(--red); border-color: transparent; }
 .shop-holds h2 { margin-top: 0; }
+
+/* --- Logo animé : tout chargement se voit sur l'écrou du logo ---------------------------------------------------
+   L'écrou tourne d'un sixième de tour (l'hexagone retombe sur lui-même) puis marque un temps : une clé qui serre.
+   Mouvement amorti, sans rebond ; arrêté si l'utilisateur réduit les animations (le texte reste). */
+.logo-mark { display: block; overflow: visible; }
+.logo-nut { transform-box: view-box; transform-origin: 0 0; }
+.logo-mark.is-spinning .logo-nut { animation: nut-turn 900ms var(--ease) infinite; }
+@keyframes nut-turn { 0% { transform: rotate(0deg); } 62%, 100% { transform: rotate(60deg); } }
+:root[dir="rtl"] .logo-mark.is-spinning .logo-nut { animation-name: nut-turn-rtl; }
+@keyframes nut-turn-rtl { 0% { transform: rotate(0deg); } 62%, 100% { transform: rotate(-60deg); } }
+
+.loading { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.75rem;
+  padding: 2rem 1rem; color: var(--steel); opacity: 0; animation: loading-in var(--base) var(--ease-out) 150ms forwards; }
+.loading .logo-mark { width: 36px; height: 48px; }
+.loading-lg { min-height: 50vh; }
+.loading-lg .logo-mark { width: 54px; height: 72px; }
+.loading-label { font-size: var(--step--1); }
+@keyframes loading-in { to { opacity: 1; } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .loading { --logo-pin: #e8eef5; } }
+
+/* Barre du haut : le symbole du logo, dont l'écrou tourne pendant qu'une requête au serveur dure */
+.brand::before { content: none; }
+.brand .logo-mark { width: 19px; height: 26px; }
+
+/* Bouton occupé : petit écrou qui tourne, à la couleur du texte du bouton */
+.btn.is-busy::after {
+  border: 0; border-radius: 0; width: 18px; height: 18px; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-64 -64 128 128'%3E%3Cpath fill-rule='evenodd' d='M0 -60 L51.96 -30 L51.96 30 L0 60 L-51.96 30 L-51.96 -30 Z M0 -30 L25.98 -15 L25.98 15 L0 30 L-25.98 15 L-25.98 -15 Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-64 -64 128 128'%3E%3Cpath fill-rule='evenodd' d='M0 -60 L51.96 -30 L51.96 30 L0 60 L-51.96 30 L-51.96 -30 Z M0 -30 L25.98 -15 L25.98 15 L0 30 L-25.98 15 L-25.98 -15 Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  animation: nut-turn 900ms var(--ease) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-mark.is-spinning .logo-nut, .btn.is-busy::after { animation: none; }
+  .loading { animation-duration: 1ms; }
+}
+.notice-loading { display: flex; align-items: center; gap: 0.75rem; }
+.notice-loading .logo-mark { width: 18px; height: 24px; flex: none; }
+.submit-zone .loading { padding: 1rem 0 0; }
