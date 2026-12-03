@@ -181,13 +181,17 @@ def main() -> None:
         # cas marqués « controle » : jeu de contrôle privé (data/test_prive/), jamais dans les exemples d'entraînement
         ctl_path = ROOT / "data" / "test_prive" / f"{ver_dir}_controle.jsonl"
         n = 0
-        ctl_rows = []
+        ctl_rows, large_rows = [], []
         with out.open("w", encoding="utf-8") as f:
             for line in src.read_text(encoding="utf-8").split(chr(10)):
                 if line.strip():
                     r = json.loads(line)
                     c = want.get(r["id"])
                     if not c:
+                        continue
+                    if c.get("controle") == "large":   # grand jeu de contrôle (ml/verifier_causes.py, 03/12/2026)
+                        large_rows.append({"id": f"{ver_dir[:3]}L{len(large_rows) + 1:03d}", "source_id": r["id"],
+                                           "text": r["text"], "expect": [c["part"]], "fault": c["fault"]})
                         continue
                     if c.get("controle"):
                         ctl_rows.append({"id": f"{ver_dir[:3]}c{len(ctl_rows) + 1:03d}", "source_id": r["id"],
@@ -200,6 +204,10 @@ def main() -> None:
             ctl_path.parent.mkdir(parents=True, exist_ok=True)
             ctl_path.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in ctl_rows), encoding="utf-8")
             print(f"{len(ctl_rows)} cas de contrôle -> {ctl_path}")
+        if large_rows:
+            large_path = ROOT / "data" / "test_prive" / f"{ver_dir}_controle_large.jsonl"
+            large_path.write_text("".join(json.dumps(x, ensure_ascii=False) + chr(10) for x in large_rows), encoding="utf-8")
+            print(f"{len(large_rows)} cas du grand contrôle -> {large_path}")
         print(f"{n} exemples vérifiés -> {out}")
         return
     banned = {json.loads(l)["source_id"] for p in TESTS for l in p.read_text(encoding="utf-8").split(chr(10)) if l.strip()}
