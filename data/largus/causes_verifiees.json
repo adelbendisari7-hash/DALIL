@@ -1394,6 +1394,36 @@
    "part": "fusibles-cosses",
    "fault": "faux-contact-electrique",
    "controle": "large"
+  },
+  {
+   "id": "largus_forum:180589",
+   "part": "boitier-prechauffage",
+   "fault": "boitier-prechauffage-hs"
+  },
+  {
+   "id": "largus_forum:341248",
+   "part": "boitier-prechauffage",
+   "fault": "boitier-prechauffage-hs"
+  },
+  {
+   "id": "largus_forum:205536",
+   "part": "boitier-prechauffage",
+   "fault": "boitier-prechauffage-hs"
+  },
+  {
+   "id": "largus_forum:182540",
+   "part": "filtre-carburant",
+   "fault": "filtre-gazole-prise-air"
+  },
+  {
+   "id": "largus_forum:345209",
+   "part": "filtre-carburant",
+   "fault": "filtre-gazole-prise-air"
+  },
+  {
+   "id": "largus_forum:247582",
+   "part": "filtre-carburant",
+   "fault": "filtre-gazole-prise-air"
   }
  ],
  "examines": [
@@ -1895,6 +1925,48 @@
   "largus_forum:233855",
   "largus_forum:182852",
   "largus_forum:215618",
-  "largus_forum:26015"
+  "largus_forum:26015",
+  "largus_forum:235664",
+  "largus_forum:286089",
+  "largus_forum:309982",
+  "largus_forum:5708",
+  "largus_forum:258487",
+  "largus_forum:254416",
+  "largus_forum:247554",
+  "largus_forum:366806",
+  "largus_forum:341248",
+  "largus_forum:81571",
+  "largus_forum:221344",
+  "largus_forum:256160",
+  "largus_forum:205536",
+  "largus_forum:335173",
+  "largus_forum:252533",
+  "largus_forum:305138",
+  "largus_forum:9740",
+  "largus_forum:256031",
+  "largus_forum:111927",
+  "largus_forum:378268",
+  "largus_forum:366217",
+  "largus_forum:179410",
+  "largus_forum:309105",
+  "largus_forum:207920",
+  "largus_forum:182540",
+  "largus_forum:495574",
+  "largus_forum:152147",
+  "largus_forum:11286",
+  "largus_forum:239025",
+  "largus_forum:269064",
+  "largus_forum:13581",
+  "largus_forum:237334",
+  "largus_forum:142662",
+  "largus_forum:177146",
+  "largus_forum:282772",
+  "largus_forum:81784",
+  "largus_forum:227621",
+  "largus_forum:130430",
+  "largus_forum:288813",
+  "largus_forum:345209",
+  "largus_forum:190408",
+  "largus_forum:247582"
  ]
 }

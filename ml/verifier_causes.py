@@ -82,7 +82,8 @@ def score(solution: str) -> int:
 NOUVELLES = {"fusibles-cosses", "filtre-carburant", "sonde-temperature", "boitier-prechauffage", "volant-moteur"}
 
 
-def tirer(source: str, n: int, graine: int, nouvelles: bool = False, reexaminer: bool = False) -> Path:
+def tirer(source: str, n: int, graine: int, nouvelles: bool = False, reexaminer: bool = False,
+          pieces: set[str] | None = None) -> Path:
     """`nouvelles` : seulement les discussions dont la solution cite une pièce des pannes types ajoutées le 03/12/2026 ;
     `reexaminer` : y compris celles déjà lues et rejetées (elles l'avaient été faute de panne type)."""
     banned = {json.loads(l)["source_id"] for p in TESTS for l in p.read_text(encoding="utf-8").split(chr(10)) if l.strip()}
@@ -101,13 +102,15 @@ def tirer(source: str, n: int, graine: int, nouvelles: bool = False, reexaminer:
         cands = categories_fr(sol)
         if nouvelles and not NOUVELLES & set(cands):
             continue
+        if pieces and not pieces & set(cands):
+            continue
         if cands:
             pool.append({"id": r["id"], "question": " ".join(r["text"].split())[:450], "solution": excerpt(sol),
                          "candidats": cands[:5], "score": score(sol)})
     random.Random(graine).shuffle(pool)
     pool.sort(key=lambda x: -x["score"])   # stable : hasard à score égal
     LOTS.mkdir(parents=True, exist_ok=True)
-    tag = f"g{graine}" + ("n" if nouvelles else "")
+    tag = f"g{graine}" + ("n" if nouvelles else "") + ("p" if pieces else "")
     k = len(list(LOTS.glob(f"{source}_{tag}_*.jsonl")))
     out = LOTS / f"{source}_{tag}_{k:03d}.jsonl"
     out.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in pool[:n]), encoding="utf-8")
@@ -172,6 +175,7 @@ def main() -> None:
     t.add_argument("--graine", type=int, default=1)
     t.add_argument("--nouvelles", action="store_true", help="pièces des 5 pannes types ajoutées le 03/12/2026")
     t.add_argument("--reexaminer", action="store_true", help="reprendre aussi les discussions déjà lues et rejetées")
+    t.add_argument("--pieces", default="", help="pièces voulues, séparées par des virgules (ex. volant-moteur,sonde-temperature)")
     a = sub.add_parser("afficher")
     a.add_argument("lot", type=Path)
     a.add_argument("--de", type=int, default=1)
@@ -183,7 +187,7 @@ def main() -> None:
     sub.add_parser("bilan")
     args = ap.parse_args()
     if args.cmd == "tirer":
-        tirer(args.source, args.n, args.graine, args.nouvelles, args.reexaminer)
+        tirer(args.source, args.n, args.graine, args.nouvelles, args.reexaminer, set(filter(None, args.pieces.split(","))) or None)
     elif args.cmd == "afficher":
         afficher(args.lot, args.de, args.a)
     elif args.cmd == "enregistrer":

@@ -1703,6 +1703,106 @@
    "part": "capteur-vilebrequin",
    "fault": "capteur-vilebrequin-hs",
    "controle": "large"
+  },
+  {
+   "id": "techniconnexion:46148",
+   "part": "capteur-vilebrequin",
+   "fault": "capteur-vilebrequin-hs"
+  },
+  {
+   "id": "techniconnexion:20693",
+   "part": "boitier-prechauffage",
+   "fault": "boitier-prechauffage-hs"
+  },
+  {
+   "id": "techniconnexion:22264",
+   "part": "volant-moteur",
+   "fault": "volant-bimasse-use"
+  },
+  {
+   "id": "techniconnexion:631",
+   "part": "boitier-prechauffage",
+   "fault": "boitier-prechauffage-hs"
+  },
+  {
+   "id": "techniconnexion:29833",
+   "part": "sonde-temperature",
+   "fault": "sonde-temperature-hs"
+  },
+  {
+   "id": "techniconnexion:9763",
+   "part": "boitier-prechauffage",
+   "fault": "boitier-prechauffage-hs"
+  },
+  {
+   "id": "techniconnexion:12167",
+   "part": "sonde-temperature",
+   "fault": "sonde-temperature-hs"
+  },
+  {
+   "id": "techniconnexion:27163",
+   "part": "volant-moteur",
+   "fault": "volant-bimasse-use"
+  },
+  {
+   "id": "techniconnexion:6933",
+   "part": "boitier-prechauffage",
+   "fault": "boitier-prechauffage-hs"
+  },
+  {
+   "id": "techniconnexion:8053",
+   "part": "sonde-temperature",
+   "fault": "sonde-temperature-hs"
+  },
+  {
+   "id": "techniconnexion:29639",
+   "part": "filtre-carburant",
+   "fault": "filtre-gazole-prise-air"
+  },
+  {
+   "id": "techniconnexion:21872",
+   "part": "filtre-carburant",
+   "fault": "filtre-gazole-prise-air"
+  },
+  {
+   "id": "techniconnexion:20688",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique"
+  },
+  {
+   "id": "techniconnexion:28600",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique"
+  },
+  {
+   "id": "techniconnexion:22723",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique"
+  },
+  {
+   "id": "techniconnexion:20886",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique"
+  },
+  {
+   "id": "techniconnexion:37049",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique"
+  },
+  {
+   "id": "techniconnexion:12832",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique"
+  },
+  {
+   "id": "techniconnexion:29131",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique"
+  },
+  {
+   "id": "techniconnexion:1019",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique"
   }
  ],
  "examines": [
@@ -2403,6 +2503,85 @@
   "techniconnexion:40255",
   "techniconnexion:12548",
   "techniconnexion:25036",
-  "techniconnexion:19736"
+  "techniconnexion:19736",
+  "techniconnexion:17093",
+  "techniconnexion:46148",
+  "techniconnexion:12430",
+  "techniconnexion:18497",
+  "techniconnexion:22264",
+  "techniconnexion:29833",
+  "techniconnexion:17380",
+  "techniconnexion:9763",
+  "techniconnexion:26363",
+  "techniconnexion:12167",
+  "techniconnexion:27163",
+  "techniconnexion:6933",
+  "techniconnexion:22457",
+  "techniconnexion:47219",
+  "techniconnexion:35887",
+  "techniconnexion:39074",
+  "techniconnexion:41076",
+  "techniconnexion:11026",
+  "techniconnexion:47353",
+  "techniconnexion:47146",
+  "techniconnexion:36098",
+  "techniconnexion:14888",
+  "techniconnexion:40497",
+  "techniconnexion:13490",
+  "techniconnexion:12013",
+  "techniconnexion:43469",
+  "techniconnexion:34147",
+  "techniconnexion:47171",
+  "techniconnexion:28113",
+  "techniconnexion:8151",
+  "techniconnexion:18380",
+  "techniconnexion:8053",
+  "techniconnexion:47506",
+  "techniconnexion:11616",
+  "techniconnexion:8419",
+  "techniconnexion:43731",
+  "techniconnexion:16168",
+  "techniconnexion:22525",
+  "techniconnexion:36856",
+  "techniconnexion:26616",
+  "techniconnexion:15548",
+  "techniconnexion:45718",
+  "techniconnexion:24752",
+  "techniconnexion:34376",
+  "techniconnexion:29639",
+  "techniconnexion:44191",
+  "techniconnexion:12953",
+  "techniconnexion:7068",
+  "techniconnexion:42000",
+  "techniconnexion:19708",
+  "techniconnexion:428",
+  "techniconnexion:7790",
+  "techniconnexion:41519",
+  "techniconnexion:9967",
+  "techniconnexion:46768",
+  "techniconnexion:39290",
+  "techniconnexion:35608",
+  "techniconnexion:33184",
+  "techniconnexion:47147",
+  "techniconnexion:25309",
+  "techniconnexion:26374",
+  "techniconnexion:48849",
+  "techniconnexion:21872",
+  "techniconnexion:24193",
+  "techniconnexion:6906",
+  "techniconnexion:20608",
+  "techniconnexion:20688",
+  "techniconnexion:28600",
+  "techniconnexion:41483",
+  "techniconnexion:22723",
+  "techniconnexion:20886",
+  "techniconnexion:33670",
+  "techniconnexion:33680",
+  "techniconnexion:8565",
+  "techniconnexion:37049",
+  "techniconnexion:12832",
+  "techniconnexion:48002",
+  "techniconnexion:29131",
+  "techniconnexion:1019"
  ]
 }
