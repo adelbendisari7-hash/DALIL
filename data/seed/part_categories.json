@@ -21,7 +21,8 @@
     {"slug": "allumage", "name_fr": "Allumage et préchauffage", "name_ar": "الإشعال", "synonyms": ["allumage"], "children": [
       {"slug": "bougies-allumage", "name_fr": "Bougies d'allumage", "pilot": true, "synonyms": ["bougie", "bougies", "bougie allumage"]},
       {"slug": "bobine-allumage", "name_fr": "Bobine d'allumage", "pilot": true, "synonyms": ["bobine", "bobines", "crayon bobine"]},
-      {"slug": "bougies-prechauffage", "name_fr": "Bougies de préchauffage", "synonyms": ["bougies prechauffage", "préchauffage", "prechauffage", "bougie de préchauffage"]}
+      {"slug": "bougies-prechauffage", "name_fr": "Bougies de préchauffage", "synonyms": ["bougies prechauffage", "préchauffage", "prechauffage", "bougie de préchauffage"]},
+      {"slug": "boitier-prechauffage", "name_fr": "Boîtier de préchauffage (relais)", "synonyms": ["boitier de prechauffage", "boîtier de préchauffage", "boitier prechauffage", "relais de prechauffage", "relais de préchauffage", "relais prechauffage", "module de prechauffage", "boitier de pre chauffage"]}
     ]},
     {"slug": "distribution", "name_fr": "Distribution et courroies", "name_ar": "التوزيع", "synonyms": ["courroie", "courroies"], "children": [
       {"slug": "kit-distribution", "name_fr": "Kit de distribution", "pilot": true, "synonyms": ["courroie de distribution", "distribution", "kit distribution", "chaine de distribution"]},
@@ -66,6 +67,7 @@
     ]},
     {"slug": "electricite", "name_fr": "Électricité et charge", "name_ar": "الكهرباء", "synonyms": ["électricité", "electricite", "électrique"], "children": [
       {"slug": "batterie", "name_fr": "Batterie", "pilot": true, "synonyms": ["batterie", "baterie", "accu"]},
+      {"slug": "fusibles-cosses", "name_fr": "Fusibles, relais, cosses et fils de masse", "synonyms": ["fusible", "fusibles", "porte fusible", "platine porte fusible", "boite a fusibles", "boîte à fusibles", "cosse", "cosses", "cosse de batterie", "tresse de masse", "cable de masse", "câble de masse", "fil de masse", "faux contact", "mauvais contact", "masse"]},
       {"slug": "contacteur-tournant", "name_fr": "Contacteur tournant (ressort spiral d'airbag)", "synonyms": ["contacteur tournant", "ressort spiral", "airbag", "nappe airbag", "spirale airbag"]},
       {"slug": "alternateur", "name_fr": "Alternateur", "pilot": true, "synonyms": ["alternateur", "alterno", "régulateur alternateur"]},
       {"slug": "demarreur", "name_fr": "Démarreur", "pilot": true, "synonyms": ["demarreur", "démarreur", "solenoide"]},

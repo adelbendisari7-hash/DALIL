@@ -147,7 +147,22 @@
      "parts": {"capteur-angle-volant": 1.0, "capteur-abs": 0.3}},
     {"slug": "fap-colmate", "name_fr": "Filtre à particules colmaté", "system": "echappement", "severity": "moyenne", "do_not_drive": false, "fuel": "diesel",
      "description": "Voyant FAP allumé, perte de puissance, mode dégradé, après beaucoup de petits trajets en ville : le filtre à particules est plein et ne se régénère plus.",
-     "parts": {"catalyseur": 1.0}}
+     "parts": {"catalyseur": 1.0}},
+    {"slug": "faux-contact-electrique", "name_fr": "Fusible, masse ou faux contact électrique", "system": "electricite", "severity": "moyenne",
+     "description": "Équipements qui s'arrêtent d'un coup ou par intermittence (clignotants, radio, compteur, essuie-glaces), voyants qui s'éteignent, plus rien au tour de clé ou démarrage aléatoire : avant d'acheter une pièce, vérifier les fusibles, les cosses de batterie et les fils de masse.",
+     "parts": {"fusibles-cosses": 1.0, "batterie": 0.2}},
+    {"slug": "filtre-gazole-prise-air", "name_fr": "Filtre à gazole colmaté ou prise d'air", "system": "alimentation", "severity": "moyenne", "fuel": "diesel",
+     "description": "Diesel qui cale ou démarre mal, surtout après un plein ou en fin de réservoir, trous à l'accélération, il faut pomper la poire pour repartir : filtre à gazole encrassé ou entrée d'air dans le circuit (durite, joint).",
+     "parts": {"filtre-carburant": 1.0, "pompe-carburant": 0.2}},
+    {"slug": "sonde-temperature-hs", "name_fr": "Sonde de température d'eau défaillante", "system": "refroidissement", "severity": "moyenne",
+     "description": "Aiguille de température fausse ou qui s'affole, ventilateur qui ne se déclenche pas ou tourne sans arrêt, démarrage difficile, ralenti trop haut ou consommation en hausse.",
+     "parts": {"sonde-temperature": 1.0, "ventilateur-radiateur": 0.2}},
+    {"slug": "boitier-prechauffage-hs", "name_fr": "Boîtier de préchauffage défaillant", "system": "allumage", "severity": "moyenne", "fuel": "diesel",
+     "description": "Voyant de préchauffage qui clignote, reste allumé ou ne s'allume plus, diesel difficile à démarrer à froid alors que les bougies de préchauffage sont bonnes.",
+     "parts": {"boitier-prechauffage": 1.0, "bougies-prechauffage": 0.4}},
+    {"slug": "volant-bimasse-use", "name_fr": "Volant moteur bimasse usé", "system": "transmission", "severity": "moyenne",
+     "description": "Claquements au ralenti ou à l'arrêt du moteur, vibrations dans l'habitacle, à-coups au démarrage et en reprise à bas régime, surtout sur diesel.",
+     "parts": {"volant-moteur": 1.0, "kit-embrayage": 0.4}}
   ],
   "questions": [
     {"id": "q_au_freinage", "text": "Le symptôme apparaît-il surtout quand vous freinez ?",

@@ -1245,6 +1245,158 @@
    "part": "thermostat",
    "fault": "thermostat-bloque",
    "controle": "large"
+  },
+  {
+   "id": "techniconnexion:40651",
+   "part": "volant-moteur",
+   "fault": "volant-bimasse-use",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:41433",
+   "part": "filtre-carburant",
+   "fault": "filtre-gazole-prise-air",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:48184",
+   "part": "filtre-carburant",
+   "fault": "filtre-gazole-prise-air",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:8407",
+   "part": "sonde-temperature",
+   "fault": "sonde-temperature-hs"
+  },
+  {
+   "id": "techniconnexion:17826",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique"
+  },
+  {
+   "id": "techniconnexion:7430",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique"
+  },
+  {
+   "id": "techniconnexion:21999",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique"
+  },
+  {
+   "id": "techniconnexion:32022",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique"
+  },
+  {
+   "id": "techniconnexion:16885",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique"
+  },
+  {
+   "id": "techniconnexion:27011",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique"
+  },
+  {
+   "id": "techniconnexion:16530",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique"
+  },
+  {
+   "id": "techniconnexion:39026",
+   "part": "filtre-carburant",
+   "fault": "filtre-gazole-prise-air"
+  },
+  {
+   "id": "techniconnexion:31417",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique"
+  },
+  {
+   "id": "techniconnexion:996",
+   "part": "filtre-carburant",
+   "fault": "filtre-gazole-prise-air"
+  },
+  {
+   "id": "techniconnexion:38103",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique"
+  },
+  {
+   "id": "techniconnexion:21212",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique"
+  },
+  {
+   "id": "techniconnexion:25112",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique"
+  },
+  {
+   "id": "techniconnexion:38558",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique"
+  },
+  {
+   "id": "techniconnexion:45536",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique"
+  },
+  {
+   "id": "techniconnexion:33345",
+   "part": "filtre-carburant",
+   "fault": "filtre-gazole-prise-air",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:39934",
+   "part": "volant-moteur",
+   "fault": "volant-bimasse-use",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:46465",
+   "part": "boitier-prechauffage",
+   "fault": "boitier-prechauffage-hs",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:24675",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:26537",
+   "part": "boitier-prechauffage",
+   "fault": "boitier-prechauffage-hs",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:17700",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:42329",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:2",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:31555",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique",
+   "controle": "large"
   }
  ],
  "examines": [
@@ -1761,6 +1913,45 @@
   "techniconnexion:14900",
   "techniconnexion:40340",
   "techniconnexion:4211",
-  "techniconnexion:20835"
+  "techniconnexion:20835",
+  "techniconnexion:12467",
+  "techniconnexion:33542",
+  "techniconnexion:8407",
+  "techniconnexion:41623",
+  "techniconnexion:17826",
+  "techniconnexion:7430",
+  "techniconnexion:10928",
+  "techniconnexion:37777",
+  "techniconnexion:21999",
+  "techniconnexion:15993",
+  "techniconnexion:5949",
+  "techniconnexion:20418",
+  "techniconnexion:10150",
+  "techniconnexion:32022",
+  "techniconnexion:16885",
+  "techniconnexion:27011",
+  "techniconnexion:16530",
+  "techniconnexion:39026",
+  "techniconnexion:31417",
+  "techniconnexion:45214",
+  "techniconnexion:42405",
+  "techniconnexion:6017",
+  "techniconnexion:46493",
+  "techniconnexion:9678",
+  "techniconnexion:36913",
+  "techniconnexion:996",
+  "techniconnexion:38103",
+  "techniconnexion:21212",
+  "techniconnexion:12514",
+  "techniconnexion:17459",
+  "techniconnexion:46986",
+  "techniconnexion:25112",
+  "techniconnexion:40050",
+  "techniconnexion:38558",
+  "techniconnexion:13306",
+  "techniconnexion:20178",
+  "techniconnexion:20799",
+  "techniconnexion:45536",
+  "techniconnexion:10357"
  ]
 }

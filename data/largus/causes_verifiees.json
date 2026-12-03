@@ -1130,6 +1130,78 @@
    "part": "alternateur",
    "fault": "alternateur-defaillant",
    "controle": "large"
+  },
+  {
+   "id": "largus_forum:175577",
+   "part": "filtre-carburant",
+   "fault": "filtre-gazole-prise-air",
+   "controle": "large"
+  },
+  {
+   "id": "largus_forum:199026",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique",
+   "controle": "large"
+  },
+  {
+   "id": "largus_forum:135170",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique",
+   "controle": "large"
+  },
+  {
+   "id": "largus_forum:11410",
+   "part": "filtre-carburant",
+   "fault": "filtre-gazole-prise-air",
+   "controle": "large"
+  },
+  {
+   "id": "largus_forum:115290",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique",
+   "controle": "large"
+  },
+  {
+   "id": "largus_forum:148355",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique",
+   "controle": "large"
+  },
+  {
+   "id": "largus_forum:177286",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique",
+   "controle": "large"
+  },
+  {
+   "id": "largus_forum:151562",
+   "part": "boitier-prechauffage",
+   "fault": "boitier-prechauffage-hs",
+   "controle": "large"
+  },
+  {
+   "id": "largus_forum:10154",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique",
+   "controle": "large"
+  },
+  {
+   "id": "largus_forum:80659",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique",
+   "controle": "large"
+  },
+  {
+   "id": "largus_forum:299503",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique",
+   "controle": "large"
+  },
+  {
+   "id": "largus_forum:289822",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique",
+   "controle": "large"
   }
  ],
  "examines": [
@@ -1513,6 +1585,14 @@
   "largus_forum:74170",
   "largus_forum:156477",
   "largus_forum:350416",
-  "largus_forum:273792"
+  "largus_forum:273792",
+  "largus_forum:135170",
+  "largus_forum:11410",
+  "largus_forum:115290",
+  "largus_forum:65653",
+  "largus_forum:306931",
+  "largus_forum:173651",
+  "largus_forum:127716",
+  "largus_forum:57457"
  ]
 }

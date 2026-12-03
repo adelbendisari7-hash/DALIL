@@ -99,7 +99,17 @@
       "Capteur d'angle de volant défaillant": "حساس زاوية المقود معطّل",
       "Voyant ESP (antidérapage) allumé sans voyant ABS, souvent après un parallélisme ou une batterie débranchée : capteur d'angle de volant à recalibrer ou à changer.": "ضوء ESP (منع الانزلاق) مشتعل دون ضوء ABS، غالبًا بعد ضبط الاتجاه أو فصل البطارية: حساس زاوية المقود يحتاج إعادة ضبط أو تغيير.",
       "Filtre à particules colmaté": "مصفاة الجزيئات (FAP) مسدودة",
-      "Voyant FAP allumé, perte de puissance, mode dégradé, après beaucoup de petits trajets en ville : le filtre à particules est plein et ne se régénère plus.": "ضوء FAP مشتعل، نقص في القوة، وضع آمن، بعد كثير من المشاوير القصيرة في المدينة: المصفاة ممتلئة ولم تعد تتجدد."
+      "Voyant FAP allumé, perte de puissance, mode dégradé, après beaucoup de petits trajets en ville : le filtre à particules est plein et ne se régénère plus.": "ضوء FAP مشتعل، نقص في القوة، وضع آمن، بعد كثير من المشاوير القصيرة في المدينة: المصفاة ممتلئة ولم تعد تتجدد.",
+      "Fusible, masse ou faux contact électrique": "صمام كهربائي أو أرضي أو تماس كهربائي ضعيف",
+      "Équipements qui s'arrêtent d'un coup ou par intermittence (clignotants, radio, compteur, essuie-glaces), voyants qui s'éteignent, plus rien au tour de clé ou démarrage aléatoire : avant d'acheter une pièce, vérifier les fusibles, les cosses de batterie et les fils de masse.": "تجهيزات تتوقف فجأة أو بشكل متقطع (الإشارات، الراديو، العداد، الماسحات)، أضواء تنطفئ، لا شيء عند تدوير المفتاح أو تشغيل عشوائي: قبل شراء أي قطعة، افحص الصمامات الكهربائية وأطراف البطارية وأسلاك الأرضي.",
+      "Filtre à gazole colmaté ou prise d'air": "مصفاة المازوت مسدودة أو دخول هواء",
+      "Diesel qui cale ou démarre mal, surtout après un plein ou en fin de réservoir, trous à l'accélération, il faut pomper la poire pour repartir : filtre à gazole encrassé ou entrée d'air dans le circuit (durite, joint).": "محرك ديزل يتوقف أو يصعب تشغيله، خاصة بعد ملء الخزان أو عند اقتراب نفاده، تقطع عند التسارع، يجب ضخ المضخة اليدوية للانطلاق: مصفاة المازوت متسخة أو دخول هواء إلى الدارة (أنبوب، حشوة).",
+      "Sonde de température d'eau défaillante": "حساس حرارة الماء معطل",
+      "Aiguille de température fausse ou qui s'affole, ventilateur qui ne se déclenche pas ou tourne sans arrêt, démarrage difficile, ralenti trop haut ou consommation en hausse.": "مؤشر الحرارة خاطئ أو مضطرب، المروحة لا تشتغل أو تدور دون توقف، صعوبة في التشغيل، دوران فارغ مرتفع أو ارتفاع في الاستهلاك.",
+      "Boîtier de préchauffage défaillant": "علبة التسخين المسبق معطلة",
+      "Voyant de préchauffage qui clignote, reste allumé ou ne s'allume plus, diesel difficile à démarrer à froid alors que les bougies de préchauffage sont bonnes.": "ضوء التسخين المسبق يومض أو يبقى مشتعلًا أو لم يعد يشتعل، صعوبة تشغيل محرك الديزل وهو بارد رغم أن شمعات التسخين سليمة.",
+      "Volant moteur bimasse usé": "الحدافة ثنائية الكتلة مستهلكة",
+      "Claquements au ralenti ou à l'arrêt du moteur, vibrations dans l'habitacle, à-coups au démarrage et en reprise à bas régime, surtout sur diesel.": "طقطقة في الدوران الفارغ أو عند إيقاف المحرك، اهتزازات داخل المقصورة، ارتجاج عند الانطلاق وعند التسارع بسرعة دوران منخفضة، خاصة في محركات الديزل."
     },
     "questions": {
       "Le symptôme apparaît-il surtout quand vous freinez ?": "هل يظهر العرَض خاصة عند الفرملة؟",
@@ -226,7 +236,9 @@
       "Silencieux et ligne d'échappement": "الكاتم وخط العادم (Silencieux)",
       "Climatisation": "التكييف",
       "Compresseur de climatisation": "ضاغط المكيّف (Compresseur de clim)",
-      "Condenseur de climatisation": "مكثف المكيّف (Condenseur)"
+      "Condenseur de climatisation": "مكثف المكيّف (Condenseur)",
+      "Boîtier de préchauffage (relais)": "علبة التسخين المسبق (Boîtier de préchauffage)",
+      "Fusibles, relais, cosses et fils de masse": "الصمامات الكهربائية والمرحلات وأطراف البطارية وأسلاك الأرضي (Fusibles, cosses)"
     },
     "messages": {
       "DALIL est une aide au diagnostic, pas un diagnostic certifié. Faites confirmer la panne par un mécanicien avant d'acheter une pièce.": "DALIL أداة مساعدة على التشخيص، وليس تشخيصًا معتمدًا. اطلب من ميكانيكي تأكيد العطل قبل شراء أي قطعة.",
