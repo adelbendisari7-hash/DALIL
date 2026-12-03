@@ -1397,6 +1397,312 @@
    "part": "fusibles-cosses",
    "fault": "faux-contact-electrique",
    "controle": "large"
+  },
+  {
+   "id": "techniconnexion:5924",
+   "part": "bobine-allumage",
+   "fault": "bobine-hs",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:24354",
+   "part": "rotules-direction",
+   "fault": "jeu-direction",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:47206",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:25761",
+   "part": "demarreur",
+   "fault": "demarreur-hs",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:26142",
+   "part": "amortisseurs",
+   "fault": "amortisseurs-uses",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:3531",
+   "part": "roulements-roue",
+   "fault": "roulement-use",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:34885",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:21440",
+   "part": "turbocompresseur",
+   "fault": "turbo-hs",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:22684",
+   "part": "bobine-allumage",
+   "fault": "bobine-hs",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:39539",
+   "part": "injecteurs",
+   "fault": "injecteurs-hs",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:2208",
+   "part": "batterie",
+   "fault": "batterie-faible",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:44282",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:27570",
+   "part": "injecteurs",
+   "fault": "injecteurs-hs",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:14011",
+   "part": "alternateur",
+   "fault": "alternateur-defaillant",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:15102",
+   "part": "demarreur",
+   "fault": "demarreur-hs",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:40001",
+   "part": "kit-embrayage",
+   "fault": "embrayage-use",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:46043",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:2447",
+   "part": "injecteurs",
+   "fault": "injecteurs-hs",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:43314",
+   "part": "pneus",
+   "fault": "pression-pneus-basse",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:8180",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:35380",
+   "part": "demarreur",
+   "fault": "demarreur-hs",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:45604",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:37779",
+   "part": "vanne-egr",
+   "fault": "egr-encrassee",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:13672",
+   "part": "injecteurs",
+   "fault": "injecteurs-hs",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:26468",
+   "part": "ventilateur-radiateur",
+   "fault": "ventilateur-hs",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:48621",
+   "part": "batterie",
+   "fault": "batterie-faible",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:9901",
+   "part": "roulements-roue",
+   "fault": "roulement-use",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:27931",
+   "part": "biellette-stabilisatrice",
+   "fault": "biellette-stab-hs",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:2100",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:47389",
+   "part": "turbocompresseur",
+   "fault": "turbo-hs",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:48503",
+   "part": "pompe-direction",
+   "fault": "direction-assistee-hs",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:26337",
+   "part": "sonde-lambda",
+   "fault": "sonde-lambda-hs",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:39959",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:5461",
+   "part": "demarreur",
+   "fault": "demarreur-hs",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:17045",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:451",
+   "part": "alternateur",
+   "fault": "alternateur-defaillant",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:712",
+   "part": "joint-culasse",
+   "fault": "joint-culasse-hs",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:22432",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:27288",
+   "part": "cardans",
+   "fault": "cardan-hs",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:20062",
+   "part": "kit-distribution",
+   "fault": "distribution-a-faire",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:29592",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:3431",
+   "part": "batterie",
+   "fault": "batterie-faible",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:42084",
+   "part": "injecteurs",
+   "fault": "injecteurs-hs",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:15792",
+   "part": "capteur-abs",
+   "fault": "capteur-abs-hs",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:983",
+   "part": "bougies-allumage",
+   "fault": "bougies-usees",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:44270",
+   "part": "injecteurs",
+   "fault": "injecteurs-hs",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:28714",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:42442",
+   "part": "bobine-allumage",
+   "fault": "bobine-hs",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:7034",
+   "part": "batterie",
+   "fault": "batterie-faible",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:17860",
+   "part": "demarreur",
+   "fault": "demarreur-hs",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:16883",
+   "part": "capteur-vilebrequin",
+   "fault": "capteur-vilebrequin-hs",
+   "controle": "large"
   }
  ],
  "examines": [
@@ -1952,6 +2258,151 @@
   "techniconnexion:20178",
   "techniconnexion:20799",
   "techniconnexion:45536",
-  "techniconnexion:10357"
+  "techniconnexion:10357",
+  "techniconnexion:5924",
+  "techniconnexion:35168",
+  "techniconnexion:7248",
+  "techniconnexion:21504",
+  "techniconnexion:25250",
+  "techniconnexion:20978",
+  "techniconnexion:24354",
+  "techniconnexion:38950",
+  "techniconnexion:47206",
+  "techniconnexion:15639",
+  "techniconnexion:48223",
+  "techniconnexion:25761",
+  "techniconnexion:30098",
+  "techniconnexion:26142",
+  "techniconnexion:3531",
+  "techniconnexion:17410",
+  "techniconnexion:34885",
+  "techniconnexion:21440",
+  "techniconnexion:10254",
+  "techniconnexion:34478",
+  "techniconnexion:821",
+  "techniconnexion:22684",
+  "techniconnexion:39539",
+  "techniconnexion:23491",
+  "techniconnexion:16478",
+  "techniconnexion:2208",
+  "techniconnexion:44282",
+  "techniconnexion:15067",
+  "techniconnexion:27570",
+  "techniconnexion:45815",
+  "techniconnexion:35557",
+  "techniconnexion:14011",
+  "techniconnexion:1505",
+  "techniconnexion:41418",
+  "techniconnexion:47004",
+  "techniconnexion:22566",
+  "techniconnexion:15102",
+  "techniconnexion:22379",
+  "techniconnexion:40001",
+  "techniconnexion:38170",
+  "techniconnexion:46043",
+  "techniconnexion:48096",
+  "techniconnexion:17180",
+  "techniconnexion:2447",
+  "techniconnexion:6171",
+  "techniconnexion:43240",
+  "techniconnexion:43314",
+  "techniconnexion:43206",
+  "techniconnexion:22266",
+  "techniconnexion:8180",
+  "techniconnexion:42065",
+  "techniconnexion:5667",
+  "techniconnexion:31150",
+  "techniconnexion:35380",
+  "techniconnexion:23475",
+  "techniconnexion:45604",
+  "techniconnexion:36559",
+  "techniconnexion:22633",
+  "techniconnexion:28106",
+  "techniconnexion:10603",
+  "techniconnexion:26318",
+  "techniconnexion:47312",
+  "techniconnexion:15207",
+  "techniconnexion:37779",
+  "techniconnexion:45026",
+  "techniconnexion:19574",
+  "techniconnexion:13672",
+  "techniconnexion:26468",
+  "techniconnexion:48621",
+  "techniconnexion:2868",
+  "techniconnexion:9901",
+  "techniconnexion:27931",
+  "techniconnexion:43476",
+  "techniconnexion:36733",
+  "techniconnexion:2100",
+  "techniconnexion:20142",
+  "techniconnexion:47389",
+  "techniconnexion:15128",
+  "techniconnexion:13721",
+  "techniconnexion:23116",
+  "techniconnexion:47592",
+  "techniconnexion:48503",
+  "techniconnexion:14044",
+  "techniconnexion:26337",
+  "techniconnexion:48480",
+  "techniconnexion:37692",
+  "techniconnexion:6004",
+  "techniconnexion:24757",
+  "techniconnexion:30074",
+  "techniconnexion:5817",
+  "techniconnexion:39959",
+  "techniconnexion:11545",
+  "techniconnexion:14993",
+  "techniconnexion:5461",
+  "techniconnexion:31619",
+  "techniconnexion:39916",
+  "techniconnexion:35982",
+  "techniconnexion:17045",
+  "techniconnexion:22135",
+  "techniconnexion:451",
+  "techniconnexion:26091",
+  "techniconnexion:485",
+  "techniconnexion:14123",
+  "techniconnexion:712",
+  "techniconnexion:39597",
+  "techniconnexion:34186",
+  "techniconnexion:34967",
+  "techniconnexion:33377",
+  "techniconnexion:22432",
+  "techniconnexion:41605",
+  "techniconnexion:27288",
+  "techniconnexion:20062",
+  "techniconnexion:29592",
+  "techniconnexion:37641",
+  "techniconnexion:39041",
+  "techniconnexion:3431",
+  "techniconnexion:42084",
+  "techniconnexion:21221",
+  "techniconnexion:25491",
+  "techniconnexion:15191",
+  "techniconnexion:44880",
+  "techniconnexion:28135",
+  "techniconnexion:48895",
+  "techniconnexion:15792",
+  "techniconnexion:983",
+  "techniconnexion:44270",
+  "techniconnexion:43021",
+  "techniconnexion:25273",
+  "techniconnexion:23152",
+  "techniconnexion:13526",
+  "techniconnexion:28714",
+  "techniconnexion:42442",
+  "techniconnexion:3172",
+  "techniconnexion:7034",
+  "techniconnexion:37228",
+  "techniconnexion:17860",
+  "techniconnexion:11650",
+  "techniconnexion:28669",
+  "techniconnexion:32542",
+  "techniconnexion:16883",
+  "techniconnexion:9825",
+  "techniconnexion:40255",
+  "techniconnexion:12548",
+  "techniconnexion:25036",
+  "techniconnexion:19736"
  ]
 }

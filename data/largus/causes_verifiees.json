@@ -1202,6 +1202,198 @@
    "part": "fusibles-cosses",
    "fault": "faux-contact-electrique",
    "controle": "large"
+  },
+  {
+   "id": "largus_forum:204538",
+   "part": "bobine-allumage",
+   "fault": "bobine-hs",
+   "controle": "large"
+  },
+  {
+   "id": "largus_forum:262363",
+   "part": "injecteurs",
+   "fault": "injecteurs-hs",
+   "controle": "large"
+  },
+  {
+   "id": "largus_forum:302368",
+   "part": "alternateur",
+   "fault": "alternateur-defaillant",
+   "controle": "large"
+  },
+  {
+   "id": "largus_forum:282357",
+   "part": "ampoules",
+   "fault": "ampoule-grillee",
+   "controle": "large"
+  },
+  {
+   "id": "largus_forum:131599",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique",
+   "controle": "large"
+  },
+  {
+   "id": "largus_forum:289744",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique",
+   "controle": "large"
+  },
+  {
+   "id": "largus_forum:139191",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique",
+   "controle": "large"
+  },
+  {
+   "id": "largus_forum:346955",
+   "part": "injecteurs",
+   "fault": "injecteurs-hs",
+   "controle": "large"
+  },
+  {
+   "id": "largus_forum:157154",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique",
+   "controle": "large"
+  },
+  {
+   "id": "largus_forum:18737",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique",
+   "controle": "large"
+  },
+  {
+   "id": "largus_forum:300292",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique",
+   "controle": "large"
+  },
+  {
+   "id": "largus_forum:273109",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique",
+   "controle": "large"
+  },
+  {
+   "id": "largus_forum:229671",
+   "part": "demarreur",
+   "fault": "demarreur-hs",
+   "controle": "large"
+  },
+  {
+   "id": "largus_forum:339080",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique",
+   "controle": "large"
+  },
+  {
+   "id": "largus_forum:209081",
+   "part": "bobine-allumage",
+   "fault": "bobine-hs",
+   "controle": "large"
+  },
+  {
+   "id": "largus_forum:33122",
+   "part": "batterie",
+   "fault": "batterie-faible",
+   "controle": "large"
+  },
+  {
+   "id": "largus_forum:299635",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique",
+   "controle": "large"
+  },
+  {
+   "id": "largus_forum:299406",
+   "part": "compresseur-clim",
+   "fault": "clim-ne-refroidit-plus",
+   "controle": "large"
+  },
+  {
+   "id": "largus_forum:257904",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique",
+   "controle": "large"
+  },
+  {
+   "id": "largus_forum:197167",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique",
+   "controle": "large"
+  },
+  {
+   "id": "largus_forum:226640",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique",
+   "controle": "large"
+  },
+  {
+   "id": "largus_forum:97777",
+   "part": "batterie",
+   "fault": "batterie-faible",
+   "controle": "large"
+  },
+  {
+   "id": "largus_forum:296078",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique",
+   "controle": "large"
+  },
+  {
+   "id": "largus_forum:28373",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique",
+   "controle": "large"
+  },
+  {
+   "id": "largus_forum:193295",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique",
+   "controle": "large"
+  },
+  {
+   "id": "largus_forum:87264",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique",
+   "controle": "large"
+  },
+  {
+   "id": "largus_forum:134638",
+   "part": "injecteurs",
+   "fault": "injecteurs-hs",
+   "controle": "large"
+  },
+  {
+   "id": "largus_forum:216224",
+   "part": "pompe-carburant",
+   "fault": "pompe-carburant-hs",
+   "controle": "large"
+  },
+  {
+   "id": "largus_forum:4095",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique",
+   "controle": "large"
+  },
+  {
+   "id": "largus_forum:268020",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique",
+   "controle": "large"
+  },
+  {
+   "id": "largus_forum:265763",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique",
+   "controle": "large"
+  },
+  {
+   "id": "largus_forum:26015",
+   "part": "fusibles-cosses",
+   "fault": "faux-contact-electrique",
+   "controle": "large"
   }
  ],
  "examines": [
@@ -1593,6 +1785,116 @@
   "largus_forum:306931",
   "largus_forum:173651",
   "largus_forum:127716",
-  "largus_forum:57457"
+  "largus_forum:57457",
+  "largus_forum:288069",
+  "largus_forum:204538",
+  "largus_forum:34362",
+  "largus_forum:33433",
+  "largus_forum:264254",
+  "largus_forum:262363",
+  "largus_forum:302368",
+  "largus_forum:257893",
+  "largus_forum:244359",
+  "largus_forum:226250",
+  "largus_forum:209101",
+  "largus_forum:282357",
+  "largus_forum:131599",
+  "largus_forum:95388",
+  "largus_forum:276819",
+  "largus_forum:205266",
+  "largus_forum:88099",
+  "largus_forum:58997",
+  "largus_forum:170052",
+  "largus_forum:107137",
+  "largus_forum:289744",
+  "largus_forum:351204",
+  "largus_forum:297893",
+  "largus_forum:139191",
+  "largus_forum:296562",
+  "largus_forum:72507",
+  "largus_forum:244933",
+  "largus_forum:229726",
+  "largus_forum:515734",
+  "largus_forum:230509",
+  "largus_forum:10664",
+  "largus_forum:271817",
+  "largus_forum:346955",
+  "largus_forum:81032",
+  "largus_forum:113813",
+  "largus_forum:157154",
+  "largus_forum:374823",
+  "largus_forum:180282",
+  "largus_forum:18737",
+  "largus_forum:302492",
+  "largus_forum:6166",
+  "largus_forum:190919",
+  "largus_forum:300292",
+  "largus_forum:147183",
+  "largus_forum:274739",
+  "largus_forum:26611",
+  "largus_forum:124522",
+  "largus_forum:237285",
+  "largus_forum:351847",
+  "largus_forum:273109",
+  "largus_forum:229671",
+  "largus_forum:211508",
+  "largus_forum:185908",
+  "largus_forum:219205",
+  "largus_forum:339080",
+  "largus_forum:266476",
+  "largus_forum:78365",
+  "largus_forum:67459",
+  "largus_forum:252841",
+  "largus_forum:341215",
+  "largus_forum:231545",
+  "largus_forum:5974",
+  "largus_forum:275092",
+  "largus_forum:209081",
+  "largus_forum:356579",
+  "largus_forum:59034",
+  "largus_forum:33122",
+  "largus_forum:127506",
+  "largus_forum:106931",
+  "largus_forum:299635",
+  "largus_forum:299406",
+  "largus_forum:257904",
+  "largus_forum:195475",
+  "largus_forum:197167",
+  "largus_forum:307837",
+  "largus_forum:372119",
+  "largus_forum:19448",
+  "largus_forum:124511",
+  "largus_forum:226640",
+  "largus_forum:46384",
+  "largus_forum:97777",
+  "largus_forum:335581",
+  "largus_forum:111404",
+  "largus_forum:275817",
+  "largus_forum:296078",
+  "largus_forum:303723",
+  "largus_forum:201758",
+  "largus_forum:33148",
+  "largus_forum:20028",
+  "largus_forum:212024",
+  "largus_forum:85826",
+  "largus_forum:28373",
+  "largus_forum:363800",
+  "largus_forum:119466",
+  "largus_forum:127051",
+  "largus_forum:193295",
+  "largus_forum:87264",
+  "largus_forum:233765",
+  "largus_forum:134638",
+  "largus_forum:216224",
+  "largus_forum:114877",
+  "largus_forum:265680",
+  "largus_forum:4095",
+  "largus_forum:219329",
+  "largus_forum:268020",
+  "largus_forum:265763",
+  "largus_forum:233855",
+  "largus_forum:182852",
+  "largus_forum:215618",
+  "largus_forum:26015"
  ]
 }
