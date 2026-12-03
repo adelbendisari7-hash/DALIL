@@ -1110,3 +1110,28 @@ html[lang="ar"] .card-title { font-weight: 700; }
 .light-state { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; margin-top: 0.75rem; }
 .light-state-q { font-weight: 600; font-size: 0.95rem; }
 .light-state .toggle { margin: 0; }
+
+/* Bilan des dépenses d'une voiture : chiffre des 12 mois, postes (barres d'une seule teinte), histogramme mensuel */
+.cost-hero { display: flex; flex-direction: column; gap: 0.125rem; margin: 0 0 0.75rem; }
+.cost-hero-label { font-size: 0.85rem; color: var(--steel); }
+.cost-hero-value { font-size: 1.75rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.cost-kinds { width: 100%; border-collapse: collapse; margin: 0 0 1rem; }
+.cost-kinds th { text-align: start; font-weight: 400; padding: 0.25rem 0.5rem 0.25rem 0; white-space: nowrap; }
+.cost-kinds .cost-amount { text-align: end; font-variant-numeric: tabular-nums; font-weight: 600; padding: 0.25rem 0.5rem; white-space: nowrap; }
+.cost-bar-cell { width: 40%; }
+.cost-bar { display: block; height: 8px; border-radius: 0 4px 4px 0; background: var(--blue); min-width: 2px; }
+[dir="rtl"] .cost-bar { border-radius: 4px 0 0 4px; }
+.cost-months { margin: 0 0 1rem; }
+.cost-month-readout { margin: 0 0 0.5rem; font-size: 0.9rem; color: var(--ink-2); min-height: 1.4em; }
+.cost-chart { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2px; height: 96px; align-items: end;
+  border-bottom: 1px solid var(--line-strong); }
+.cost-col { appearance: none; border: 0; background: none; padding: 0; height: 100%; display: flex; align-items: flex-end;
+  justify-content: center; cursor: pointer; min-height: 44px; }
+.cost-col-bar { display: block; width: 100%; max-width: 20px; border-radius: 4px 4px 0 0; background: var(--blue); opacity: 0.85; }
+.cost-chart:has(.cost-col[aria-pressed="true"]) .cost-col-bar { opacity: 0.4; }
+.cost-chart .cost-col[aria-pressed="true"] .cost-col-bar { opacity: 1; }
+.cost-axis { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--steel); margin-top: 0.25rem; }
+.cost-table { margin-top: 0.5rem; font-size: 0.9rem; }
+.cost-table table { border-collapse: collapse; margin-top: 0.5rem; }
+.cost-table th, .cost-table td { text-align: start; padding: 0.125rem 1rem 0.125rem 0; font-weight: 400; }
+.cost-table td { font-variant-numeric: tabular-nums; }

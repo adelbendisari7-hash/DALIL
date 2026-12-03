@@ -376,3 +376,25 @@ test("carburant : pleins notés, consommation calculée, hausse anormale -> diag
   await panel.getByRole("button", { name: "Lancer un diagnostic" }).click();
   await expect(page).toHaveURL(/\/diagnostic\/\d+/);
 });
+
+test("dépenses : bilan des 12 mois par poste, au kilomètre, mois par mois", async ({ page }) => {
+  await inscrire(page, phone(), "Nadia", "Depenses", "/compte");
+  await ajouterVoiture(page, plate());
+  const token = await page.evaluate(() => localStorage.getItem("dalil.token"));
+  const headers = { Authorization: `Bearer ${token}` };
+  const id = (await (await page.request.get("/api/v1/me/vehicles", { headers })).json())[0].id;
+  const post = (path: string, data: object) => page.request.post(`/api/v1/me/vehicles/${id}/${path}`, { headers, data });
+  expect((await post("maintenance", { items: ["vidange"], km: 70000, price: 9000, done_on: isoIn(-60) })).status()).toBe(201);
+  expect((await post("maintenance", { other: "Amortisseurs avant", km: 71000, price: 21000, done_on: isoIn(-30) })).status()).toBe(201);
+  expect((await post("fuel", { km: 72000, liters: 40, price: 1800, done_on: isoIn(-2) })).status()).toBe(201);
+  await page.reload();
+
+  await page.getByRole("button", { name: "Dépenses" }).click();
+  const panel = page.locator(".costs");
+  await expect(panel.locator(".cost-hero-value")).toHaveText(/31.800 DA/);
+  await expect(panel).toContainText(/par km, sur 2.000 km parcourus/);
+  await expect(panel.locator(".cost-kinds tr").first()).toContainText("Réparations");
+  await expect(panel.locator(".cost-col")).toHaveCount(12);
+  await panel.locator(".cost-col").last().focus();
+  await expect(panel.locator(".cost-month-readout")).toContainText("DA");
+});

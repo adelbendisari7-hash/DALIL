@@ -19,7 +19,7 @@ from ..models import (ContactEvent, DiagnosisSession, FuelFill, MaintenanceRecor
                       VehicleVariant)
 from ..schemas import PlateReportIn, VehicleIn, VehiclePatch, format_plate, normalize_plate
 from ..security import client_hash, current_user, feedback_limiter, login_limiter
-from ..services import fuel, maintenance, price_history, price_watch, recalls, vehicle_papers, vehicle_transfer
+from ..services import expenses, fuel, maintenance, price_history, price_watch, recalls, vehicle_papers, vehicle_transfer
 from ..services.recommendation import RECOMMENDABLE_STATUSES
 
 router = APIRouter(prefix="/me")
@@ -538,6 +538,15 @@ def price_watch_seen(watch_id: int, user: User = Depends(current_user), db: Sess
 def price_watch_delete(watch_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
     db.delete(_own_watch(db, user, watch_id))
     db.commit()
+
+
+# --- Bilan des dépenses -----------------------------------------------------
+
+@router.get("/vehicles/{vehicle_id}/expenses")
+def vehicle_expenses(vehicle_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Ce que coûte la voiture : 12 derniers mois (par poste, par mois, au kilomètre) et chaque année, calculé sur le
+    carnet, les papiers et les pleins. Les lignes sans prix sont comptées à part."""
+    return expenses.summary(db, _own(db, user, vehicle_id))
 
 
 # --- Pleins et consommation --------------------------------------------------
