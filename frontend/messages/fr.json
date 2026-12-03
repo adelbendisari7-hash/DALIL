@@ -925,5 +925,11 @@
   "holds.shop.noShow": "Pas venu",
   "holds.shop.past": "Demandes passées",
   "weekly.holds": "{n} pièce(s) à mettre de côté attendent votre réponse",
-  "weekly.holdsDone": "Cette semaine : {n} pièce(s) demandée(s) de côté, {m} retirée(s)."
+  "weekly.holdsDone": "Cette semaine : {n} pièce(s) demandée(s) de côté, {m} retirée(s).",
+  "stats.unserved.title": "Cherchées près d'ici, sans offre",
+  "stats.unserved.help": "Pièces cherchées sur DALIL à moins de 10 km ces 30 derniers jours, alors qu'aucun catalogue proche ne les proposait en stock avec un prix. Les ajouter à votre catalogue vous met en tête de ces recherches.",
+  "stats.unserved.empty": "Rien pour l'instant : chaque pièce cherchée près d'ici avait au moins une offre.",
+  "stats.unserved.brands": "surtout {brands}",
+  "stats.unserved.inCatalog": "Au catalogue : en rupture ou sans prix ?",
+  "stats.unserved.add": "Ajouter au catalogue"
 }

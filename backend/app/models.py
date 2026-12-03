@@ -402,6 +402,9 @@ class SearchEvent(Base):
     brand_id: Mapped[int | None] = mapped_column(ForeignKey("brands.id"))
     lat: Mapped[float | None] = mapped_column(Float)
     lng: Mapped[float | None] = mapped_column(Float)
+    # Magasins à moins de 10 km dont le catalogue proposait la pièce (en stock, avec un prix) au moment de la
+    # recherche (migration 0023) : 0 = demande sans offre. Vide pour les recherches plus anciennes.
+    offers: Mapped[int | None] = mapped_column(Integer)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
 
 

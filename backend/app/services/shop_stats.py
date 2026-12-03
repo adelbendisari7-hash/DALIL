@@ -29,8 +29,9 @@ def record(db: Session, shop_ids: list[int], kind: str, client: str | None) -> N
         db.add(ShopEvent(shop_id=sid, kind=kind, client_hash=client))
 
 
-def record_search(db: Session, category_id: int, brand_id: int | None, lat: float | None, lng: float | None) -> None:
-    db.add(SearchEvent(category_id=category_id, brand_id=brand_id,
+def record_search(db: Session, category_id: int, brand_id: int | None, lat: float | None, lng: float | None,
+                  offers: int | None = None) -> None:
+    db.add(SearchEvent(category_id=category_id, brand_id=brand_id, offers=offers,
                        lat=round(lat, 2) if lat is not None else None, lng=round(lng, 2) if lng is not None else None))
 
 
@@ -90,12 +91,39 @@ def demand_near(db: Session, shop: Shop, since: datetime, limit: int = 8) -> lis
     return out
 
 
+def unserved(db: Session, shop: Shop, since: datetime, limit: int = 8) -> list[dict]:
+    """Demande sans offre près du magasin : pièces cherchées à moins de 10 km (ou sans position) pour lesquelles aucun
+    catalogue proche ne proposait la pièce en stock avec un prix. Avec les marques de voitures les plus citées, et si
+    le magasin a déjà la pièce dans son catalogue (en rupture, ou sans prix). Agrégé, sans donnée de client."""
+    from ..models import Brand, Product
+    counts: dict[int, int] = {}
+    brands: dict[int, dict[int, int]] = {}
+    for e in db.scalars(select(SearchEvent).where(SearchEvent.created_at >= since, SearchEvent.offers == 0)):
+        if e.lat is not None and shop.lat is not None and haversine_km(shop.lat, shop.lng, e.lat, e.lng) > NEAR_KM:
+            continue
+        counts[e.category_id] = counts.get(e.category_id, 0) + 1
+        if e.brand_id:
+            b = brands.setdefault(e.category_id, {})
+            b[e.brand_id] = b.get(e.brand_id, 0) + 1
+    product_cats = {p.category_id for p in db.scalars(select(Product).where(Product.shop_id == shop.id))}
+    out = []
+    for cid, n in sorted(counts.items(), key=lambda x: (-x[1], x[0]))[:limit]:
+        cat = db.get(PartCategory, cid)
+        _, descendants = category_lineage(db, cid)
+        top = sorted(brands.get(cid, {}).items(), key=lambda x: -x[1])[:3]
+        out.append({"category_id": cid, "name": cat.name_fr if cat else "?", "searches": n,
+                    "brands": [db.get(Brand, bid).name for bid, _ in top if db.get(Brand, bid)],
+                    "in_catalog": bool(descendants & product_cats)})
+    return out
+
+
 def stats(db: Session, shop: Shop, now: datetime | None = None) -> dict:
     now = now or datetime.now(timezone.utc)
     start = now - timedelta(days=WINDOW_DAYS)
     return {"days": WINDOW_DAYS, "current": _period(db, shop, start, now + timedelta(seconds=1)),
             "previous": _period(db, shop, start - timedelta(days=WINDOW_DAYS), start),
-            "demand": demand_near(db, shop, start), "fast_reply": fast_reply(db, shop.id, now)}
+            "demand": demand_near(db, shop, start), "unserved": unserved(db, shop, start),
+            "fast_reply": fast_reply(db, shop.id, now)}
 
 
 def fast_reply(db: Session, shop_id: int, now: datetime | None = None) -> bool:

@@ -8,7 +8,8 @@ type Period = {
   response_minutes: number | null; found_yes: number; found_no: number;
 };
 type Stats = { days: number; current: Period; previous: Period; fast_reply: boolean;
-  demand: { category_id: number; name: string; searches: number; sold: boolean }[] };
+  demand: { category_id: number; name: string; searches: number; sold: boolean }[];
+  unserved?: { category_id: number; name: string; searches: number; brands: string[]; in_catalog: boolean }[] };
 
 const TILES: (keyof Period)[] = ["impressions", "views", "calls", "whatsapp", "requests", "answered"];
 
@@ -25,7 +26,9 @@ function duration(min: number | null): string {
 }
 
 /** Tableau de bord du magasin (plan côté magasin, phase 4) : 30 derniers jours, comparés aux 30 précédents. */
-export default function ShopStats({ shopId, onEditProfile }: { shopId: number; onEditProfile?: () => void }) {
+export default function ShopStats({ shopId, onEditProfile, onCatalog }: {
+  shopId: number; onEditProfile?: () => void; onCatalog?: () => void;
+}) {
   const [s, setS] = useState<Stats | null>(null);
   useEffect(() => { api<Stats>(`/shops/${shopId}/stats`).then(setS).catch(() => undefined); }, [shopId]);
   if (!s) return <p>{t("common.loading")}</p>;
@@ -76,6 +79,29 @@ export default function ShopStats({ shopId, onEditProfile }: { shopId: number; o
             {t("stats.demand.tip", { n: missing.length })}{" "}
             <button type="button" className="btn btn-ghost" onClick={onEditProfile}>{t("stats.demand.edit")}</button>
           </div>
+        )}
+      </div>
+
+      {/* Demande sans offre : cherchée près d'ici, aucun catalogue proche ne la proposait (en stock, avec un prix) */}
+      <div className="card">
+        <h2 className="card-title">{t("stats.unserved.title")}</h2>
+        <p className="help" style={{ marginTop: 0 }}>{t("stats.unserved.help")}</p>
+        {(s.unserved ?? []).length === 0 ? <p className="help">{t("stats.unserved.empty")}</p> : (
+          <ul className="list">
+            {s.unserved!.map((u) => (
+              <li key={u.category_id}>
+                <span>
+                  <strong>{u.name}</strong><br />
+                  <span className="meta">
+                    {t("stats.demand.searches", { n: u.searches })}
+                    {u.brands.length > 0 && ` · ${t("stats.unserved.brands", { brands: u.brands.join(", ") })}`}
+                  </span>
+                </span>
+                {u.in_catalog ? <span className="open-pill">{t("stats.unserved.inCatalog")}</span>
+                  : onCatalog && <button type="button" className="chip" onClick={onCatalog}>{t("stats.unserved.add")}</button>}
+              </li>
+            ))}
+          </ul>
         )}
       </div>
     </>

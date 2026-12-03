@@ -260,7 +260,8 @@ function ShopAdmin({ shop, onChange }: { shop: Shop; onChange: () => void }) {
 
       {tab === "catalog" && <ShopCatalog shopId={shop.id} onCount={setCount} perms={shop.my_permissions} />}
       {tab === "team" && manager && <ShopTeam shopId={shop.id} onTransferred={onChange} />}
-      {tab === "stats" && <ShopStats shopId={shop.id} onEditProfile={can("profile") ? () => setTab("profile") : undefined} />}
+      {tab === "stats" && <ShopStats shopId={shop.id} onEditProfile={can("profile") ? () => setTab("profile") : undefined}
+        onCatalog={can("products") ? () => setTab("catalog") : undefined} />}
 
       {tab === "profile" && (
         <>

@@ -123,7 +123,8 @@ def shops_recommend(
     # Statistiques des magasins (sans donnée personnelle) : apparitions, et pièce cherchée près de chez qui
     variant = db.get(VehicleVariant, variant_id) if variant_id else None
     shop_stats.record(db, [x["id"] for x in out], "impression", client_hash(request))
-    shop_stats.record_search(db, category_id, variant.model.brand_id if variant else None, lat, lng)
+    near = [x for x in out if x["offer"] and (x["distance_km"] is None or x["distance_km"] <= shop_stats.NEAR_KM)]
+    shop_stats.record_search(db, category_id, variant.model.brand_id if variant else None, lat, lng, offers=len(near))
     db.commit()
     return out
 
