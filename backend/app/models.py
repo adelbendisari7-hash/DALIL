@@ -509,6 +509,8 @@ class DiagnosisSession(Base):
     lang: Mapped[str] = mapped_column(String(5), default="fr")
     dtc_codes: Mapped[list] = mapped_column(JSON, default=list)
     answers: Mapped[dict] = mapped_column(JSON, default=dict)
+    # Voyants touchés sur l'accueil ({"id", "state"}) : rejoués avec la session (questions, affinage)
+    warning_lights: Mapped[list | None] = mapped_column(JSON, default=list)
     result_json: Mapped[dict | None] = mapped_column(JSON)
     retrieved_chunk_ids: Mapped[list] = mapped_column(JSON, default=list)
     model_version: Mapped[str] = mapped_column(String(60))

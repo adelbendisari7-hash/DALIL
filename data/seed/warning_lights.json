@@ -1,0 +1,71 @@
+{
+  "_note": "Voyants du tableau de bord (grille de l'accueil) -> pannes types probables (data/seed/faults.json), rédigé par l'équipe (licence propriétaire DALIL), à relire par un mécanicien partenaire. 'phrase' : texte français ajouté à la description pour la recherche et le classifieur ; 'faults' : poids de chaque panne quand le voyant est allumé ; '_clignote' : variante quand il clignote (absente : clignoter ne change rien) ; 'stop' : message de sûreté, le diagnostic dit alors de ne pas rouler.",
+  "lights": {
+    "moteur": {
+      "phrase": "le voyant moteur orange est allumé",
+      "phrase_clignote": "le voyant moteur orange clignote, le moteur a des ratés",
+      "faults": {"sonde-lambda-hs": 0.6, "catalyseur-hs": 0.5, "debitmetre-hs": 0.5, "egr-encrassee": 0.5, "bobine-hs": 0.4, "bougies-usees": 0.4, "injecteurs-hs": 0.3, "capteur-vilebrequin-hs": 0.3},
+      "faults_clignote": {"bobine-hs": 1.0, "bougies-usees": 0.9, "injecteurs-hs": 0.6, "catalyseur-hs": 0.3},
+      "stop_clignote": "Voyant moteur qui clignote : le moteur a des ratés. Réduisez l'allure et faites vérifier sans attendre : continuer à rouler peut détruire le catalyseur."
+    },
+    "huile": {
+      "phrase": "le voyant de pression d'huile rouge s'est allumé",
+      "faults": {"vidange-a-faire": 0.6, "fuite-huile-cache-culbuteurs": 0.4},
+      "stop": "Huile : arrêtez-vous dès que possible et coupez le moteur. Rouler sans pression d'huile peut casser le moteur en quelques minutes."
+    },
+    "batterie": {
+      "phrase": "le voyant batterie rouge reste allumé en roulant",
+      "faults": {"alternateur-defaillant": 1.0, "courroie-accessoires-usee": 0.5, "batterie-faible": 0.4}
+    },
+    "temperature": {
+      "phrase": "le voyant de température rouge est allumé, le moteur chauffe",
+      "faults": {"fuite-refroidissement": 0.8, "thermostat-bloque": 0.7, "pompe-eau-hs": 0.7, "ventilateur-hs": 0.7, "joint-culasse-hs": 0.4},
+      "stop": "Température : arrêtez-vous et coupez le moteur. N'ouvrez pas le bouchon du radiateur moteur chaud."
+    },
+    "frein": {
+      "phrase": "le voyant de frein rouge est allumé",
+      "faults": {"fuite-liquide-frein": 1.0, "plaquettes-usees": 0.5},
+      "stop": "Freins : ne roulez pas, le freinage peut lâcher. Vérifiez que le frein à main est bien desserré, sinon faites remorquer."
+    },
+    "plaquettes": {
+      "phrase": "le voyant d'usure des plaquettes s'est allumé",
+      "faults": {"plaquettes-usees": 1.0, "disques-voiles": 0.2}
+    },
+    "prechauffage": {
+      "phrase": "le voyant de préchauffage reste allumé",
+      "phrase_clignote": "le voyant de préchauffage clignote",
+      "faults": {"prechauffage-hs": 0.6},
+      "faults_clignote": {"prechauffage-hs": 1.0, "injecteurs-hs": 0.3, "egr-encrassee": 0.3}
+    },
+    "fap": {
+      "phrase": "le voyant du filtre à particules (FAP) est allumé",
+      "faults": {"fap-colmate": 1.0, "egr-encrassee": 0.3}
+    },
+    "direction": {
+      "phrase": "le voyant de direction assistée est allumé, le volant est dur",
+      "faults": {"direction-assistee-hs": 1.0, "capteur-angle-volant-hs": 0.3}
+    },
+    "vidange": {
+      "phrase": "le voyant de vidange (clé) s'est allumé",
+      "faults": {"vidange-a-faire": 1.0}
+    },
+    "abs": {
+      "phrase": "le voyant ABS est allumé",
+      "faults": {"capteur-abs-hs": 1.0, "roulement-use": 0.3}
+    },
+    "airbag": {
+      "phrase": "le voyant airbag reste allumé",
+      "faults": {"airbag-defaut": 1.0}
+    },
+    "pneus": {
+      "phrase": "le voyant de pression des pneus est allumé",
+      "phrase_clignote": "le voyant de pression des pneus clignote puis reste allumé",
+      "faults": {"pression-pneus-basse": 1.0, "capteur-tpms-hs": 0.2},
+      "faults_clignote": {"capteur-tpms-hs": 1.0, "pression-pneus-basse": 0.2}
+    },
+    "esp": {
+      "phrase": "le voyant ESP (antidérapage) reste allumé",
+      "faults": {"capteur-abs-hs": 0.8, "capteur-angle-volant-hs": 0.8}
+    }
+  }
+}

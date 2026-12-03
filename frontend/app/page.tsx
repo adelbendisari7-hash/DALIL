@@ -7,7 +7,7 @@ import { paperWhen } from "@/components/Papers";
 import { shopsLink, watchLine, type Watch } from "@/components/PriceWatches";
 import { recallsSeen } from "@/components/Recalls";
 import VoiceInput from "@/components/VoiceInput";
-import WarningLights, { lightPhrase, type Light } from "@/components/WarningLights";
+import WarningLights, { type Light, type LightState, type LitLight } from "@/components/WarningLights";
 import { api, ApiError, lastDiagnosis, session, store, type LastDiagnosis, type UserCar, type Vehicle } from "@/lib/api";
 import { t, locale } from "@/lib/i18n";
 
@@ -75,19 +75,13 @@ export default function Home() {
     setPapersHidden(true);
   }
   const [text, setText] = useState("");
-  const [lights, setLights] = useState<string[]>([]);
+  const [lights, setLights] = useState<LitLight[]>([]);
 
-  // Toucher un voyant ajoute (ou retire) sa description au texte : la chaîne de diagnostic habituelle s'en charge
+  // Toucher un voyant l'ajoute (ou le retire) : il part au diagnostic comme une information à part
   function toggleLight(l: Light) {
-    const phrase = lightPhrase(l.id);
-    if (lights.includes(l.id)) {
-      setLights(lights.filter((x) => x !== l.id));
-      setText((cur) => cur.split(", ").filter((x) => x !== phrase).join(", "));
-    } else {
-      setLights([...lights, l.id]);
-      setText((cur) => (cur.trim() ? `${cur.trim()}, ${phrase}` : phrase));
-    }
+    setLights((cur) => (cur.some((x) => x.id === l.id) ? cur.filter((x) => x.id !== l.id) : [...cur, { id: l.id, state: "fixe" }]));
   }
+  const setLightState = (id: string, state: LightState) => setLights((cur) => cur.map((x) => (x.id === id ? { ...x, state } : x)));
   const [dtc, setDtc] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -121,15 +115,15 @@ export default function Home() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     const codes = dtc.split(/[\s,;]+/).map((c) => c.trim()).filter(Boolean);
-    if (!text.trim() && !codes.length) return setError(t("home.error.empty"));
+    if (!text.trim() && !codes.length && !lights.length) return setError(t("home.error.empty"));
     setBusy(true);
     setError("");
     try {
       const r = await api<{ session_id: number }>("/diagnosis", {
         method: "POST",
         json: car !== "other"
-          ? { text, dtc_codes: codes, user_vehicle_id: car, defer_llm: true }
-          : { text, dtc_codes: codes, variant_id: vehicle?.variantId ?? null, defer_llm: true },
+          ? { text, dtc_codes: codes, warning_lights: lights, user_vehicle_id: car, defer_llm: true }
+          : { text, dtc_codes: codes, warning_lights: lights, variant_id: vehicle?.variantId ?? null, defer_llm: true },
       });
       router.push(`/diagnostic/${r.session_id}`);
     } catch (err) {
@@ -267,7 +261,7 @@ export default function Home() {
       <div className="card">
         <h2 className="card-title">{t("lights.title")}</h2>
         <p className="help" style={{ marginTop: 0 }}>{t("lights.help")}</p>
-        <WarningLights selected={lights} onToggle={toggleLight} />
+        <WarningLights selected={lights} onToggle={toggleLight} onState={setLightState} />
       </div>
 
       {/* 2. Le véhicule : une voiture du compte en un toucher, sinon le sélecteur */}

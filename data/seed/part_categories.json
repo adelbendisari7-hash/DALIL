@@ -3,6 +3,7 @@
   "families": [
     {"slug": "freinage", "name_fr": "Freinage", "name_ar": "الفرامل", "synonyms": ["frein", "freins", "frenage"], "children": [
       {"slug": "plaquettes-avant", "name_fr": "Plaquettes de frein avant", "pilot": true, "synonyms": ["plaquettes", "plaquette", "plaquettes avant", "garnitures", "plakette", "plaquete"]},
+      {"slug": "capteur-abs", "name_fr": "Capteur ABS (capteur de roue)", "synonyms": ["capteur abs", "capteur de roue", "abs", "bague abs", "couronne abs"]},
       {"slug": "plaquettes-arriere", "name_fr": "Plaquettes de frein arrière", "pilot": true, "synonyms": ["plaquettes arriere", "plaquettes", "plaquette arriere"]},
       {"slug": "disques-frein", "name_fr": "Disques de frein", "pilot": true, "synonyms": ["disque", "disques", "disque de frein", "disques voilés"]},
       {"slug": "machoires-frein", "name_fr": "Mâchoires et tambours de frein", "synonyms": ["machoires", "tambour", "tambours", "segments de frein"]},
@@ -44,12 +45,15 @@
     ]},
     {"slug": "train-roulant", "name_fr": "Train roulant et transmission aux roues", "synonyms": ["train avant", "train arriere"], "children": [
       {"slug": "roulements-roue", "name_fr": "Roulements de roue", "pilot": true, "synonyms": ["roulement", "roulements", "roulement de roue", "moyeu"]},
+      {"slug": "pneus", "name_fr": "Pneus", "synonyms": ["pneu", "pneus", "crevaison", "gomme"]},
+      {"slug": "valves-tpms", "name_fr": "Valves et capteurs de pression des pneus", "synonyms": ["valve", "capteur de pression pneu", "tpms", "capteur tpms"]},
       {"slug": "cardans", "name_fr": "Cardans et soufflets", "synonyms": ["cardan", "soufflet", "soufflet de cardan", "transmission"]},
       {"slug": "triangles", "name_fr": "Triangles de suspension", "synonyms": ["triangle", "bras de suspension"]},
       {"slug": "biellette-stabilisatrice", "name_fr": "Biellettes de barre stabilisatrice", "synonyms": ["biellette de barre stabilisatrice", "biellette stab", "barre stabilisatrice"]}
     ]},
     {"slug": "direction", "name_fr": "Direction", "name_ar": "التوجيه", "synonyms": ["direction"], "children": [
       {"slug": "rotules-direction", "name_fr": "Rotules", "pilot": true, "synonyms": ["rotule", "rotules", "rotule de direction", "rotule de suspension"]},
+      {"slug": "capteur-angle-volant", "name_fr": "Capteur d'angle de volant", "synonyms": ["capteur angle volant", "capteur d'angle", "esp"]},
       {"slug": "biellettes-direction", "name_fr": "Biellettes de direction", "pilot": true, "synonyms": ["biellette", "biellettes", "biellette de direction"]},
       {"slug": "cremaillere", "name_fr": "Crémaillère de direction", "synonyms": ["cremaillere", "crémaillère", "boitier de direction"]},
       {"slug": "pompe-direction", "name_fr": "Pompe de direction assistée", "synonyms": ["pompe direction", "pompe de direction", "direction assistée"]}
@@ -62,6 +66,7 @@
     ]},
     {"slug": "electricite", "name_fr": "Électricité et charge", "name_ar": "الكهرباء", "synonyms": ["électricité", "electricite", "électrique"], "children": [
       {"slug": "batterie", "name_fr": "Batterie", "pilot": true, "synonyms": ["batterie", "baterie", "accu"]},
+      {"slug": "contacteur-tournant", "name_fr": "Contacteur tournant (ressort spiral d'airbag)", "synonyms": ["contacteur tournant", "ressort spiral", "airbag", "nappe airbag", "spirale airbag"]},
       {"slug": "alternateur", "name_fr": "Alternateur", "pilot": true, "synonyms": ["alternateur", "alterno", "régulateur alternateur"]},
       {"slug": "demarreur", "name_fr": "Démarreur", "pilot": true, "synonyms": ["demarreur", "démarreur", "solenoide"]},
       {"slug": "ampoules", "name_fr": "Ampoules et éclairage", "synonyms": ["ampoule", "phare", "feux"]}

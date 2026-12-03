@@ -10,11 +10,18 @@ from .models import Shop
 DTC_PATTERN = r"^[PCBUpcbu][0-3][0-9A-Fa-f]{3}$"
 
 
+class WarningLightIn(BaseModel):
+    """Voyant touché sur l'accueil (identifiant de data/seed/warning_lights.json ; inconnu : ignoré)."""
+    id: str = Field(max_length=30, pattern=r"^[a-z_]+$")
+    state: str = Field("fixe", pattern="^(fixe|clignote)$")
+
+
 class DiagnosisRequest(BaseModel):
     text: str = Field("", max_length=2000)
     variant_id: int | None = None
     user_vehicle_id: int | None = None   # voiture du compte client (remplace variant_id si elle en a un)
     dtc_codes: list[str] = Field(default_factory=list, max_length=10)
+    warning_lights: list[WarningLightIn] = Field(default_factory=list, max_length=14)
     mode: str = Field("full", pattern="^(full|classifier|retrieval)$")
     # True : répondre tout de suite avec le classifieur (`llm: "pending"`) ; le modèle de langage affine en
     # arrière-plan et le résultat se relit par GET /diagnosis/{id} jusqu'à `llm` != "pending".

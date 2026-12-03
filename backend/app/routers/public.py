@@ -167,7 +167,7 @@ def _refine(session_id: int) -> None:
         prev = sess.result_json or {}
         try:
             inp = DiagnosisInput(text=sess.input_text, variant_id=sess.variant_id, dtc_codes=sess.dtc_codes or [],
-                                 answers=sess.answers or {})
+                                 answers=sess.answers or {}, lights=sess.warning_lights or [])
             result, chunks = run_diagnosis(db, inp, mode=prev.get("mode", "full"))
             sess.result_json, sess.retrieved_chunk_ids = result, chunks
         except Exception:
@@ -184,8 +184,8 @@ def _defer(body_defer: bool, mode: str) -> bool:
 @router.post("/diagnosis", dependencies=[Depends(diagnosis_limiter)])
 def diagnosis(body: DiagnosisRequest, background: BackgroundTasks, db: Session = Depends(get_db),
               user: User | None = Depends(current_user_optional)):
-    if not body.text.strip() and not body.dtc_codes:
-        raise HTTPException(422, "Décrivez le problème ou saisissez un code OBD-II")
+    if not body.text.strip() and not body.dtc_codes and not body.warning_lights:
+        raise HTTPException(422, "Décrivez le problème, saisissez un code OBD-II ou touchez un voyant")
     variant_id, uv = body.variant_id, None
     if body.user_vehicle_id is not None:   # voiture du compte : son modèle remplace celui du sélecteur
         uv = db.get(UserVehicle, body.user_vehicle_id)
@@ -194,7 +194,8 @@ def diagnosis(body: DiagnosisRequest, background: BackgroundTasks, db: Session =
         variant_id = uv.variant_id or variant_id
     if variant_id and not db.get(VehicleVariant, variant_id):
         raise HTTPException(422, "Véhicule inconnu")
-    inp = DiagnosisInput(text=body.text, variant_id=variant_id, dtc_codes=body.dtc_codes)
+    lights = [w.model_dump() for w in body.warning_lights]
+    inp = DiagnosisInput(text=body.text, variant_id=variant_id, dtc_codes=body.dtc_codes, lights=lights)
     defer = _defer(body.defer_llm, body.mode)
     result, chunks = run_diagnosis(db, inp, mode=body.mode, use_llm=not defer)
     if uv is not None and not uv.variant_id:   # voiture absente du référentiel : le nom saisi par le client
@@ -202,7 +203,7 @@ def diagnosis(body: DiagnosisRequest, background: BackgroundTasks, db: Session =
         result["vehicle"] = vehicle_label(uv)
     sess = DiagnosisSession(user_id=user.id if user else None, variant_id=variant_id, input_text=body.text,
                             user_vehicle_id=body.user_vehicle_id,
-                            lang=result["lang"], dtc_codes=body.dtc_codes, answers={},
+                            lang=result["lang"], dtc_codes=body.dtc_codes, answers={}, warning_lights=lights,
                             model_version=get_settings().model_version)
     saved = _save(db, sess, result, chunks)
     if defer and result["llm"] == "pending":
@@ -216,7 +217,8 @@ def diagnosis_answers(session_id: int, body: AnswersRequest, background: Backgro
     if not sess:
         raise HTTPException(404, "Session inconnue")
     answers = {**(sess.answers or {}), **body.answers}
-    inp = DiagnosisInput(text=sess.input_text, variant_id=sess.variant_id, dtc_codes=sess.dtc_codes or [], answers=answers)
+    inp = DiagnosisInput(text=sess.input_text, variant_id=sess.variant_id, dtc_codes=sess.dtc_codes or [], answers=answers,
+                         lights=sess.warning_lights or [])
     mode = (sess.result_json or {}).get("mode", "full")
     defer = _defer(body.defer_llm, mode)
     result, chunks = run_diagnosis(db, inp, mode=mode, use_llm=not defer)

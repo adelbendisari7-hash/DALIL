@@ -127,19 +127,24 @@ test("diagnostic faux : l'utilisateur dit quelle pièce était en cause", async 
   await expect(page.getByText("Merci, votre réponse améliore DALIL.")).toBeVisible();
 });
 
-test("voyant touché : description remplie, conseil de sûreté immédiat pour l'huile, diagnostic « ne roulez pas »", async ({ page }) => {
+test("voyants touchés : envoyés au diagnostic, fixe ou clignote, conseil de sûreté, voyants rappelés au résultat", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Pression d'huile" }).click();
   await expect(page.getByRole("button", { name: "Pression d'huile" })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByLabel("Décrivez le problème")).toHaveValue("le voyant de pression d'huile rouge s'est allumé");
+  await expect(page.getByLabel("Décrivez le problème")).toHaveValue("");   // le voyant part à part, le texte reste libre
   await expect(page.getByRole("alert").filter({ hasText: "arrêtez-vous dès que possible" })).toBeVisible();
-  await page.getByRole("button", { name: "Batterie", exact: true }).click();
-  await expect(page.getByLabel("Décrivez le problème")).toHaveValue(/huile.*, le voyant batterie rouge/);
-  await page.getByRole("button", { name: "Batterie", exact: true }).click();   // retiré : la phrase disparaît
-  await expect(page.getByLabel("Décrivez le problème")).toHaveValue("le voyant de pression d'huile rouge s'est allumé");
-  await page.getByRole("button", { name: "Trouver la panne" }).click();
+  // Moteur : fixe par défaut ; « Clignote » ajoute son conseil de sûreté
+  await page.getByRole("button", { name: "Moteur", exact: true }).click();
+  const etat = page.getByRole("group", { name: "Moteur : fixe ou clignote ?" });
+  await expect(etat.getByRole("button", { name: "Fixe" })).toHaveAttribute("aria-pressed", "true");
+  await etat.getByRole("button", { name: "Clignote" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "le moteur a des ratés" })).toBeVisible();
+  await page.getByRole("button", { name: "Moteur", exact: true }).click();   // retiré : sa question disparaît
+  await expect(page.getByRole("group", { name: "Moteur : fixe ou clignote ?" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Trouver la panne" }).click();      // sans texte : le voyant suffit
   await expect(page.getByRole("heading", { name: "Causes probables" })).toBeVisible({ timeout: 60_000 });
-  await expect(page.getByRole("alert").filter({ hasText: "Ne roulez pas" })).toBeVisible();
+  await expect(page.getByText("Voyants pris en compte : Pression d'huile")).toBeVisible();
+  await expect(page.getByRole("alert").filter({ hasText: "arrêtez-vous dès que possible" })).toBeVisible();
 });
 
 test("comparer les prix : chaque magasin affiche son prix au catalogue, tri par prix croissant", async ({ page }) => {

@@ -22,11 +22,13 @@ from ...models import DtcCode, DtcPart, Fault, PartCategory, PartReference, Prod
 from .classifier import get_classifier
 from .llm import get_llm, rerank_with_llm
 from .darija import to_french
+from .lights import fault_scores, parse as parse_lights, phrases as light_phrases, stop_messages
 from .normalize import extract_dtc, normalize, strip_accents
 from .retrieval import DOMAIN_SOURCES, MODELS_LOCK, dense_index, domain_index, get_index
 from .safety import DISCLAIMER, DO_NOT_DRIVE, TOO_SHORT, UNKNOWN, text_is_dangerous
 
-MIX = {"clf": 0.6, "ret": 0.2, "dtc": 0.5}
+# "light" : voyants touchés sur l'accueil (lights.py), une information aussi nette qu'un code OBD.
+MIX = {"clf": 0.6, "ret": 0.2, "dtc": 0.5, "light": 0.5}
 MIN_SHOWN = 0.05
 MIN_RETRIEVAL_SIM = 0.15  # réglé sur data/test/dev_fr_synthetique.jsonl, index des fiches de référence seulement
 # Seuil du garde-fou par vecteurs (recherche hybride). Réglé sur data/test/dev_fr_synthetique.jsonl + 20 cas de démo :
@@ -106,12 +108,19 @@ RET_FULL_SIM = {"keyword": 0.35, "hybrid": 0.35}
 RET_FULL_COVERAGE = 0.5  # part des passages retrouvés qui doit appuyer une panne pour un plein poids
 
 
+def _set_danger(result: dict) -> None:
+    """« Ne roulez pas » général, sauf si un voyant a déjà donné son conseil de sûreté, plus précis."""
+    if not result["safety"]["do_not_drive"]:
+        result["safety"] = {"do_not_drive": True, "message": DO_NOT_DRIVE}
+
+
 @dataclass
 class DiagnosisInput:
     text: str
     variant_id: int | None = None
     dtc_codes: list[str] = field(default_factory=list)
     answers: dict[str, int] = field(default_factory=dict)  # id question -> indice de l'option
+    lights: list[dict] = field(default_factory=list)  # voyants touchés : {"id": "moteur", "state": "fixe" | "clignote"}
 
 
 @lru_cache
@@ -200,6 +209,10 @@ def run_diagnosis(db: Session, inp: DiagnosisInput, mode: str = "full", use_llm:
     raw_text = (inp.text or "").strip()
     # Darija (lettres latines ou arabes) -> français : toute la suite de la chaîne travaille en français.
     text, lang = to_french(raw_text)
+    # Voyants touchés : leurs phrases (en français) s'ajoutent au texte lu par la recherche et le classifieur
+    lit = parse_lights(inp.lights)
+    if lit:
+        text = ", ".join([t for t in [text] if t] + light_phrases(lit))
     codes = sorted(set(c.upper() for c in inp.dtc_codes) | set(extract_dtc(raw_text)))
     variant = db.get(VehicleVariant, inp.variant_id) if inp.variant_id else None
     vehicle_label = (
@@ -217,7 +230,12 @@ def run_diagnosis(db: Session, inp: DiagnosisInput, mode: str = "full", use_llm:
         "llm": "off",  # off | pending | used | cached | fallback (modèle absent, trop lent, ou réponse rejetée)
         # Ce que DALIL a compris d'un texte en darija ou en arabe, montré à l'utilisateur pour qu'il le vérifie.
         "understood": text if lang != "fr" and text != raw_text else None,
+        "lights": [{"id": x.id, "state": x.state} for x in lit],
     }
+    # Voyant d'alerte (huile, température, frein, moteur qui clignote) : son conseil de sûreté, quel que soit le résultat
+    light_stop = " ".join(stop_messages(lit))
+    if light_stop:
+        result["safety"] = {"do_not_drive": True, "message": light_stop}
 
     # --- Codes OBD : explication en français et pièces candidates (F3)
     dtc_cat_weight: dict[int, float] = {}
@@ -233,7 +251,7 @@ def run_diagnosis(db: Session, inp: DiagnosisInput, mode: str = "full", use_llm:
         {**_part_view(cats[cid]), "weight": w} for cid, w in sorted(dtc_cat_weight.items(), key=lambda x: -x[1])
     ]
 
-    if lang == "ar" and not codes and informative_words(text) < MIN_INFORMATIVE_WORDS:
+    if lang == "ar" and not codes and not lit and informative_words(text) < MIN_INFORMATIVE_WORDS:
         result.update(status="unknown", message=AR_NOT_UNDERSTOOD)
         return result, []
 
@@ -283,7 +301,9 @@ def run_diagnosis(db: Session, inp: DiagnosisInput, mode: str = "full", use_llm:
             if sc > 0:
                 dtc_scores[slug] = sc
 
-    components = {"clf": _normalized(clf), "ret": _normalized(ret) if mode != "classifier" else {}, "dtc": _normalized(dtc_scores)}
+    light_scores = fault_scores(lit, set(faults))
+    components = {"clf": _normalized(clf), "ret": _normalized(ret) if mode != "classifier" else {}, "dtc": _normalized(dtc_scores),
+                  "light": _normalized(light_scores)}
     # Une recherche qui ne trouve qu'un passage lointain, ou un seul passage étiqueté parmi beaucoup
     # d'autres, ne doit pas peser comme une correspondance nette : le poids de la recherche suit la
     # similarité du meilleur passage étiqueté (plein poids à RET_FULL_SIM) et la couverture (à RET_FULL_COVERAGE).
@@ -298,7 +318,7 @@ def run_diagnosis(db: Session, inp: DiagnosisInput, mode: str = "full", use_llm:
                 mix[slug] = mix.get(slug, 0) + weights[k] / total_w * p
 
     # Hors sujet : pas de code OBD et texte sans rapport avec la base
-    off_topic = not dtc_scores and (max_sim < MIN_RETRIEVAL_SIM or (dense_domain is not None and dense_domain < MIN_DOMAIN_DENSE)
+    off_topic = not dtc_scores and not light_scores and (max_sim < MIN_RETRIEVAL_SIM or (dense_domain is not None and dense_domain < MIN_DOMAIN_DENSE)
                                     or non_fault_question(text))
 
     # --- Contraintes véhicule et réponses
@@ -324,7 +344,7 @@ def run_diagnosis(db: Session, inp: DiagnosisInput, mode: str = "full", use_llm:
     if off_topic or not ranked or ranked[0][1] < s.confidence_threshold:
         result.update(status="unknown", message=UNKNOWN)
         if text_is_dangerous(text):
-            result["safety"] = {"do_not_drive": True, "message": DO_NOT_DRIVE}
+            _set_danger(result)
         return result, retrieved_ids
 
     # --- Reclassement par modèle de langage (si configuré)
@@ -357,7 +377,7 @@ def run_diagnosis(db: Session, inp: DiagnosisInput, mode: str = "full", use_llm:
         })
 
     top_conf = result["causes"][0]["confidence"]
-    too_short = not codes and not inp.answers and informative_words(text) < MIN_INFORMATIVE_WORDS
+    too_short = not codes and not lit and not inp.answers and informative_words(text) < MIN_INFORMATIVE_WORDS
     if len(ranked) > 1 and (too_short or top_conf - ranked[1][1] < s.clarify_margin):
         qs = _pick_questions(ranked, inp.answers or {})
         if qs:
@@ -367,11 +387,11 @@ def run_diagnosis(db: Session, inp: DiagnosisInput, mode: str = "full", use_llm:
         # (« bruit ») ne suffit pas, on demande une description plus précise plutôt que d'afficher un résultat sûr.
         result.update(status="unknown", message=TOO_SHORT, causes=[])
         if text_is_dangerous(text):
-            result["safety"] = {"do_not_drive": True, "message": DO_NOT_DRIVE}
+            _set_danger(result)
         return result, retrieved_ids
 
     danger = text_is_dangerous(text) or any(c["do_not_drive"] and c["confidence"] >= 0.2 for c in result["causes"])
     if danger:
-        result["safety"] = {"do_not_drive": True, "message": DO_NOT_DRIVE}
+        _set_danger(result)
     result["urgency"] = result["causes"][0]["severity"]
     return result, retrieved_ids

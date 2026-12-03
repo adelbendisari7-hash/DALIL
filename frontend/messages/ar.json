@@ -1,5 +1,5 @@
 {
-  "_note": "Traduction arabe de l'interface (03/12/2026). Laissés en français, par la clé absente : administration (admin.*) et phrases des voyants (lights.*.phrase, envoyées au diagnostic qui travaille en français). Toute clé absente retombe sur le français.",
+  "_note": "Traduction arabe de l'interface (03/12/2026). Laissés en français, par la clé absente : administration (admin.*). Toute clé absente retombe sur le français.",
   "app.tagline": "تشخيص أعطال السيارات وقطع الغيار في وهران",
   "nav.diagnose": "التشخيص",
   "nav.parts": "البحث عن قطعة",
@@ -30,7 +30,7 @@
   "home.submitting": "جارٍ التحليل…",
   "home.mechanic": "هل تعرف القطعة التي تحتاجها؟",
   "home.mechanic.link": "ابحث عن القطعة مباشرة",
-  "home.error.empty": "صف المشكل أو أدخل رمز OBD-II.",
+  "home.error.empty": "صف المشكل، أو المس ضوء تحذير، أو أدخل رمز OBD-II.",
   "vehicle.search": "ابحث عن سيارتك",
   "vehicle.search.placeholder": "مثال: clio 2، 206، coolray",
   "vehicle.missing.open": "سيارتي ليست في القائمة",
@@ -468,7 +468,7 @@
   "requests.open": "عرض طلباتي",
   "nav.unseen": "{n} ردود جديدة من المحلات",
   "lights.title": "هل يوجد ضوء تحذير مشتعل؟",
-  "lights.help": "المس الضوء المشتعل في لوحة القيادة: يضيفه DALIL إلى وصفك.",
+  "lights.help": "المس الضوء المشتعل في لوحة القيادة: يأخذه DALIL بعين الاعتبار في التشخيص.",
   "lights.moteur": "المحرك",
   "lights.huile": "ضغط الزيت",
   "lights.huile.stop": "الزيت: توقف في أقرب وقت وأطفئ المحرك. السير دون ضغط زيت قد يكسر المحرك في بضع دقائق.",
@@ -753,5 +753,15 @@
   "account.delete.hint": "مسح معلوماتك وسياراتك",
   "common.arrow": "←",
   "unit.da": "{n} دج",
-  "unit.km": "{n} كم"
+  "unit.km": "{n} كم",
+  "lights.abs": "ABS",
+  "lights.airbag": "الوسادة الهوائية",
+  "lights.pneus": "ضغط العجلات",
+  "lights.esp": "منع الانزلاق (ESP)",
+  "lights.state.q": "{name}: ثابت أم يومض؟",
+  "lights.state.fixe": "ثابت",
+  "lights.state.clignote": "يومض",
+  "lights.moteur.stop_clignote": "ضوء المحرك يومض: المحرك به خلل في الاشتعال. خفّف السرعة وافحصه دون انتظار، فمواصلة السير قد تتلف المحفّز.",
+  "lights.airbag.advice": "الوسادة الهوائية: قد لا تنفتح عند الاصطدام. افحصها دون تأخير.",
+  "result.lights": "أضواء التحذير المأخوذة بعين الاعتبار:"
 }

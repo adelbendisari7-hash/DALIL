@@ -21,6 +21,7 @@ type Result = {
   llm?: "off" | "pending" | "used" | "cached" | "fallback";
   // Texte en darija ou en arabe : ce que DALIL en a compris, en français, pour que l'utilisateur vérifie
   understood?: string | null;
+  lights?: { id: string; state: "fixe" | "clignote" }[];
 };
 
 function shopsHref(r: Result, p: Part) {
@@ -224,6 +225,9 @@ export default function DiagnosticResult() {
       )}
       <span className="vehicle-pill">{t("result.for")} {r.vehicle}</span>
       {r.understood && <p className="notice" role="status">{t("result.understood")} « {r.understood} »</p>}
+      {(r.lights?.length ?? 0) > 0 && (
+        <p className="meta">{t("result.lights")} {r.lights!.map((l) => t(`lights.${l.id}`) + (l.state === "clignote" ? ` (${t("lights.state.clignote").toLowerCase()})` : "")).join(", ")}</p>
+      )}
       {r.llm === "pending" && <p className="notice" role="status">{t("result.refining")}</p>}
       {r.safety.do_not_drive && <div className="danger" role="alert">{r.safety.message}</div>}
 
