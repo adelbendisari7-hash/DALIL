@@ -73,7 +73,7 @@ rem modele de reference (audit 82 -> 87 %, controle 88 -> 94 %, rien de perdu ai
 rem python ml\train_family_reranker.py --alphas 0.25. Absent : modele de reference seul.
 if exist "ml\artifacts\famille_rerank_a0.25.joblib" (
   set "DALIL_CLASSIFIER_PATH=%~dp0ml\artifacts\famille_rerank_a0.25.joblib"
-  set "DALIL_MODEL_VERSION=tfidf-lr-reels-forums+familles-largus-techniconnexion-a0.25"
+  set "DALIL_MODEL_VERSION=v3-cinq-pannes-forums+familles-a0.25-20261203"
   echo      Classifieur a deux niveaux ^(familles apprises sur L'Argus et Techniconnexion^)
 )
 if not "%USE_LLM%"=="1" (
