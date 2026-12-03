@@ -156,6 +156,14 @@ test("comparer les prix : chaque magasin affiche son prix au catalogue, tri par 
   const prices = (await page.locator(".offer-price").allTextContents()).map((p) => Number(p.replace(/\D/g, "")));
   expect(prices.length).toBeGreaterThan(0);
   expect(prices).toEqual([...prices].sort((a, b) => a - b));
+
+  // Neuf ou occasion : seules les offres de cet état restent (les casses vendent de l'occasion)
+  await page.getByRole("button", { name: "Occasion", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Occasion", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".offer").filter({ hasText: /Neuf|Adaptable/ })).toHaveCount(0);
+  await page.getByRole("button", { name: "Neuf", exact: true }).click();
+  await expect(page.locator(".offer").first()).toBeVisible();
+  await expect(page.locator(".offer").filter({ hasText: /Occasion/ })).toHaveCount(0);
 });
 
 test("langue : « العربية » passe l'interface en arabe, de droite à gauche ; « Français » revient", async ({ page }) => {

@@ -931,5 +931,11 @@
   "stats.unserved.empty": "Rien pour l'instant : chaque pièce cherchée près d'ici avait au moins une offre.",
   "stats.unserved.brands": "surtout {brands}",
   "stats.unserved.inCatalog": "Au catalogue : en rupture ou sans prix ?",
-  "stats.unserved.add": "Ajouter au catalogue"
+  "stats.unserved.add": "Ajouter au catalogue",
+  "shops.cond": "État de la pièce",
+  "shops.cond.all": "Tout",
+  "shops.cond.neuf": "Neuf",
+  "shops.cond.occasion": "Occasion",
+  "shops.cond.empty.neuf": "Aucun magasin proche ne propose cette pièce neuve pour l'instant.",
+  "shops.cond.empty.occasion": "Aucune casse ni aucun magasin proche ne propose cette pièce d'occasion pour l'instant."
 }

@@ -245,15 +245,33 @@ def recommend(
     return [(by_id[r.shop_id], r) for r in ranked[:limit]]
 
 
-def offers(db: Session, shop_ids: list[int], category_id: int, variant_id: int | None = None) -> dict[int, dict]:
+# Filtre « neuf ou occasion » de la comparaison des prix : états de produit, origines déclarées par le magasin
+CONDITIONS = {"neuf": ("neuf", "adaptable"), "occasion": ("occasion",)}
+ORIGINS = {"neuf": ("origine", "adaptable"), "occasion": ("occasion",)}
+
+
+def sells_condition(shop: Shop, condition: str) -> bool:
+    """Le magasin vend-il du neuf (ou de l'occasion), d'après sa fiche ? Une casse vend de l'occasion ; un magasin qui
+    n'a rien déclaré est compté comme vendant du neuf, sauf si c'est une casse."""
+    origins = shop.parts_origin or []
+    if condition == "occasion":
+        return shop.shop_type == "casse" or "occasion" in origins
+    return any(o in origins for o in ORIGINS["neuf"]) or (not origins and shop.shop_type != "casse")
+
+
+def offers(db: Session, shop_ids: list[int], category_id: int, variant_id: int | None = None,
+           condition: str | None = None) -> dict[int, dict]:
     """Meilleure offre de chaque magasin pour comparer les prix : le produit en stock le moins cher **compatible**
     avec le véhicule ; à défaut, le moins cher de la famille (compatibilité à vérifier avec le vendeur). Prix lus dans
-    le catalogue du magasin, jamais estimés."""
+    le catalogue du magasin, jamais estimés. `condition` (neuf ou occasion) ne garde que les produits de cet état."""
     if not shop_ids:
         return {}
     _, descendants = category_lineage(db, category_id)
-    products = list(db.scalars(select(Product).where(Product.shop_id.in_(shop_ids), Product.category_id.in_(descendants),
-                                                     Product.in_stock.is_(True), Product.price.is_not(None))))
+    q = select(Product).where(Product.shop_id.in_(shop_ids), Product.category_id.in_(descendants),
+                              Product.in_stock.is_(True), Product.price.is_not(None))
+    if condition:
+        q = q.where(Product.condition.in_(CONDITIONS[condition]))
+    products = list(db.scalars(q))
     fit = set()
     if variant_id and products:
         fit = {pid for (pid,) in db.execute(select(ProductFitment.product_id).where(

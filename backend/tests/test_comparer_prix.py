@@ -44,3 +44,32 @@ def test_meilleure_offre_compatible_d_abord(client, db):
     rec = {x["id"]: x for x in client.get(f"{API}/shops/recommend", params={"category_id": plaq}).json()}
     assert rec[a.id]["offer"]["price"] == 3000 and rec[a.id]["offer"]["compatible"] is None
     assert rec[a.id]["offer"]["confirmed_days"] == 0
+
+
+def test_neuf_ou_occasion(client, db):
+    from app.models import SearchEvent
+    fam, plaq = _cat(db, "freinage"), _cat(db, "plaquettes-avant")
+    neuf, casse, mixte, vide = (_shop(db, "Etat Neuf", fam), _shop(db, "Etat Casse", fam), _shop(db, "Etat Mixte", fam),
+                                _shop(db, "Etat Casse vide", fam))
+    casse.shop_type = vide.shop_type = "casse"
+    mixte.parts_origin = ["origine", "occasion"]
+    db.add_all([Product(shop_id=neuf.id, category_id=plaq, title="Neuve", price=6000, condition="neuf", in_stock=True),
+                Product(shop_id=casse.id, category_id=plaq, title="Occasion casse", price=1500, condition="occasion", in_stock=True),
+                Product(shop_id=mixte.id, category_id=plaq, title="Adaptable", price=3500, condition="adaptable", in_stock=True),
+                Product(shop_id=mixte.id, category_id=plaq, title="Occasion mixte", price=2000, condition="occasion", in_stock=True)])
+    db.commit()
+    ids = {neuf.id, casse.id, mixte.id, vide.id}
+    get = lambda **p: {x["id"]: x for x in client.get(f"{API}/shops/recommend", params={"category_id": plaq, **p}).json()
+                       if x["id"] in ids}
+    tout = get()
+    assert tout[mixte.id]["offer"]["price"] == 2000 and tout[vide.id]["offer"] is None
+    n_search = db.query(SearchEvent).count()
+
+    occ = get(condition="occasion")
+    assert set(occ) == {casse.id, mixte.id, vide.id}                      # casse sans catalogue gardée
+    assert occ[mixte.id]["offer"]["title"] == "Occasion mixte" and occ[casse.id]["offer"]["price"] == 1500
+    new = get(condition="neuf")
+    assert set(new) == {neuf.id, mixte.id}                                 # les casses sans neuf disparaissent
+    assert new[mixte.id]["offer"]["title"] == "Adaptable" and new[mixte.id]["offer"]["condition"] == "adaptable"
+    assert db.query(SearchEvent).count() == n_search                      # même recherche affinée : pas recomptée
+    assert client.get(f"{API}/shops/recommend", params={"category_id": plaq, "condition": "abime"}).status_code == 422

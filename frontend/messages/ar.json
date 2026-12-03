@@ -885,5 +885,11 @@
   "stats.unserved.empty": "لا شيء حاليًا: كل قطعة بُحث عنها هنا كان لها عرض واحد على الأقل.",
   "stats.unserved.brands": "خاصة {brands}",
   "stats.unserved.inCatalog": "في الكتالوج: نفدت أو دون سعر؟",
-  "stats.unserved.add": "أضف إلى الكتالوج"
+  "stats.unserved.add": "أضف إلى الكتالوج",
+  "shops.cond": "حالة القطعة",
+  "shops.cond.all": "الكل",
+  "shops.cond.neuf": "جديدة",
+  "shops.cond.occasion": "مستعملة",
+  "shops.cond.empty.neuf": "لا يعرض أي محل قريب هذه القطعة جديدة حاليًا.",
+  "shops.cond.empty.occasion": "لا يعرض أي محل خردة أو محل قريب هذه القطعة مستعملة حاليًا."
 }

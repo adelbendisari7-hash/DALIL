@@ -37,6 +37,8 @@ function Shops() {
   const [requestMsg, setRequestMsg] = useState("");
   const [requestSent, setRequestSent] = useState(false);
   const [sort, setSort] = useState<"score" | "price">("score");
+  // Neuf (origine et adaptable) ou occasion (casses comprises) : offres de cet état seulement
+  const [cond, setCond] = useState<"all" | "neuf" | "occasion">("all");
   const [offline, setOffline] = useState<string | null>(null);
   // Photo de la pièce usée ou de son étiquette, jointe à la demande (réduite sur le téléphone)
   const [photo, setPhoto] = useState<{ blob: Blob; url: string } | null>(null);
@@ -67,12 +69,13 @@ function Shops() {
       q.set("lat", String(me[0]));
       q.set("lng", String(me[1]));
     }
+    if (cond !== "all") q.set("condition", cond);
     api<Rec[]>(`/shops/recommend?${q}`)
       .then((list) => {
         setShops(list);
         setOffline(null);
         // Magasins du dernier diagnostic : gardés sur l'appareil, pour appeler même sans réseau
-        if (sessionId) lastDiagnosis.saveShops(sessionId, categoryId, partName, list);
+        if (sessionId && cond === "all") lastDiagnosis.saveShops(sessionId, categoryId, partName, list);
       })
       .catch((e) => {
         const saved = lastDiagnosis.get()?.shops;
@@ -83,7 +86,7 @@ function Shops() {
         }
         setError(e instanceof ApiError && e.status === 0 ? t("offline.none") : t("common.error"));
       });
-  }, [categoryId, variantId, me, sessionId, partName]);
+  }, [categoryId, variantId, me, sessionId, partName, cond]);
 
   function locate() {
     if (!navigator.geolocation) return setGeo("denied");
@@ -140,7 +143,14 @@ function Shops() {
       )}
       {error && <p className="err" role="alert">{error}</p>}
       {!shops && !error && <p>{t("common.loading")}</p>}
-      {shops && shops.length === 0 && <p>{t("shops.empty")}</p>}
+      {shops && (shops.length > 0 || cond !== "all") && view === "list" && (
+        <div className="toggle sort-toggle" role="group" aria-label={t("shops.cond")}>
+          {(["all", "neuf", "occasion"] as const).map((c) => (
+            <button key={c} aria-pressed={cond === c} onClick={() => setCond(c)}>{t(`shops.cond.${c}`)}</button>
+          ))}
+        </div>
+      )}
+      {shops && shops.length === 0 && <p>{t(cond === "all" ? "shops.empty" : `shops.cond.empty.${cond}`)}</p>}
 
       {shops && shops.length > 0 && view === "map" && <ShopMap shops={shops} me={me} />}
       {shops && shops.some((x) => x.offer) && view === "list" && (

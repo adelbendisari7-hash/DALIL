@@ -44,7 +44,7 @@ from ..services import shop_onboarding as onboarding
 from ..services import garages, part_holds, price_history, shop_reviews, shop_stats
 from ..services import shop_team as team
 from ..services.media import InvalidImage, storage
-from ..services.recommendation import RECOMMENDABLE_STATUSES, category_lineage, offers, recommend
+from ..services.recommendation import RECOMMENDABLE_STATUSES, category_lineage, offers, recommend, sells_condition
 
 router = APIRouter()
 MAX_IMPORT_BYTES = 5 * 1024 * 1024
@@ -106,20 +106,28 @@ def _can_see(db: Session, shop: Shop, user: User | None) -> bool:
 def shops_recommend(
     request: Request, category_id: int, variant_id: int | None = None,
     lat: float | None = Query(None, ge=-90, le=90), lng: float | None = Query(None, ge=-180, le=180),
-    limit: int = Query(20, le=50), db: Session = Depends(get_db),
+    limit: int = Query(20, le=50), condition: str | None = Query(None, pattern="^(neuf|occasion)$"),
+    db: Session = Depends(get_db),
 ):
+    """Magasins classés pour une pièce, avec leur meilleure offre. `condition` (neuf ou occasion) : offres de cet état
+    seulement, et magasins qui en vendent (offre au catalogue, ou état déclaré sur la fiche, casse pour l'occasion).
+    Une recherche filtrée est la même recherche affinée : elle n'est pas comptée une seconde fois."""
     if not db.get(PartCategory, category_id):
         raise HTTPException(404, "Famille de pièces inconnue")
     out = []
+    kept: dict[int, Shop] = {}
     for shop, sc in recommend(db, category_id, variant_id, lat, lng, limit):
+        kept[shop.id] = shop
         fast = shop_stats.fast_reply(db, shop.id)
         out.append({**shop_out(shop, full=False), "score": sc.score, "breakdown": sc.breakdown,
                     "reasons": sc.reasons + (["répond vite aux demandes"] if fast else []), "stale": sc.stale,
                     "distance_km": sc.distance_km, "fast_reply": fast})
     # Comparer les prix : meilleure offre du catalogue de chaque magasin
-    best = offers(db, [x["id"] for x in out], category_id, variant_id)
+    best = offers(db, [x["id"] for x in out], category_id, variant_id, condition)
     for x in out:
         x["offer"] = best.get(x["id"])
+    if condition:
+        return [x for x in out if x["offer"] or sells_condition(kept[x["id"]], condition)]
     # Statistiques des magasins (sans donnée personnelle) : apparitions, et pièce cherchée près de chez qui
     variant = db.get(VehicleVariant, variant_id) if variant_id else None
     shop_stats.record(db, [x["id"] for x in out], "impression", client_hash(request))
