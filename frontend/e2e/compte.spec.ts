@@ -28,6 +28,7 @@ test("un utilisateur supprime son compte depuis « Mon compte »", async ({ page
   await expect(page.getByRole("link", { name: "Mon compte", exact: true })).toBeVisible(); // menu : connecté
 
   page.once("dialog", (d) => d.accept()); // confirmation « action définitive »
+  await page.locator("summary", { hasText: "Supprimer mon compte" }).click();   // ligne repliée de « Compte et sécurité »
   await page.getByRole("button", { name: "Supprimer mon compte" }).click();
   await expect(page.getByText("Votre compte a été supprimé.")).toBeVisible();
   await expect(page.getByRole("link", { name: "Connexion" })).toBeVisible(); // menu : déconnecté

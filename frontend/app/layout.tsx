@@ -6,7 +6,7 @@ import { t } from "@/lib/i18n";
 
 
 // Texte courant : police du système (globals.css), lisible et sans téléchargement ; Barlow Condensed pour les titres.
-const display = Barlow_Condensed({ subsets: ["latin"], weight: ["700", "800"], variable: "--font-display", display: "swap" });
+const display = Barlow_Condensed({ subsets: ["latin"], weight: ["600", "700"], variable: "--font-display", display: "swap" });
 
 export const metadata: Metadata = {
   title: "DALIL",

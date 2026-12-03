@@ -279,7 +279,7 @@
   "account.cars.taken.sent": "Signalement envoyé. L'équipe DALIL vérifiera et libérera le matricule s'il vous appartient.",
   "account.cars.km": "{km} km",
   "account.history": "Mes diagnostics",
-  "account.history.empty": "Vos diagnostics apparaîtront ici.",
+  "account.history.empty": "Aucun diagnostic pour l'instant.",
   "account.history.unknown": "Panne non identifiée",
   "account.history.allCars": "Toutes les voitures",
   "home.car": "Pour quelle voiture ?",
@@ -798,11 +798,13 @@
   "car.status.maint.soon": "{n} bientôt",
   "car.status.maint.noKm": "Kilométrage à indiquer",
   "car.status.maint.ok": "Rien à prévoir",
-  "car.status.papers.days": "{doc} : {n} j",
-  "car.status.papers.expired": "{doc} : date dépassée",
+  "car.status.papers.days": "{doc} : {n} j",
+  "car.status.papers.expired": "{doc} : date dépassée",
   "car.status.papers.many": "{n} à renouveler",
   "car.status.papers.empty": "À renseigner",
   "car.status.papers.ok": "En règle",
   "car.status.recalls.some": "{n} à lire",
-  "car.status.recalls.none": "Aucun connu"
+  "car.status.recalls.none": "Aucun connu",
+  "account.history.start": "Faire un diagnostic",
+  "account.delete.hint": "Effacer vos informations et vos voitures"
 }

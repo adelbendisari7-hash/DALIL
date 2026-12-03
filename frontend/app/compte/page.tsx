@@ -378,7 +378,7 @@ function Cars({ cars, reload, openUpkeep, openPapers, openRecalls }: { cars: Use
         <div className="actions"><button className="btn" onClick={() => setEditing("new")}>{t("account.cars.add")}</button></div>
       )}
       {/* Une voiture achetée d'occasion : son carnet se reprend avec le code du vendeur (même sans autre voiture) */}
-      <div className="actions"><TakeOver onDone={done} /></div>
+      <div className="takeover-quiet"><TakeOver onDone={done} /></div>
     </>
   );
 }
@@ -398,7 +398,9 @@ function History({ cars }: { cars: UserCar[] }) {
           {cars.map((c) => <option key={c.id} value={c.id}>{c.nickname || c.display}</option>)}
         </select>
       )}
-      {items && items.length === 0 && <p className="help">{t("account.history.empty")}</p>}
+      {items && items.length === 0 && (
+        <p className="help" style={{ marginTop: 0 }}>{t("account.history.empty")} <Link href="/">{t("account.history.start")}</Link></p>
+      )}
       <ul className="list">
         {(items ?? []).map((h) => {
           const c = name(h.user_vehicle_id);
@@ -500,17 +502,20 @@ function Account() {
           </summary>
           <PasswordForm user={user} onSaved={() => setUser({ ...user, has_password: true })} />
         </details>
+        <details className="acc-fold acc-fold-danger">
+          <summary>
+            <span><strong>{t("account.delete.title")}</strong><span className="meta">{t("account.delete.hint")}</span></span>
+            <span className="chev" aria-hidden />
+          </summary>
+          <p className="help" style={{ marginTop: 0 }}>{t("account.delete.text")}</p>
+          {error && <p className="err" role="alert">{error}</p>}
+          <div className="actions">
+            <button className="btn btn-danger" onClick={remove}>{t("account.delete.button")}</button>
+          </div>
+        </details>
       </div>
-      <div className="actions" style={{ margin: "0 0 0.9rem" }}>
+      <div className="actions">
         <button className="btn btn-ghost btn-block" onClick={() => { session.clear(); setUser(null); }}>{t("nav.logout")}</button>
-      </div>
-      <div className="card danger-zone">
-        <h3 className="card-title">{t("account.delete.title")}</h3>
-        <p className="help">{t("account.delete.text")}</p>
-        {error && <p className="err" role="alert">{error}</p>}
-        <div className="actions">
-          <button className="btn" onClick={remove}>{t("account.delete.button")}</button>
-        </div>
       </div>
     </section>
   );
