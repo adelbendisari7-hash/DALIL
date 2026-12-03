@@ -1,0 +1,105 @@
+"""Contenu du serveur en arabe (03/12/2026).
+
+Le serveur garde et calcule tout en français (base, diagnostic, règles). Quand l'interface est en arabe, elle l'annonce
+par l'en-tête `X-Lang: ar` ; le middleware de `main.py` passe alors chaque réponse JSON par `localize`, qui remplace :
+- les textes exacts des référentiels (pannes, questions, pièces, messages, entretien, spécialités, codes OBD), traduits
+  dans `data/seed/traductions_ar.json` ;
+- les phrases fabriquées par le serveur (raisons du classement, horaires, ouvert ou fermé), par des motifs ;
+- un message fait de plusieurs phrases connues (conseils de sûreté de plusieurs voyants), phrase par phrase.
+Tout le reste (noms des magasins, textes des utilisateurs, rappels officiels en français) passe tel quel.
+"""
+from __future__ import annotations
+
+import json
+import re
+from functools import lru_cache
+from pathlib import Path
+from typing import Any
+
+from ..config import get_settings
+
+DAYS = {"Lun": "الإثنين", "Mar": "الثلاثاء", "Mer": "الأربعاء", "Jeu": "الخميس", "Ven": "الجمعة", "Sam": "السبت", "Dim": "الأحد"}
+DAY = "(?:Lun|Mar|Mer|Jeu|Ven|Sam|Dim)"
+HOUR = r"\d{1,2}h(?:\d\d)?"
+
+
+def wants_arabic(header: str | None) -> bool:
+    return (header or "").strip().lower().startswith("ar")
+
+
+@lru_cache
+def table() -> dict[str, str]:
+    path = Path(get_settings().data_dir) / "seed" / "traductions_ar.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    out: dict[str, str] = {}
+    for section in data["sections"].values():
+        out.update(section)
+    # Nom français entre parenthèses à la fin (« … (Plaquettes avant) ») : isolé de gauche à droite (FSI … PDI), pour
+    # que les parenthèses ne se croisent pas quand la ligne arabe se coupe au milieu.
+    return {fr: re.sub(r"\s\(([^()]*[A-Za-z][^()]*)\)$", " ⁨(\\1)⁩", ar) for fr, ar in out.items()}
+
+
+@lru_cache
+def _lower() -> dict[str, str]:
+    """Noms en minuscules (« vend disques de frein ») -> arabe sans le rappel français entre parenthèses."""
+    return {fr.lower(): re.sub("\\s*\u2068?\\([^)]*\\)\u2069?$", "", ar) for fr, ar in table().items()}
+
+
+@lru_cache
+def _long_phrases() -> list[tuple[str, str]]:
+    """Phrases assez longues pour être cherchées à l'intérieur d'un message composé, les plus longues d'abord."""
+    return sorted(((fr, ar) for fr, ar in table().items() if len(fr) >= 40), key=lambda x: -len(x[0]))
+
+
+def _days(label: str) -> str:
+    return re.sub(DAY, lambda m: DAYS[m.group(0)], label).replace(", ", "، ")
+
+
+def _vend(m: re.Match) -> str | None:
+    """« vend disques de frein », « vend Renault » : une famille connue ou un nom de marque court, rien d'autre
+    (un texte d'utilisateur qui commencerait par « vend » ne doit pas être touché)."""
+    what = m.group(1)
+    if what.lower() in _lower():
+        return "يبيع " + _lower()[what.lower()]
+    return "يبيع " + what if len(what) <= 25 and len(what.split()) <= 2 else None
+
+
+PATTERNS: list[tuple[re.Pattern, Any]] = [
+    (re.compile(r"^a la pièce au catalogue \(réf\. (.+)\)$"), lambda m: f"القطعة موجودة في الكتالوج (المرجع {m.group(1)})"),
+    (re.compile(r"^vend (.+)$"), _vend),
+    (re.compile(r"^à (\d+(?:,\d+)?) km$"), lambda m: f"على بعد {m.group(1)} كم"),
+    (re.compile(r"^pièce trouvée par (\d+) client\(s\)$"), lambda m: f"وجد {m.group(1)} زبون القطعة هنا"),
+    (re.compile(rf"^({DAY}(?:(?:-|, ){DAY})*) ({HOUR})-({HOUR})(?: \(pause ({HOUR})-({HOUR})\))?$"),
+     lambda m: f"{_days(m.group(1))} {m.group(2)}-{m.group(3)}" + (f" (استراحة {m.group(4)}-{m.group(5)})" if m.group(4) else "")),
+    (re.compile(rf"^Ouvert, ferme à ({HOUR})$"), lambda m: f"مفتوح، يغلق على {m.group(1)}"),
+    (re.compile(rf"^En pause, rouvre à ({HOUR})$"), lambda m: f"في استراحة، يعيد الفتح على {m.group(1)}"),
+    (re.compile(r"^Fermé exceptionnellement jusqu'au (\d\d/\d\d)(.*)$"), lambda m: f"مغلق استثنائيًا إلى غاية {m.group(1)}{m.group(2)}"),
+]
+
+
+def translate(text: str) -> str:
+    t = table()
+    if text in t:
+        return t[text]
+    for pattern, repl in PATTERNS:
+        m = pattern.match(text)
+        if m and (out := repl(m)) is not None:
+            return out
+    if len(text) >= 80:   # message fait de plusieurs phrases connues (conseils de sûreté de plusieurs voyants)
+        out = text
+        for fr, ar in _long_phrases():
+            if fr in out:
+                out = out.replace(fr, ar)
+        return out
+    return text
+
+
+def localize(value: Any) -> Any:
+    """Parcourt une réponse JSON et traduit chaque texte connu ; les clés et les nombres ne changent pas."""
+    if isinstance(value, str):
+        return translate(value)
+    if isinstance(value, list):
+        return [localize(v) for v in value]
+    if isinstance(value, dict):
+        return {k: localize(v) for k, v in value.items()}
+    return value

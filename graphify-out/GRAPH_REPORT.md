@@ -1,24 +1,24 @@
 # Graph Report - DALIL  (2026-12-03)
 
 ## Corpus Check
-- 367 files · ~392,528 words
+- 370 files · ~399,223 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 36 file(s) not represented in the graph (top: .ipynb 9, (none) 8, .jsonl 4)
 
 ## Summary
-- 3159 nodes · 7670 edges · 189 communities (151 shown, 38 thin omitted)
-- Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 631 edges (avg confidence: 0.94)
+- 3187 nodes · 7743 edges · 198 communities (160 shown, 38 thin omitted)
+- Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 632 edges (avg confidence: 0.94)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `fc9ed938`
+- Built from commit: `52277c28`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - llm.py
 - test_espace_magasin.py
-- account.py
+- MaintenanceVisit
 - schemas.py
 - environment
 - Erreurs (pièce attendue absente du top-3, ou hors sujet accepté)
@@ -28,9 +28,9 @@
 - Papers.tsx
 - helpers.ts
 - User
-- models.py
+- PartCategory
 - largus.py
-- api
+- translation.py
 - Erreurs (pièce attendue absente du top-3, ou hors sujet accepté)
 - app/page.tsx
 - steps
@@ -38,15 +38,15 @@
 - ShopForm.tsx
 - compilerOptions
 - DALIL — cahier des charges de la plateforme de diagnostic auto et de localisation de pièces détachées (Oran)
-- shop_out
+- recommendation.py
 - Erreurs (pièce attendue absente du top-3, ou hors sujet accepté)
 - SOURCES.md
 - ZipMemberStream
 - Erreurs (pièce attendue absente du top-3, ou hors sujet accepté)
 - test_equipe_magasin.py
 - techniconnexion.py
-- normalize_plate
-- build_training_set.py
+- recalls.py
+- pathlib
 - Étape 7 sur Kaggle : traduction et entraînement
 - Erreurs (pièce attendue absente du top-3, ou hors sujet accepté)
 - next.config.mjs
@@ -54,7 +54,7 @@
 - report.md
 - Étape 11 : essais à Oran (protocole et compte rendu)
 - imports.py
-- classifier.py
+- test_deux_niveaux.py
 - espace-magasin/page.tsx
 - test_llm_chaine.py
 - environment
@@ -63,8 +63,8 @@
 - Erreurs (pièce attendue absente du top-3, ou hors sujet accepté)
 - Erreurs (pièce attendue absente du top-3, ou hors sujet accepté)
 - Erreurs (pièce attendue absente du top-3, ou hors sujet accepté)
-- hybrid
-- Session
+- get_settings
+- test_catalogue_rapide.py
 - Erreurs (pièce attendue absente du top-3, ou hors sujet accepté)
 - Erreurs (pièce attendue absente du top-3, ou hors sujet accepté)
 - Erreurs (pièce attendue absente du top-3, ou hors sujet accepté)
@@ -88,7 +88,7 @@
 - Étape 9 : vérification sur un vrai téléphone
 - Erreurs (pièce attendue absente du top-3, ou hors sujet accepté)
 - Erreurs (pièce attendue absente du top-3, ou hors sujet accepté)
-- KnowledgeChunk
+- kaggle_run.py
 - fiche-telephone.spec.ts
 - DeniedRecognition
 - recommendation.py
@@ -97,7 +97,7 @@
 - Maintenance.tsx
 - Erreurs (pièce attendue absente du top-3, ou hors sujet accepté)
 - DenseIndex
-- seed.py
+- models.py
 - Erreurs (pièce attendue absente du top-3, ou hors sujet accepté)
 - UserVehicle
 - Erreurs (pièce attendue absente du top-3, ou hors sujet accepté)
@@ -115,7 +115,7 @@
 - Erreurs (pièce attendue absente du top-3, ou hors sujet accepté)
 - Erreurs (pièce attendue absente du top-3, ou hors sujet accepté)
 - Erreurs (pièce attendue absente du top-3, ou hors sujet accepté)
-- run_diagnosis
+- DiagnosisInput
 - diagnostic/[id]/page.tsx
 - args
 - Erreurs (pièce attendue absente du top-3, ou hors sujet accepté)
@@ -127,8 +127,8 @@
 - Erreurs (pièce attendue absente du top-3, ou hors sujet accepté)
 - Erreurs (pièce attendue absente du top-3, ou hors sujet accepté)
 - Erreurs (pièce attendue absente du top-3, ou hors sujet accepté)
-- pathlib
-- contacted_shops
+- evaluate.py
+- account.py
 - sources/__init__.py
 - Erreurs (pièce attendue absente du top-3, ou hors sujet accepté)
 - 20261124-0900-relecture-largus_forum.md
@@ -139,7 +139,7 @@
 - Erreurs (pièce attendue absente du top-3, ou hors sujet accepté)
 - Erreurs (pièce attendue absente du top-3, ou hors sujet accepté)
 - Erreurs (pièce attendue absente du top-3, ou hors sujet accepté)
-- transfer_create
+- maintenance.py
 - Erreurs (pièce attendue absente du top-3, ou hors sujet accepté)
 - Erreurs (pièce attendue absente du top-3, ou hors sujet accepté)
 - Erreurs (pièce attendue absente du top-3, ou hors sujet accepté)
@@ -153,40 +153,49 @@
 - compte/page.tsx
 - captures.spec.ts
 - sqlalchemy
-- request_out
+- test_models.py
 - test_entretien.py
-- _Text
+- KeywordIndex
 - re
 - compte.spec.ts
 - services
-- product_template
+- to_french
 - i18n.ts
 - PartCategory
-- ShopTeam.tsx
+- client_hash
 - VehiclePicker.tsx
-- test_export_retours.py
+- Embedder
 - PriceWatch
 - Démonstration de DALIL pour la soutenance (5 minutes)
+- affiche/page.tsx
 - pytest
 - test_inscription_magasin.py
+- Étape 7 sur Kaggle : traduction et entraînement
+- load_vectors.py
+- hours_text
+- classifier.py
+- load_classifier
 - sauvegarde.sh
+- Geocoder
 - auth.py
+- ShopStats.tsx
+- shorten_query
+- db
+- Embedding
 - taxonomy_map.py
-- test_statistiques_magasin.py
-- json
-- test_catalogue_rapide.py
+- train_baseline.py
+- media.py
 - Installer DALIL sur un nouveau PC (travail à deux)
 - Hébergement d'essai : site sur Vercel, API sur Hugging Face, base sur Supabase
 - liste_visite_osm_49459f9c.md
-- _references
-- make_notebooks.py
+- Étape 8 : chaîne de diagnostic, plan proposé (à valider avant de coder)
 
 ## God Nodes (most connected - your core abstractions)
 1. `t()` - 148 edges
 2. `User` - 130 edges
-3. `api()` - 102 edges
+3. `api()` - 103 edges
 4. `Shop` - 95 edges
-5. `get_settings()` - 81 edges
+5. `get_settings()` - 83 edges
 6. `PartCategory` - 77 edges
 7. `run_diagnosis()` - 59 edges
 8. `VehicleVariant` - 52 edges
@@ -209,23 +218,23 @@
 - 2-file cycle: `backend/app/models.py -> backend/app/services/price_history.py -> backend/app/models.py`
 - 3-file cycle: `backend/app/models.py -> backend/app/services/price_history.py -> backend/app/services/recommendation.py -> backend/app/models.py`
 
-## Communities (189 total, 38 thin omitted)
+## Communities (198 total, 38 thin omitted)
 
 ### Community 0 - "llm.py"
-Cohesion: 0.13
-Nodes (9): AnthropicProvider, build_user_message(), _CallBudget, get_llm(), LLMProvider, OpenAICompatProvider, _parse_json(), rerank_with_llm() (+1 more)
+Cohesion: 0.12
+Nodes (12): AnthropicProvider, build_user_message(), _CallBudget, get_llm(), LLMProvider, OpenAICompatProvider, _parse_json(), rerank_with_llm() (+4 more)
 
 ### Community 1 - "test_espace_magasin.py"
-Cohesion: 0.28
-Nodes (5): _owner(), test_catalogue_d_une_fiche_non_validee_cache_au_public(), test_code_fixe_des_tests_seulement_avec_les_sms_de_console(), test_les_exemples_du_modele_s_importent_sans_erreur(), test_mode_console_annonce_sans_donner_le_code()
+Cohesion: 0.24
+Nodes (6): new_otp(), _owner(), test_catalogue_d_une_fiche_non_validee_cache_au_public(), test_code_fixe_des_tests_seulement_avec_les_sms_de_console(), test_les_exemples_du_modele_s_importent_sans_erreur(), test_mode_console_annonce_sans_donner_le_code()
 
-### Community 2 - "account.py"
-Cohesion: 0.15
-Nodes (21): MaintenanceVisit, _clean(), _fill_paper(), _fill_visit(), maintenance_done(), maintenance_history(), maintenance_undo(), maintenance_visit_delete() (+13 more)
+### Community 2 - "MaintenanceVisit"
+Cohesion: 0.20
+Nodes (9): MaintenanceVisit, _clean(), _fill_visit(), maintenance_done(), maintenance_history(), maintenance_visit_update(), MaintenanceIn, visit_out() (+1 more)
 
 ### Community 3 - "schemas.py"
-Cohesion: 0.07
-Nodes (27): _perms(), AnswersRequest, check_password(), _clean_name(), ContactEventIn, DiagnosisRequest, FeedbackIn, _iso() (+19 more)
+Cohesion: 0.06
+Nodes (29): AnswersRequest, check_password(), _clean_name(), ContactEventIn, DiagnosisRequest, FeedbackIn, _iso(), LoginIn (+21 more)
 
 ### Community 4 - "environment"
 Cohesion: 0.05
@@ -240,12 +249,12 @@ Cohesion: 0.14
 Nodes (17): react-dom@^19.3.1, devDependencies, @playwright/test@^1.65.1, @types/leaflet@^1.9.22, @types/node@^26.6.6, @types/react@^19.3.0, @types/react-dom@^19.3.0, typescript@^5.9.3 (+9 more)
 
 ### Community 7 - "shops.py"
-Cohesion: 0.08
-Nodes (38): RequestResponse, _commit_shop(), contact_event(), feedback(), _mark_observed(), media(), _own_product(), _owned_shop() (+30 more)
+Cohesion: 0.07
+Nodes (51): PartRequest, User, _can_see(), catalog_template(), _commit_shop(), contact_event(), feedback(), garage_specialties() (+43 more)
 
 ### Community 8 - "import_osm.py"
-Cohesion: 0.13
-Nodes (15): _rows(), test_intervalle_wilson(), test_separateur_unicode_dans_un_texte(), test_tirage_stratifie_et_mesure(), build(), explanation(), french_examples(), labelled() (+7 more)
+Cohesion: 0.09
+Nodes (22): _rows(), test_intervalle_wilson(), test_separateur_unicode_dans_un_texte(), test_tirage_stratifie_et_mesure(), _as_list(), _first(), iter_records(), main() (+14 more)
 
 ### Community 9 - "Papers.tsx"
 Cohesion: 0.15
@@ -256,20 +265,20 @@ Cohesion: 0.16
 Nodes (7): ADMIN_PHONE, makeCatalog(), OTP, PY_PATH, VENV, WEB_ENV, @playwright/test
 
 ### Community 11 - "User"
-Cohesion: 0.12
-Nodes (21): ShopMember, User, part_request_inbox(), shops_mine(), _member(), _member_out(), MemberIn, MemberPatch (+13 more)
+Cohesion: 0.10
+Nodes (19): ShopActivity, ShopMember, part_request_pending(), _member(), _member_out(), MemberIn, MemberPatch, _perms() (+11 more)
 
-### Community 12 - "models.py"
-Cohesion: 0.08
-Nodes (28): Base, _clear_user(), main(), purge(), run(), _variant(), export(), principal_faults() (+20 more)
+### Community 12 - "PartCategory"
+Cohesion: 0.17
+Nodes (12): export(), main(), principal_faults(), scrub(), PartCategory, _cat(), _diag(), test_retours_deviennent_des_exemples() (+4 more)
 
 ### Community 13 - "largus.py"
-Cohesion: 0.11
+Cohesion: 0.09
 Nodes (21): author_solution(), category_family(), clean_category(), collect(), _connect(), label(), mask_names(), post_number() (+13 more)
 
-### Community 14 - "api"
-Cohesion: 0.14
-Nodes (20): Admin(), act(), resetPassword(), resolvePlate(), upload(), DiagnosisFeedback(), chooseOther(), send() (+12 more)
+### Community 14 - "translation.py"
+Cohesion: 0.11
+Nodes (14): arabic_content(), _days(), localize(), _long_phrases(), _lower(), table(), translate(), _vend() (+6 more)
 
 ### Community 15 - "Erreurs (pièce attendue absente du top-3, ou hors sujet accepté)"
 Cohesion: 0.09
@@ -277,19 +286,19 @@ Nodes (22): A-amorcage / classifieur seul | demo_cases (0), A-amorcage / classif
 
 ### Community 16 - "app/page.tsx"
 Cohesion: 0.08
-Nodes (29): Due, Home(), submit(), lastSummary(), upkeepWhen(), paperWhen(), da(), PriceWatches() (+21 more)
+Nodes (32): Due, Home(), submit(), lastSummary(), upkeepWhen(), paperWhen(), da(), PriceWatches() (+24 more)
 
 ### Community 17 - "steps"
 Cohesion: 0.12
 Nodes (23): runs-on, steps, DALIL_DATABASE_URL, runs-on, steps, runs-on, steps, jobs (+15 more)
 
 ### Community 18 - "test_voyants.py"
-Cohesion: 0.15
-Nodes (10): fault_scores(), light_table(), LitLight, parse(), phrases(), _pick(), stop_messages(), _main() (+2 more)
+Cohesion: 0.14
+Nodes (4): test_entretien_pas_dangereux(), test_voyant_d_huile_dangereux(), _main(), test_un_voyant_seul_mene_a_sa_panne()
 
 ### Community 19 - "ShopForm.tsx"
-Cohesion: 0.08
-Nodes (50): FieldForm(), submit(), Claim, errMsg(), Inbox, Shop, ShopAdmin(), respond() (+42 more)
+Cohesion: 0.10
+Nodes (31): FieldForm(), submit(), cleanOpening(), DEFAULT_OPENING, HoursPicker(), Opening, WEEK, PinMap() (+23 more)
 
 ### Community 20 - "compilerOptions"
 Cohesion: 0.11
@@ -299,9 +308,9 @@ Nodes (18): compilerOptions, allowJs, esModuleInterop, incremental, isolatedModu
 Cohesion: 0.11
 Nodes (17): 10. Exigences non fonctionnelles, 11. Plan de réalisation pour Claude Code, 12. Idées complémentaires, 13. Risques et questions ouvertes, 14. Protection du projet et statut de startup, 15. Sources, 1. Vision et périmètre, 2. Acteurs et parcours (+9 more)
 
-### Community 22 - "shop_out"
-Cohesion: 0.10
-Nodes (14): _can_see(), garages_recommend(), my_claims(), shop_detail(), shop_products(), shops_claimable(), shops_map(), shops_nearby_claimable() (+6 more)
+### Community 22 - "recommendation.py"
+Cohesion: 0.14
+Nodes (17): ProductFitment, ShopBrand, ShopCategory, family_of(), match(), recommend(), specialty_names(), category_lineage() (+9 more)
 
 ### Community 23 - "Erreurs (pièce attendue absente du top-3, ou hors sujet accepté)"
 Cohesion: 0.11
@@ -320,24 +329,24 @@ Cohesion: 0.11
 Nodes (18): A-actuel / classifieur seul | audit_ecriture_oran (8), A-actuel / classifieur seul | audit_ecriture_oran_controle (0), A-actuel / classifieur seul | demo_cases (0), A-actuel / classifieur seul | dev_fr_synthetique (2), A-actuel / D (chaîne complète) | audit_ecriture_oran (6), A-actuel / D (chaîne complète) | audit_ecriture_oran_controle (0), A-actuel / D (chaîne complète) | demo_cases (0), A-actuel / D (chaîne complète) | dev_fr_synthetique (1) (+10 more)
 
 ### Community 27 - "test_equipe_magasin.py"
-Cohesion: 0.16
-Nodes (15): client(), db(), _db(), _account(), _add(), shop(), test_ajout_refuse_sans_compte_ou_en_double(), test_chaque_acces_coche_ou_non() (+7 more)
+Cohesion: 0.22
+Nodes (12): _account(), _add(), shop(), test_ajout_refuse_sans_compte_ou_en_double(), test_chaque_acces_coche_ou_non(), test_compte_supprime_quitte_l_equipe(), test_journal_qui_a_fait_quoi(), test_l_administrateur_dalil_ne_touche_pas_a_l_equipe() (+4 more)
 
 ### Community 29 - "techniconnexion.py"
-Cohesion: 0.09
-Nodes (19): _plain(), author_solution(), collect(), domain(), is_diagnostic(), label(), mask_names(), own_text() (+11 more)
+Cohesion: 0.08
+Nodes (20): _plain(), author_solution(), collect(), domain(), is_diagnostic(), label(), mask_names(), own_text() (+12 more)
 
-### Community 30 - "normalize_plate"
-Cohesion: 0.20
-Nodes (6): admin_plate_reports(), format_plate(), normalize_plate(), VehicleIn, VehiclePatch, test_matricule_normalise()
+### Community 30 - "recalls.py"
+Cohesion: 0.28
+Nodes (10): brand_key(), car_identity(), for_car(), _generation_after(), index(), _index(), norm(), _siblings() (+2 more)
 
-### Community 31 - "build_training_set.py"
-Cohesion: 0.16
-Nodes (12): test_poids_seuil_doublons_et_fuite(), test_regle_largus_famille_et_poids_mesures(), test_regle_techniconnexion_double_accord(), test_validation_stable(), _write(), build(), is_symptom_text(), is_val() (+4 more)
+### Community 31 - "pathlib"
+Cohesion: 0.07
+Nodes (31): test_conversion_des_fiches(), test_lignes_invalides_refusees_avec_la_raison(), test_modele_fourni_ne_contient_que_l_exemple(), test_vehicule_inconnu_garde_sans_vehicule_et_signale(), test_poids_seuil_doublons_et_fuite(), test_regle_largus_famille_et_poids_mesures(), test_regle_techniconnexion_double_accord(), test_validation_stable() (+23 more)
 
 ### Community 32 - "Étape 7 sur Kaggle : traduction et entraînement"
-Cohesion: 0.09
-Nodes (21): CamemBERT sur les forums nettoyés (27/11/2026), Entraîner avec L'Argus (variante A contre CamemBERT), Faire tourner les modèles sur le portable, Mesurer (portable), Mettre un modèle en service, Ordre conseillé, Préparer le jeu de données Kaggle « dalil-pipeline », Étape 7 sur Kaggle : traduction et entraînement (+13 more)
+Cohesion: 0.15
+Nodes (13): Ce que le banc a déjà appris (matière pour le mémoire), Données d'entraînement, Fiches de pannes supplémentaires : essai non retenu (26/11/2026), L'Argus et le classifieur à deux niveaux (24/11/2026), Mesurer, Modèles (étape 7), Premiers résultats (14/11/2026, jeux synthétiques, sans modèle de langage), Qualité des réponses sur des textes écrits comme à Oran (18/11/2026) (+5 more)
 
 ### Community 33 - "Erreurs (pièce attendue absente du top-3, ou hors sujet accepté)"
 Cohesion: 0.18
@@ -348,16 +357,16 @@ Cohesion: 0.18
 Nodes (10): 1. Ce que les essais doivent mesurer, 2. Avant les essais, 3. Déroulé, 4. Fiches de relevé, 5. Questionnaire (1 à 5, de « pas du tout » à « tout à fait »), 6. Modèle de compte rendu, A. Mécaniciens : constituer le jeu de test (le plus important), B. Magasins (environ 15 min chacun, sur leur propre téléphone) (+2 more)
 
 ### Community 39 - "imports.py"
-Cohesion: 0.10
-Nodes (21): km(), main(), nearest_commune(), prepare(), read_osm(), run(), write_visit_list(), Commune (+13 more)
-
-### Community 40 - "classifier.py"
 Cohesion: 0.08
-Nodes (18): build_pipeline(), FamilyRerankedClassifier, FaultClassifier, load_classifier(), load_examples(), OnnxEncoderClassifier, train_baseline(), _EncodeurFamilles (+10 more)
+Nodes (26): km(), main(), nearest_commune(), prepare(), read_osm(), run(), write_visit_list(), Commune (+18 more)
+
+### Community 40 - "test_deux_niveaux.py"
+Cohesion: 0.16
+Nodes (6): FamilyRerankedClassifier, FaultClassifier, _EncodeurFamilles, test_alpha_nul_rend_le_classifieur_de_base(), test_la_famille_fait_remonter_la_bonne_panne_et_somme_un(), test_modele_de_familles_encodeur()
 
 ### Community 41 - "espace-magasin/page.tsx"
-Cohesion: 0.08
-Nodes (41): MyRequests(), Offer, Rec, ShopMap, Shops(), broadcast(), pickPhoto(), ShopsPage() (+33 more)
+Cohesion: 0.10
+Nodes (42): Claim, errMsg(), Inbox, Shop, ShopAdmin(), respond(), saveProfile(), storefront() (+34 more)
 
 ### Community 43 - "test_llm_chaine.py"
 Cohesion: 0.17
@@ -372,8 +381,8 @@ Cohesion: 0.22
 Nodes (8): A / classifieur seul | demo_cases (0), A / classifieur seul | dev_fr_synthetique (4), A / D (chaîne complète) | demo_cases (0), A / D (chaîne complète) | dev_fr_synthetique (3), C (recherche + LM) | demo_cases (4), C (recherche + LM) | dev_fr_synthetique (13), Erreurs (pièce attendue absente du top-3, ou hors sujet accepté), Résultats 20261114-1722 couverture
 
 ### Community 46 - "api.ts"
-Cohesion: 0.06
-Nodes (42): Metrics, pct(), PlateReport, Shop, Tab, Login(), go(), submit() (+34 more)
+Cohesion: 0.07
+Nodes (37): Metrics, pct(), PlateReport, Shop, Tab, Login(), go(), submit() (+29 more)
 
 ### Community 47 - "Erreurs (pièce attendue absente du top-3, ou hors sujet accepté)"
 Cohesion: 0.15
@@ -387,13 +396,13 @@ Nodes (10): A-panne / classifieur seul | demo_cases (0), A-panne / classifieur s
 Cohesion: 0.18
 Nodes (10): A-panne / classifieur seul | demo_cases (0), A-panne / classifieur seul | dev_fr_synthetique (4), A-piece / classifieur seul | demo_cases (0), A-piece / classifieur seul | dev_fr_synthetique (5), A-piece / D (chaîne complète) | demo_cases (0), A-piece / D (chaîne complète) | dev_fr_synthetique (3), C (recherche + LM) | demo_cases (1), C (recherche + LM) | dev_fr_synthetique (7) (+2 more)
 
-### Community 50 - "hybrid"
-Cohesion: 0.21
-Nodes (5): FakeEmbedder, FakeReranker, hybrid(), encode_query(), _vec()
+### Community 50 - "get_settings"
+Cohesion: 0.10
+Nodes (18): get_settings(), get_index(), _diag(), FakeEmbedder, FakeReranker, hybrid(), test_diagnostic_en_mode_hybride(), test_garde_fou_vectoriel_absent_en_mode_mots_cles() (+10 more)
 
-### Community 51 - "Session"
-Cohesion: 0.16
-Nodes (14): _check(), _commit(), _own_watch(), _plate(), plate_report(), price_watch_delete(), price_watch_seen(), resolve_report() (+6 more)
+### Community 51 - "test_catalogue_rapide.py"
+Cohesion: 0.26
+Nodes (10): _csv(), jpeg(), _product(), _shop(), test_apercu_de_l_import_n_enregistre_rien(), test_import_de_500_lignes_sans_erreur(), test_photo_de_la_devanture(), test_photo_du_produit_envoyee_servie_remplacee_supprimee() (+2 more)
 
 ### Community 52 - "Erreurs (pièce attendue absente du top-3, ou hors sujet accepté)"
 Cohesion: 0.29
@@ -440,8 +449,8 @@ Cohesion: 0.29
 Nodes (6): A / D (chaîne complète) | demo_cases (0), A / D (chaîne complète) | dev_fr_synthetique (1), C (recherche + LM) | demo_cases (2), C (recherche + LM) | dev_fr_synthetique (11), Erreurs (pièce attendue absente du top-3, ou hors sujet accepté), Résultats 20261116-0000 hybride-garde-vecteurs
 
 ### Community 63 - "pipeline.py"
-Cohesion: 0.08
-Nodes (22): _ar_word(), _french_like_hits(), _norm_ar(), _replace_phrases(), to_french(), extract_dtc(), normalize(), strip_accents() (+14 more)
+Cohesion: 0.10
+Nodes (19): fault_scores(), light_table(), LitLight, parse(), phrases(), _pick(), stop_messages(), extract_dtc() (+11 more)
 
 ### Community 64 - "Erreurs (pièce attendue absente du top-3, ou hors sujet accepté)"
 Cohesion: 0.40
@@ -452,16 +461,16 @@ Cohesion: 0.40
 Nodes (4): A / D (chaîne complète) | demo_cases (1), A / D (chaîne complète) | dev_fr_synthetique (2), Erreurs (pièce attendue absente du top-3, ou hors sujet accepté), Résultats 20261116-0054 lora-q8-hybride
 
 ### Community 66 - "public.py"
-Cohesion: 0.11
-Nodes (21): brands(), categories(), communes(), _defer(), diagnosis(), diagnosis_answers(), diagnosis_get(), dtc() (+13 more)
+Cohesion: 0.16
+Nodes (18): DiagnosisSession, brands(), categories(), communes(), _defer(), diagnosis(), diagnosis_answers(), diagnosis_get() (+10 more)
 
 ### Community 68 - "pathlib"
 Cohesion: 0.09
-Nodes (18): get_settings(), production_problems(), Settings, health(), start_warmup(), warmup(), get_classifier(), get_embedder() (+10 more)
+Nodes (13): production_problems(), Settings, health(), start_warmup(), warmup(), get_reranker(), _load(), preimport() (+5 more)
 
 ### Community 69 - "translate.py"
-Cohesion: 0.08
-Nodes (36): read_jsonl(), sha1(), write_jsonl(), chunk_rows(), export_training(), LicenseError, load_source(), summary() (+28 more)
+Cohesion: 0.07
+Nodes (38): read_jsonl(), sha1(), write_jsonl(), chunk_rows(), dump(), export_training(), LicenseError, load_source() (+30 more)
 
 ### Community 70 - "Mise en ligne de DALIL (étape 12) : plan et décisions"
 Cohesion: 0.17
@@ -483,9 +492,9 @@ Nodes (4): A / D (chaîne complète) | demo_cases (0), A / D (chaîne complète)
 Cohesion: 0.40
 Nodes (4): A / D (chaîne complète) | demo_cases (0), A / D (chaîne complète) | dev_fr_synthetique (2), Erreurs (pièce attendue absente du top-3, ou hors sujet accepté), Résultats 20261117-1542 hybride-int8-10x256-vecteurs-repares
 
-### Community 78 - "KnowledgeChunk"
-Cohesion: 0.06
-Nodes (36): KnowledgeChunk, Embedder, brand_key(), car_identity(), for_car(), _generation_after(), index(), _index() (+28 more)
+### Community 78 - "kaggle_run.py"
+Cohesion: 0.16
+Nodes (17): main(), assemble(), database_url(), main(), read_env(), secrets_file(), cmd_adapter(), cmd_dataset() (+9 more)
 
 ### Community 79 - "fiche-telephone.spec.ts"
 Cohesion: 0.25
@@ -500,32 +509,32 @@ Cohesion: 0.33
 Nodes (6): scripts, build, dev, start, test:e2e, typecheck
 
 ### Community 83 - "price_history.py"
-Cohesion: 0.13
-Nodes (22): PricePoint, Product, _aware(), lowest(), _month_ends(), _point(), _points(), _record_prices() (+14 more)
+Cohesion: 0.08
+Nodes (31): main(), purge(), run(), _variant(), ContactEvent, Feedback, PricePoint, Product (+23 more)
 
 ### Community 84 - "Maintenance.tsx"
-Cohesion: 0.19
-Nodes (15): ContactedShop, da(), day(), Draft, History, Item, km(), Maintenance() (+7 more)
+Cohesion: 0.13
+Nodes (25): MyRequests(), ContactedShop, da(), day(), Draft, History, Item, km() (+17 more)
 
 ### Community 85 - "Erreurs (pièce attendue absente du top-3, ou hors sujet accepté)"
 Cohesion: 0.06
 Nodes (30): Erreurs (pièce attendue absente du top-3, ou hors sujet accepté), Résultats 20261127-0132 forums-v4, V4-a0.15 / D (chaîne complète) | audit_ecriture_oran (5), V4-a0.15 / D (chaîne complète) | audit_ecriture_oran_controle (1), V4-a0.15 / D (chaîne complète) | demo_cases (0), V4-a0.15 / D (chaîne complète) | dev_fr_synthetique (1), V4-a0.15 / D (chaîne complète) | largus_controle (16), V4-a0.15 / D (chaîne complète) | largus_test (38) (+22 more)
 
 ### Community 86 - "DenseIndex"
-Cohesion: 0.09
-Nodes (8): DenseIndex, Hit, HybridIndex, KeywordIndex, test_cache_de_l_index_partage_entre_deux_bases(), test_index_mots_cles_garde_sur_disque(), 3. Phase C : apprentissage, Étape 8 : recherche hybride et chaîne complète (16/11/2026)
+Cohesion: 0.14
+Nodes (5): get_embedder(), DenseIndex, Hit, HybridIndex, 3. Phase C : apprentissage
 
-### Community 87 - "seed.py"
-Cohesion: 0.20
-Nodes (19): Brand, DtcCode, DtcPart, PartReference, Wilaya, _load(), main(), purge_demo() (+11 more)
+### Community 87 - "models.py"
+Cohesion: 0.07
+Nodes (29): Base, make_engine(), Brand, DtcCode, DtcPart, Fault, FaultPart, MediaBlob (+21 more)
 
 ### Community 88 - "Erreurs (pièce attendue absente du top-3, ou hors sujet accepté)"
 Cohesion: 0.29
 Nodes (6): A / D (chaîne complète) | audit_ecriture_oran (6), A / D (chaîne complète) | audit_ecriture_oran_controle (0), A / D (chaîne complète) | demo_cases (0), A / D (chaîne complète) | dev_fr_synthetique (1), Erreurs (pièce attendue absente du top-3, ou hors sujet accepté), Résultats 20261118-2103 referentiel
 
 ### Community 89 - "UserVehicle"
-Cohesion: 0.27
-Nodes (11): UserVehicle, VehicleTransfer, vehicle_label(), accept(), _aware(), code_hash(), create(), find() (+3 more)
+Cohesion: 0.17
+Nodes (16): _clear_user(), UserVehicle, VehicleTransfer, _plate(), transfer_accept(), transfer_preview(), TransferAcceptIn, vehicle_label() (+8 more)
 
 ### Community 90 - "Erreurs (pièce attendue absente du top-3, ou hors sujet accepté)"
 Cohesion: 0.08
@@ -548,8 +557,8 @@ Cohesion: 0.25
 Nodes (8): build, environment, restart, volumes, POSTGRES_DB, POSTGRES_PASSWORD, POSTGRES_USER, db
 
 ### Community 95 - "VehicleDocument"
-Cohesion: 0.26
-Nodes (7): VehicleDocument, papers(), alerts(), current(), doc_out(), history(), status()
+Cohesion: 0.16
+Nodes (13): VehicleDocument, alerts(), _fill_paper(), _own_paper(), paper_add(), paper_update(), PaperIn, papers() (+5 more)
 
 ### Community 96 - "Plan : référentiel complet des véhicules d'Algérie et nouveaux jeux de données pour le diagnostic"
 Cohesion: 0.15
@@ -560,8 +569,8 @@ Cohesion: 0.25
 Nodes (7): 1. Le parc : vieux, français, et de plus en plus diesel à la revente, 2. Oran, 3. Ce qui se vend aujourd'hui (2023-2026), 4. Écarts avec le référentiel actuel de DALIL (`data/seed/vehicles.json`), 5. Recommandations pour le site, Le marché automobile algérien : ce qu'il implique pour DALIL, Sources
 
 ### Community 98 - "shop_stats.py"
-Cohesion: 0.12
-Nodes (20): ProductFitment, SearchEvent, ShopCategory, ShopEvent, category_lineage(), haversine_km(), proximity(), recommend() (+12 more)
+Cohesion: 0.15
+Nodes (21): RequestResponse, SearchEvent, ShopEvent, _aware(), demand_near(), fast_reply(), _period(), record() (+13 more)
 
 ### Community 99 - "Erreurs (pièce attendue absente du top-3, ou hors sujet accepté)"
 Cohesion: 0.29
@@ -587,9 +596,9 @@ Nodes (6): A / D (chaîne complète) | audit_ecriture_oran (5), A / D (chaîne c
 Cohesion: 0.29
 Nodes (6): A / D (chaîne complète) | audit_ecriture_oran (6), A / D (chaîne complète) | audit_ecriture_oran_controle (0), A / D (chaîne complète) | demo_cases (0), A / D (chaîne complète) | dev_fr_synthetique (1), Erreurs (pièce attendue absente du top-3, ou hors sujet accepté), Résultats 20261118-1832 qualite-finale-keyword
 
-### Community 105 - "run_diagnosis"
-Cohesion: 0.08
-Nodes (21): DiagnosisInput, informative_words(), run_diagnosis(), _diagnose(), test_diagnostics_simultanes_pendant_la_reconstruction_des_index(), test_prechargement_sans_erreur(), test_arabe_incompris_message_clair(), test_diagnostic_en_darija() (+13 more)
+### Community 105 - "DiagnosisInput"
+Cohesion: 0.18
+Nodes (12): DiagnosisInput, informative_words(), test_arabe_incompris_message_clair(), test_diagnostic_en_darija(), test_francais_inchange(), test_hors_sujet_en_darija_refuse(), test_mots_arabes_inconnus_retires(), test_negation_ma_jamais_traduite_seule() (+4 more)
 
 ### Community 106 - "diagnostic/[id]/page.tsx"
 Cohesion: 0.16
@@ -635,13 +644,13 @@ Nodes (14): en-service / D (chaîne complète) | audit_ecriture_oran (4), en-ser
 Cohesion: 0.13
 Nodes (14): a0.15 / D (chaîne complète) | audit_ecriture_oran (4), a0.15 / D (chaîne complète) | demo_cases (0), a0.15 / D (chaîne complète) | dev_fr_synthetique (1), a0.15 / D (chaîne complète) | largus_test (43), a0.25 / D (chaîne complète) | audit_ecriture_oran (4), a0.25 / D (chaîne complète) | demo_cases (0), a0.25 / D (chaîne complète) | dev_fr_synthetique (1), a0.25 / D (chaîne complète) | largus_test (41) (+6 more)
 
-### Community 117 - "pathlib"
-Cohesion: 0.07
-Nodes (22): test_banc_evaluation(), test_conversion_des_fiches(), test_lignes_invalides_refusees_avec_la_raison(), test_modele_fourni_ne_contient_que_l_exemple(), test_vehicule_inconnu_garde_sans_vehicule_et_signale(), test_numero_dans_le_modele_masque_date_et_nombres_intacts(), anonymize(), main() (+14 more)
+### Community 117 - "evaluate.py"
+Cohesion: 0.36
+Nodes (5): test_banc_evaluation(), load_cases(), main(), ranked_parts(), run()
 
-### Community 118 - "contacted_shops"
-Cohesion: 0.14
-Nodes (6): alerts(), contacted_shops(), diagnoses(), _naive(), vehicle_maintenance(), vehicle_recalls()
+### Community 118 - "account.py"
+Cohesion: 0.11
+Nodes (27): _check(), _commit(), contacted_shops(), diagnoses(), maintenance_undo(), maintenance_visit_delete(), _naive(), _own() (+19 more)
 
 ### Community 119 - "sources/__init__.py"
 Cohesion: 0.29
@@ -656,8 +665,8 @@ Cohesion: 0.20
 Nodes (9): CBP-a0.25 / D (chaîne complète) | audit_ecriture_oran (4), CBP-a0.25 / D (chaîne complète) | audit_ecriture_oran_controle (1), CBP-a0.25 / D (chaîne complète) | demo_cases (0), CBP-a0.25 / D (chaîne complète) | dev_fr_synthetique (3), CBP-a0.25 / D (chaîne complète) | largus_controle (19), CBP-a0.25 / D (chaîne complète) | largus_test (38), CBP-a0.25 / D (chaîne complète) | techniconnexion_controle (13), Erreurs (pièce attendue absente du top-3, ou hors sujet accepté) (+1 more)
 
 ### Community 123 - "magasins/[id]/page.tsx"
-Cohesion: 0.27
-Nodes (9): ago(), Family, Named, Product, Reviews, Shop, ShopMap, ShopPage() (+1 more)
+Cohesion: 0.14
+Nodes (16): Garage, Garages(), GaragesPage(), ago(), Family, Named, Product, Reviews (+8 more)
 
 ### Community 124 - "api"
 Cohesion: 0.33
@@ -679,9 +688,9 @@ Nodes (8): en-service / D (chaîne complète) | audit_ecriture_oran (4), en-serv
 Cohesion: 0.25
 Nodes (7): 2niv-regle / D (chaîne complète) | audit_ecriture_oran (4), 2niv-regle / D (chaîne complète) | audit_ecriture_oran_controle (0), 2niv-regle / D (chaîne complète) | demo_cases (0), 2niv-regle / D (chaîne complète) | dev_fr_synthetique (1), 2niv-regle / D (chaîne complète) | largus_test (45), Erreurs (pièce attendue absente du top-3, ou hors sujet accepté), Résultats 20261126-1346 regle-hors-sujet
 
-### Community 129 - "transfer_create"
-Cohesion: 0.25
-Nodes (5): transfer_create(), _transfer_out(), transfer_status(), TransferAcceptIn, TransferIn
+### Community 129 - "maintenance.py"
+Cohesion: 0.24
+Nodes (7): MaintenanceRecord, add_months(), due_count(), due_items(), items(), schedule(), test_referentiel_coherent()
 
 ### Community 130 - "Erreurs (pièce attendue absente du top-3, ou hors sujet accepté)"
 Cohesion: 0.50
@@ -701,7 +710,7 @@ Nodes (6): Erreurs (pièce attendue absente du top-3, ou hors sujet accepté), q
 
 ### Community 134 - "Shop"
 Cohesion: 0.07
-Nodes (31): AdminAction, PlateReport, Shop, ShopClaim, admin_actions(), admin_claim(), admin_import(), admin_merge() (+23 more)
+Nodes (28): get_db(), AdminAction, PlateReport, Shop, ShopClaim, resolve_report(), admin_actions(), admin_claim() (+20 more)
 
 ### Community 135 - "healthcheck"
 Cohesion: 0.47
@@ -720,8 +729,8 @@ Cohesion: 0.33
 Nodes (6): volumes, cache, caddy_config, caddy_data, pgdata, uploads
 
 ### Community 140 - "compte/page.tsx"
-Cohesion: 0.09
-Nodes (35): 6. Journal, Account(), remove(), AccountPage(), CarDash(), CarForm(), report(), save() (+27 more)
+Cohesion: 0.08
+Nodes (46): 6. Journal, Admin(), act(), resetPassword(), resolvePlate(), upload(), Account(), remove() (+38 more)
 
 ### Community 141 - "captures.spec.ts"
 Cohesion: 0.18
@@ -731,77 +740,113 @@ Nodes (5): uniq, changed, newest(), SOURCES, stamp
 Cohesion: 0.04
 Nodes (20): upgrade(), upgrade(), upgrade(), upgrade(), upgrade(), upgrade(), upgrade(), upgrade() (+12 more)
 
-### Community 144 - "request_out"
-Cohesion: 0.25
-Nodes (4): my_part_requests(), my_unseen(), part_request_status(), request_out()
+### Community 144 - "test_models.py"
+Cohesion: 0.19
+Nodes (7): build_pipeline(), _maps(), test_carnets_kaggle_a_jour_et_valides(), test_chaine_avec_classifieur_de_pieces(), test_chargement_avec_cible(), test_jeu_d_affinage(), test_pieces_vers_pannes()
 
 ### Community 145 - "test_entretien.py"
-Cohesion: 0.17
-Nodes (17): add_months(), due_count(), due_items(), items(), schedule(), _car(), _history(), _plan() (+9 more)
+Cohesion: 0.36
+Nodes (11): _car(), _history(), _plan(), test_annuler_la_derniere_operation_retire_le_passage(), test_carburant_et_sans_historique(), test_carnet_corriger_puis_supprimer_un_passage(), test_carnet_refus_et_carnet_d_un_autre(), test_carnet_un_passage_plusieurs_operations_prix_et_garage() (+3 more)
+
+### Community 147 - "KeywordIndex"
+Cohesion: 0.21
+Nodes (3): KeywordIndex, test_cache_de_l_index_partage_entre_deux_bases(), test_index_mots_cles_garde_sur_disque()
 
 ### Community 149 - "re"
-Cohesion: 0.13
-Nodes (17): clean_name(), _dump(), main(), norm(), variants_for(), brand_name(), engine_of(), fuel_of() (+9 more)
+Cohesion: 0.09
+Nodes (22): test_numero_dans_le_modele_masque_date_et_nombres_intacts(), anonymize(), main(), scrub(), clean_name(), _dump(), main(), norm() (+14 more)
 
 ### Community 152 - "services"
 Cohesion: 0.40
 Nodes (4): services, web, depends_on, restart
 
+### Community 153 - "to_french"
+Cohesion: 0.27
+Nodes (7): _ar_word(), _french_like_hits(), _norm_ar(), _replace_phrases(), to_french(), strip_accents(), plain()
+
 ### Community 154 - "i18n.ts"
-Cohesion: 0.13
-Nodes (19): ProfileForm(), save(), display, metadata, RootLayout(), viewport, TopBar(), Rec (+11 more)
+Cohesion: 0.10
+Nodes (23): ProfileForm(), save(), display, metadata, RootLayout(), viewport, NotFound(), ICONS (+15 more)
 
 ### Community 155 - "PartCategory"
-Cohesion: 0.09
-Nodes (39): PartCategory, VehicleVariant, family_of(), match(), admin_headers(), login(), test_entretiens_a_faire_dans_la_liste_des_voitures(), test_diagnostic_rattache_a_la_voiture_et_historique() (+31 more)
+Cohesion: 0.08
+Nodes (35): KnowledgeChunk, VehicleVariant, ConsoleSms, RateLimiter, admin_headers(), login(), test_entretiens_a_faire_dans_la_liste_des_voitures(), test_diagnostic_rattache_a_la_voiture_et_historique() (+27 more)
 
-### Community 156 - "ShopTeam.tsx"
-Cohesion: 0.32
-Nodes (7): Activity, errMsg(), Member, same(), ShopTeam(), run(), Team
+### Community 156 - "client_hash"
+Cohesion: 0.27
+Nodes (5): vehicle_request(), client_hash(), client_ip(), test_adresse_du_client_derriere_le_frontal(), _ip()
 
 ### Community 157 - "VehiclePicker.tsx"
 Cohesion: 0.13
 Nodes (13): Family, Hit, PartsPage(), RefHit, Brand, Hit, Model, modelYears() (+5 more)
 
-### Community 158 - "test_export_retours.py"
-Cohesion: 0.22
-Nodes (3): _cat(), _diag(), test_retours_deviennent_des_exemples()
-
 ### Community 159 - "PriceWatch"
-Cohesion: 0.23
-Nodes (6): price_watch_add(), price_watches(), PriceWatchIn, alert_count(), watch_out(), watches()
+Cohesion: 0.18
+Nodes (9): PriceWatch, plate_report(), price_watch_add(), price_watch_seen(), PriceWatchIn, lowest(), alert_count(), watch_out() (+1 more)
 
 ### Community 163 - "Démonstration de DALIL pour la soutenance (5 minutes)"
 Cohesion: 0.29
 Nodes (6): Après la soutenance, Démonstration de DALIL pour la soutenance (5 minutes), La veille, Le déroulé, Questions probables, Si quelque chose ne marche pas
 
+### Community 165 - "affiche/page.tsx"
+Cohesion: 0.24
+Nodes (9): Poster(), PosterPage(), Qr(), Shop, dependencies, next@^15.5.29, qrcode-generator@2.0.4, react@^19.3.1 (+1 more)
+
 ### Community 166 - "pytest"
-Cohesion: 0.36
+Cohesion: 0.35
 Nodes (8): _h(), _register(), test_changer_son_mot_de_passe_et_reinitialisation_par_l_administrateur(), test_compte_supprime_libere_le_numero(), test_inscription_puis_connexion(), test_inscription_refusee(), test_matricule_unique_dans_la_base_et_entre_ses_propres_voitures(), test_numero_unique_quel_que_soit_son_ecriture()
 
 ### Community 167 - "test_inscription_magasin.py"
-Cohesion: 0.16
-Nodes (10): Geocoder, _owner(), test_doublon_probable_signale_a_l_administrateur(), test_fermeture_exceptionnelle_et_reconfirmation(), test_fiche_de_l_equipe_proposee_puis_revendiquee_apres_appel(), test_horaires_invalides(), test_inscription_guidee_par_adresse(), test_recherche_adresse_dans_la_wilaya_d_oran() (+2 more)
+Cohesion: 0.29
+Nodes (8): _owner(), test_doublon_probable_signale_a_l_administrateur(), test_fermeture_exceptionnelle_et_reconfirmation(), test_fiche_de_l_equipe_proposee_puis_revendiquee_apres_appel(), test_horaires_invalides(), test_inscription_guidee_par_adresse(), test_recherche_adresse_reservee_aux_comptes(), test_verification_par_appel_refus_avec_motif_puis_correction()
+
+### Community 168 - "Étape 7 sur Kaggle : traduction et entraînement"
+Cohesion: 0.20
+Nodes (8): CamemBERT sur les forums nettoyés (27/11/2026), Entraîner avec L'Argus (variante A contre CamemBERT), Faire tourner les modèles sur le portable, Mesurer (portable), Mettre un modèle en service, Ordre conseillé, Préparer le jeu de données Kaggle « dalil-pipeline », Étape 7 sur Kaggle : traduction et entraînement
+
+### Community 169 - "load_vectors.py"
+Cohesion: 0.40
+Nodes (5): check_ids(), check_queries(), fill_db(), install(), main()
+
+### Community 170 - "hours_text"
+Cohesion: 0.29
+Nodes (5): _open_status(), _hh(), hours_text(), open_status(), test_horaires_texte_et_ouvert_maintenant()
+
+### Community 171 - "classifier.py"
+Cohesion: 0.39
+Nodes (5): fiche_examples(), get_classifier(), load_examples(), train_baseline(), seed_rows()
+
+### Community 172 - "load_classifier"
+Cohesion: 0.29
+Nodes (3): load_classifier(), OnnxEncoderClassifier, test_chargement_du_fichier()
 
 ### Community 175 - "auth.py"
-Cohesion: 0.10
-Nodes (23): get_db(), make_engine(), OtpCode, change_password(), login(), me(), me_delete(), me_patch() (+15 more)
+Cohesion: 0.14
+Nodes (20): OtpCode, change_password(), login(), me(), me_delete(), me_patch(), otp_request(), otp_verify() (+12 more)
+
+### Community 176 - "ShopStats.tsx"
+Cohesion: 0.38
+Nodes (6): Delta(), duration(), Period, ShopStats(), Stats, TILES
+
+### Community 177 - "shorten_query"
+Cohesion: 0.47
+Nodes (3): shorten_query(), test_coupe_a_la_fin_d_un_mot(), test_texte_court_inchange_et_zero_desactive()
+
+### Community 178 - "db"
+Cohesion: 0.50
+Nodes (3): client(), db(), _db()
 
 ### Community 181 - "taxonomy_map.py"
 Cohesion: 0.10
-Nodes (35): 3. Écrire le module de collecte, 4. Relier à la taxonomie, client(), download(), get_json(), Record, collectors(), collect() (+27 more)
+Nodes (36): 3. Écrire le module de collecte, 4. Relier à la taxonomie, client(), download(), get_json(), Record, collectors(), collect() (+28 more)
 
-### Community 183 - "test_statistiques_magasin.py"
-Cohesion: 0.35
-Nodes (9): test_recapitulatif_de_la_semaine(), _cat(), _client(), _shop(), test_acces_aux_statistiques(), test_apparitions_et_vues_une_fois_par_client_et_par_jour(), test_badge_repond_vite(), test_ce_que_cherchent_les_clients_pres_de_chez_vous() (+1 more)
+### Community 187 - "train_baseline.py"
+Cohesion: 0.24
+Nodes (6): corpus_examples(), evaluate(), fault_to_part(), main(), relabel(), train_on_set()
 
-### Community 187 - "json"
-Cohesion: 0.09
-Nodes (26): main(), fiche_examples(), dump(), aggregate(), _band(), _as_list(), _first(), iter_records() (+18 more)
-
-### Community 188 - "test_catalogue_rapide.py"
-Cohesion: 0.06
-Nodes (21): client_ip(), RateLimiter, _trusted_proxy(), clean_jpeg(), DbStorage, Storage, _csv(), jpeg() (+13 more)
+### Community 188 - "media.py"
+Cohesion: 0.11
+Nodes (11): media(), part_request_photo(), product_photo(), _read_photo(), shop_photo(), clean_jpeg(), DbStorage, InvalidImage (+3 more)
 
 ### Community 191 - "Installer DALIL sur un nouveau PC (travail à deux)"
 Cohesion: 0.25
@@ -811,9 +856,9 @@ Nodes (7): 1. Avant de commencer, 2. Récupérer le projet, 3. Lancer DALIL, 4. 
 Cohesion: 0.33
 Nodes (5): Ensuite (Claude ou vous), Hébergement d'essai : site sur Vercel, API sur Hugging Face, base sur Supabase, Pour la démonstration, Sécurité de la base Supabase (fait le 01/12/2026), Une fois (à faire par vous)
 
-### Community 217 - "_references"
-Cohesion: 0.18
-Nodes (9): _pick_questions(), question_bank(), _references(), 1. Ce qui existe déjà (étapes 3 à 7), 2. Ce qui manque, par ordre de priorité, 3. Hors périmètre de l'étape 8, 4. Tests ajoutés, 5. Décisions demandées à l'équipe (+1 more)
+### Community 217 - "Étape 8 : chaîne de diagnostic, plan proposé (à valider avant de coder)"
+Cohesion: 0.33
+Nodes (5): 2. Ce qui manque, par ordre de priorité, 3. Hors périmètre de l'étape 8, 4. Tests ajoutés, 5. Décisions demandées à l'équipe, Étape 8 : chaîne de diagnostic, plan proposé (à valider avant de coder)
 
 ## Knowledge Gaps
 - **38 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
@@ -821,17 +866,17 @@ Nodes (9): _pick_questions(), question_bank(), _references(), 1. Ce qui existe d
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `6. Journal` connect `compte/page.tsx` to `shop_stats.py`, `pathlib`, `classifier.py`, `espace-magasin/page.tsx`, `recommendation.py`, `test_catalogue_rapide.py`?**
-  _High betweenness centrality (0.158) - this node is a cross-community bridge._
+- **Why does `6. Journal` connect `compte/page.tsx` to `shop_stats.py`, `pathlib`, `test_deux_niveaux.py`, `recommendation.py`, `Maintenance.tsx`, `client_hash`?**
+  _High betweenness centrality (0.165) - this node is a cross-community bridge._
 - **Are the 112 inferred relationships involving `User` (e.g. with `_clear_user()` and `purge()`) actually correct?**
   _`User` has 112 INFERRED edges - model-reasoned connections that need verification._
 - **Should `llm.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.13438735177865613 - nodes in this community are weakly interconnected._
-- **Why does `fmtDA()` connect `espace-magasin/page.tsx` to `Papers.tsx`, `compte/page.tsx`, `api.ts`, `app/page.tsx`, `ShopForm.tsx`, `Maintenance.tsx`, `i18n.ts`, `magasins/[id]/page.tsx`?**
-  _High betweenness centrality (0.107) - this node is a cross-community bridge._
+  _Cohesion score 0.12 - nodes in this community are weakly interconnected._
+- **Why does `fmtDA()` connect `Maintenance.tsx` to `espace-magasin/page.tsx`, `Papers.tsx`, `compte/page.tsx`, `api.ts`, `app/page.tsx`, `i18n.ts`, `magasins/[id]/page.tsx`?**
+  _High betweenness centrality (0.104) - this node is a cross-community bridge._
 - **Are the 55 inferred relationships involving `Shop` (e.g. with `contacted_shops()` and `_fill_visit()`) actually correct?**
   _`Shop` has 55 INFERRED edges - model-reasoned connections that need verification._
-- **Should `account.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.14516129032258066 - nodes in this community are weakly interconnected._
-- **Why does `client_ip()` connect `test_catalogue_rapide.py` to `pathlib`, `compte/page.tsx`, `auth.py`, `pathlib`, `shop_out`, `PartCategory`?**
-  _High betweenness centrality (0.070) - this node is a cross-community bridge._
+- **Should `schemas.py` be split into smaller, more focused modules?**
+  _Cohesion score 0.06352087114337568 - nodes in this community are weakly interconnected._
+- **Why does `client_ip()` connect `client_hash` to `Shop`, `compte/page.tsx`, `get_settings`, `re`, `PartCategory`?**
+  _High betweenness centrality (0.073) - this node is a cross-community bridge._

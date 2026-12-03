@@ -36,9 +36,9 @@
     "semantic_hash": ""
   },
   "backend/app/main.py": {
-    "mtime": 1795820930.0619729,
-    "seen": 1795821239.7303538,
-    "ast_hash": "5010a2f531d9df0f3b40b953b6b6d799",
+    "mtime": 1796310436.926989,
+    "seen": 1796310809.2930272,
+    "ast_hash": "182d60ecd14bc041422216ebc88a63b5",
     "semantic_hash": ""
   },
   "backend/app/models.py": {
@@ -450,9 +450,9 @@
     "semantic_hash": ""
   },
   "frontend/lib/api.ts": {
-    "mtime": 1795804236.0495994,
-    "seen": 1795814072.6863253,
-    "ast_hash": "bbf9c52dbc61dd16949b4c5f82dd0dff",
+    "mtime": 1796310466.9190705,
+    "seen": 1796310809.2930272,
+    "ast_hash": "3fc2eb656ff509c5a5c57b2384ae718b",
     "semantic_hash": ""
   },
   "frontend/lib/i18n.ts": {
@@ -546,9 +546,9 @@
     "semantic_hash": ""
   },
   "data/SOURCES.md": {
-    "mtime": 1796309997.9927986,
-    "seen": 1796310012.1780558,
-    "ast_hash": "f8a272a3688dd5e5072d1cbed0c77630",
+    "mtime": 1796310803.732869,
+    "seen": 1796310809.2930272,
+    "ast_hash": "5f8cfe00dbb91f689d59a77a6e535ee2",
     "semantic_hash": ""
   },
   "data/pipeline/requirements-translate.txt": {
@@ -888,9 +888,9 @@
     "semantic_hash": ""
   },
   "docs/SUIVI.md": {
-    "mtime": 1796310004.3123038,
-    "seen": 1796310012.1780558,
-    "ast_hash": "37b37f14d8b06f17464795fbd3cfdf80",
+    "mtime": 1796310803.732869,
+    "seen": 1796310809.2930272,
+    "ast_hash": "d54ccfa2052e9233a1dd10eeb07ad9dc",
     "semantic_hash": ""
   },
   "ml/results/20261115-2244-lora-q8.md": {
@@ -2235,6 +2235,24 @@
     "mtime": 1796309160.3569527,
     "seen": 1796310012.1780558,
     "ast_hash": "2591110c806107998d19934119d12118",
+    "semantic_hash": ""
+  },
+  "backend/app/services/translation.py": {
+    "mtime": 1796310740.5838692,
+    "seen": 1796310809.2930272,
+    "ast_hash": "945ebbdfe3566d49eff9323a2f14f9d0",
+    "semantic_hash": ""
+  },
+  "backend/tests/test_traduction.py": {
+    "mtime": 1796310469.2525542,
+    "seen": 1796310809.2930272,
+    "ast_hash": "b8e15d42a99207204f3ba907f7c0004c",
+    "semantic_hash": ""
+  },
+  "data/seed/traductions_ar.json": {
+    "mtime": 1796310396.6862936,
+    "seen": 1796310809.2930272,
+    "ast_hash": "bdf49961ff9c56b24826577d890f6eca",
     "semantic_hash": ""
   },
   "frontend/package-lock.json": {

@@ -1,13 +1,15 @@
 """API DALIL — préfixe /api/v1, documentation OpenAPI sur /docs."""
+import json
 import logging
 import threading
 import time
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import get_settings
 from .routers import account, admin, auth, public, shops, team
+from .services.translation import localize, wants_arabic
 
 app = FastAPI(
     title="DALIL API",
@@ -21,6 +23,26 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+
+@app.middleware("http")
+async def arabic_content(request: Request, call_next):
+    """Interface en arabe (en-tête X-Lang: ar) : les textes du serveur de chaque réponse JSON passent en arabe
+    (services/translation.py). Le calcul reste en français ; seules les réponses changent."""
+    response = await call_next(request)
+    if not wants_arabic(request.headers.get("x-lang")) or "application/json" not in response.headers.get("content-type", ""):
+        return response
+    body = b"".join([chunk async for chunk in response.body_iterator])
+    try:
+        data = localize(json.loads(body))
+    except ValueError:
+        return Response(body, status_code=response.status_code, headers=dict(response.headers))
+    headers = {k: v for k, v in response.headers.items() if k.lower() != "content-length"}
+    headers["vary"] = "X-Lang"
+    return Response(json.dumps(data, ensure_ascii=False).encode("utf-8"), status_code=response.status_code,
+                    headers=headers, media_type="application/json")
+
 
 for r in (public.router, shops.router, team.router, auth.router, account.router, admin.router):
     app.include_router(r, prefix="/api/v1")

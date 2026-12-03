@@ -1,3 +1,4 @@
+import { getLang } from "@/lib/i18n";
 // Par défaut, même adresse que le site (relais vers l'API dans next.config) ; NEXT_PUBLIC_API_URL pour une API ailleurs.
 export const API = process.env.NEXT_PUBLIC_API_URL || "/api/v1";
 
@@ -73,6 +74,8 @@ export async function api<T = unknown>(path: string, init: RequestInit & { json?
   const headers = new Headers(init.headers);
   const token = session.token();
   if (token) headers.set("Authorization", `Bearer ${token}`);
+  // Interface en arabe : le serveur traduit ses propres textes (pannes, pièces, conseils) dans ses réponses
+  if (getLang() === "ar") headers.set("X-Lang", "ar");
   let body = init.body;
   if (init.json !== undefined) {
     headers.set("Content-Type", "application/json");
