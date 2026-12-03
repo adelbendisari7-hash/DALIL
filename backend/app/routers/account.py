@@ -14,12 +14,12 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from ..db import get_db
-from ..models import (ContactEvent, DiagnosisSession, MaintenanceRecord, MaintenanceVisit, PartRequest, PlateReport,
+from ..models import (ContactEvent, DiagnosisSession, FuelFill, MaintenanceRecord, MaintenanceVisit, PartRequest, PlateReport,
                       PartCategory, PriceWatch, RequestResponse, Shop, User, UserVehicle, VehicleDocument,
                       VehicleVariant)
 from ..schemas import PlateReportIn, VehicleIn, VehiclePatch, format_plate, normalize_plate
 from ..security import client_hash, current_user, feedback_limiter, login_limiter
-from ..services import maintenance, price_history, price_watch, recalls, vehicle_papers, vehicle_transfer
+from ..services import fuel, maintenance, price_history, price_watch, recalls, vehicle_papers, vehicle_transfer
 from ..services.recommendation import RECOMMENDABLE_STATUSES
 
 router = APIRouter(prefix="/me")
@@ -40,7 +40,7 @@ def vehicle_out(v: UserVehicle, db: Session | None = None) -> dict:
         due = maintenance.due_items(db, v)
         extra = {"maintenance_due": len(due), "maintenance_items": due,
                  "papers": vehicle_papers.current(db, v), "papers_alerts": vehicle_papers.alerts(db, v),
-                 "recalls_count": len(recalls.for_car(db, v))}
+                 "recalls_count": len(recalls.for_car(db, v)), "fuel": fuel.status(db, v)}
     return {**extra, "id": v.id, "plate": format_plate(v.plate), "variant_id": v.variant_id, "year": v.year, "label": v.label,
             "nickname": v.nickname, "mileage_km": v.mileage_km, "vin": v.vin, "display": vehicle_label(v),
             "brand_id": v.variant.model.brand_id if v.variant else None,
@@ -537,4 +537,65 @@ def price_watch_seen(watch_id: int, user: User = Depends(current_user), db: Sess
 @router.delete("/price-watches/{watch_id}", status_code=204)
 def price_watch_delete(watch_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
     db.delete(_own_watch(db, user, watch_id))
+    db.commit()
+
+
+# --- Pleins et consommation --------------------------------------------------
+
+class FuelIn(BaseModel):
+    done_on: date | None = None
+    km: int = Field(..., ge=0, le=2_000_000)
+    liters: float = Field(..., gt=0, le=200)
+    price: float | None = Field(None, ge=0, le=1_000_000)
+    full: bool = True
+    station: str | None = Field(None, max_length=120)
+
+
+def _fill_fuel(db: Session, f: FuelFill, car: UserVehicle, body: FuelIn) -> None:
+    done_on = body.done_on or date.today()
+    if done_on > date.today():
+        raise HTTPException(422, "La date ne peut pas être dans le futur")
+    err = fuel.check_order(db, car, done_on, body.km, exclude_id=f.id)
+    if err:
+        raise HTTPException(422, err)
+    f.done_on, f.km, f.liters, f.price, f.full, f.station = done_on, body.km, body.liters, body.price, body.full, _clean(body.station)
+    if car.mileage_km is None or body.km > car.mileage_km:
+        car.mileage_km = body.km   # le compteur du dernier plein met la voiture à jour
+
+
+def _own_fill(db: Session, car: UserVehicle, fill_id: int) -> FuelFill:
+    f = db.get(FuelFill, fill_id)
+    if not f or f.user_vehicle_id != car.id:
+        raise HTTPException(404, "Plein inconnu")
+    return f
+
+
+@router.get("/vehicles/{vehicle_id}/fuel")
+def fuel_list(vehicle_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Pleins du plus récent au plus ancien, consommation (dernière et moyenne), hausse anormale, dépense sur 12 mois."""
+    return fuel.summary(db, _own(db, user, vehicle_id))
+
+
+@router.post("/vehicles/{vehicle_id}/fuel", status_code=201)
+def fuel_add(vehicle_id: int, body: FuelIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    car = _own(db, user, vehicle_id)
+    f = FuelFill(user_vehicle_id=car.id)
+    _fill_fuel(db, f, car, body)
+    db.add(f)
+    db.commit()
+    return fuel.summary(db, car)
+
+
+@router.put("/vehicles/{vehicle_id}/fuel/{fill_id}")
+def fuel_update(vehicle_id: int, fill_id: int, body: FuelIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    car = _own(db, user, vehicle_id)
+    _fill_fuel(db, _own_fill(db, car, fill_id), car, body)
+    db.commit()
+    return fuel.summary(db, car)
+
+
+@router.delete("/vehicles/{vehicle_id}/fuel/{fill_id}", status_code=204)
+def fuel_delete(vehicle_id: int, fill_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    car = _own(db, user, vehicle_id)
+    db.delete(_own_fill(db, car, fill_id))
     db.commit()

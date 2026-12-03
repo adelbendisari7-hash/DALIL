@@ -16,8 +16,8 @@ from datetime import date, datetime, timedelta, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .models import (Brand, ContactEvent, DiagnosisSession, Feedback, MaintenanceRecord, MaintenanceVisit, Model, PartCategory,
-                     PartRequest, PricePoint, PriceWatch, Product, RequestResponse, Shop, User, UserVehicle, VehicleDocument,
+from .models import (Brand, ContactEvent, DiagnosisSession, Feedback, FuelFill, MaintenanceRecord, MaintenanceVisit,
+                     Model, PartCategory, PartRequest, PricePoint, PriceWatch, Product, RequestResponse, Shop, User, UserVehicle, VehicleDocument,
                      VehicleTransfer, VehicleVariant)
 from .security import hash_password
 
@@ -34,7 +34,7 @@ def _clear_user(db: Session, user: User) -> None:
     # Les enfants d'abord, puis les parents : la session garde une image exacte de la base (rejouable sans avertissement)
     cars = list(db.scalars(select(UserVehicle).where(UserVehicle.user_id == user.id)))
     reqs = list(db.scalars(select(PartRequest).where(PartRequest.user_id == user.id)))
-    for model in (MaintenanceRecord, MaintenanceVisit, VehicleDocument, VehicleTransfer):
+    for model in (MaintenanceRecord, MaintenanceVisit, VehicleDocument, VehicleTransfer, FuelFill):
         for row in db.scalars(select(model).where(model.user_vehicle_id.in_([c.id for c in cars]))):
             db.delete(row)
     for rr in db.scalars(select(RequestResponse).where(RequestResponse.request_id.in_([r.id for r in reqs]))):

@@ -19,6 +19,8 @@ export type UserCar = {
   papers?: { controle: Paper | null; assurance: Paper | null };
   papers_alerts?: Paper[];
   recalls_count?: number;   // rappels publiés en France pour ce modèle (RappelConso)
+  // Consommation au dernier plein (L/100 km), hausse anormale, nombre de pleins notés
+  fuel?: { last: number | null; rise: { last: number; usual: number; pct: number } | null; count: number };
 };
 
 /** Papier d'une voiture (contrôle technique, assurance) : valable jusqu'au, état et jours restants. */

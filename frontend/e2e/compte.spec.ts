@@ -354,3 +354,25 @@ test("revente : le vendeur donne un code, l'acheteur reprend la voiture et son c
   await expect(v).toContainText("Vidange et filtre à huile");
   await expect(v).not.toContainText("DA");   // prix gardés par le vendeur
 });
+
+test("carburant : pleins notés, consommation calculée, hausse anormale -> diagnostic", async ({ page }) => {
+  await inscrire(page, phone(), "Walid", "Pleins", "/compte");
+  await ajouterVoiture(page, plate());
+  await page.getByRole("button", { name: "Carburant", exact: true }).click();
+  const panel = page.locator(".fuel");
+  await expect(panel).toContainText("Notez chaque plein");
+  // Départ à 60 000 km puis trois pleins à 7 L/100 km et un à 8,6 L/100 km
+  for (const [km, l] of [[60000, 40], [60500, 35], [61000, 35], [61500, 35], [62000, 43]]) {
+    await panel.getByRole("button", { name: "Noter un plein" }).click();
+    await panel.getByLabel("Kilométrage au compteur").fill(String(km));
+    await panel.getByLabel("Litres mis").fill(String(l));
+    await panel.getByLabel("Prix payé (facultatif)").fill(String(l * 46));
+    await panel.getByRole("button", { name: "Enregistrer le plein" }).click();
+    await expect(panel.locator(".visit").first()).toContainText(`${l} L`);
+  }
+  await expect(panel.locator(".fuel-stats")).toContainText("8,6 L/100 km");
+  await expect(panel.locator(".fuel-rise")).toContainText("Consommation en hausse de 23 %");
+  await expect(page.getByRole("button", { name: "Carburant", exact: true })).toHaveAccessibleDescription("En hausse de 23 %");
+  await panel.getByRole("button", { name: "Lancer un diagnostic" }).click();
+  await expect(page).toHaveURL(/\/diagnostic\/\d+/);
+});

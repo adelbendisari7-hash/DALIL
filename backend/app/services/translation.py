@@ -89,6 +89,10 @@ PATTERNS: list[tuple[re.Pattern, Any]] = [
     (re.compile(r"^marque inconnue : (.+)$"), lambda m: f"علامة غير معروفة: {m.group(1)}"),
     (re.compile(r"^(\d+) voitures au plus par compte$"), lambda m: f"{m.group(1)} سيارات على الأكثر لكل حساب"),
     (re.compile(r"^(\d+) pièces suivies au plus : retirez-en une$"), lambda m: f"{m.group(1)} قطع متابَعة على الأكثر: أزل واحدة"),
+    (re.compile(r"^Le compteur affichait déjà (\d+) km le (\S+) : vérifiez le kilométrage$"),
+     lambda m: f"كان العداد يشير إلى {m.group(1)} كم في {m.group(2)}: تحقق من عدد الكيلومترات"),
+    (re.compile(r"^Le compteur affichait (\d+) km le (\S+), plus tard : vérifiez le kilométrage$"),
+     lambda m: f"كان العداد يشير إلى {m.group(1)} كم في {m.group(2)}، في تاريخ لاحق: تحقق من عدد الكيلومترات"),
 ]
 
 

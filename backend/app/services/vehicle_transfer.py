@@ -6,7 +6,7 @@ la voiture devant lui : un code seul ne suffit pas). Seule l'empreinte du code e
 Passe à l'acheteur : la voiture (matricule, modèle, kilométrage, numéro de châssis), le carnet d'entretien (dates,
 kilométrages, opérations, garages) et le contrôle technique. Les prix et les remarques du carnet seulement si le
 vendeur l'a choisi. Ne passe pas : l'assurance (contrat du vendeur), l'historique des diagnostics du vendeur (détaché
-de la voiture), le surnom de la voiture.
+de la voiture), le surnom de la voiture, les pleins (stations et conduite du vendeur).
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from ..models import DiagnosisSession, MaintenanceVisit, User, UserVehicle, VehicleDocument, VehicleTransfer
+from ..models import DiagnosisSession, FuelFill, MaintenanceVisit, User, UserVehicle, VehicleDocument, VehicleTransfer
 
 ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"   # sans 0/O, 1/I/L : lisible au téléphone
 VALID_DAYS = 7
@@ -84,6 +84,8 @@ def accept(db: Session, t: VehicleTransfer, car: UserVehicle, buyer: User) -> Us
         s.user_vehicle_id = None          # l'historique des diagnostics du vendeur reste le sien
     for d in db.scalars(select(VehicleDocument).where(VehicleDocument.user_vehicle_id == car.id, VehicleDocument.kind != "controle")):
         db.delete(d)                      # l'assurance est le contrat du vendeur
+    for f in db.scalars(select(FuelFill).where(FuelFill.user_vehicle_id == car.id)):
+        db.delete(f)                      # stations et conduite du vendeur
     if not t.include_prices:
         for v in db.scalars(select(MaintenanceVisit).where(MaintenanceVisit.user_vehicle_id == car.id)):
             v.price, v.note = None, None

@@ -545,7 +545,9 @@
       "titre manquant": "التسمية ناقصة",
       "Ce matricule est déjà enregistré sur un autre compte. S'il s'agit de votre voiture, signalez-le : l'équipe DALIL vérifiera.": "رقم التسجيل هذا مسجل مسبقًا في حساب آخر. إن كانت سيارتك، فأبلغ عن ذلك: سيتحقق فريق DALIL.",
       "Ce numéro est déjà celui d'un autre magasin inscrit sur DALIL.": "هذا الرقم خاص بمحل آخر مسجل في DALIL.",
-      "Une fiche existe déjà avec ce numéro : revendiquez-la plutôt que d'en créer une nouvelle.": "توجد بطاقة بهذا الرقم مسبقًا: اطلب ملكيتها بدل إنشاء بطاقة جديدة."
+      "Une fiche existe déjà avec ce numéro : revendiquez-la plutôt que d'en créer une nouvelle.": "توجد بطاقة بهذا الرقم مسبقًا: اطلب ملكيتها بدل إنشاء بطاقة جديدة.",
+      "Plein inconnu": "تعبئة غير معروفة",
+      "Un plein est déjà noté à ce kilométrage": "سبق تسجيل تعبئة عند هذا العدد من الكيلومترات"
     }
   }
 }

@@ -156,6 +156,21 @@ class VehicleDocument(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
+class FuelFill(Base):
+    """Plein noté par le client (migration 0021) : date, kilométrage au compteur, litres, prix payé, plein complet ou
+    non. La consommation se calcule entre deux pleins complets (services/fuel.py)."""
+    __tablename__ = "fuel_fills"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_vehicle_id: Mapped[int] = mapped_column(ForeignKey("user_vehicles.id", ondelete="CASCADE"), index=True)
+    done_on: Mapped[date] = mapped_column(Date)
+    km: Mapped[int] = mapped_column(Integer)
+    liters: Mapped[float] = mapped_column(Float)
+    price: Mapped[float | None] = mapped_column(Float)      # total payé, en dinars
+    full: Mapped[bool] = mapped_column(Boolean, default=True)
+    station: Mapped[str | None] = mapped_column(String(120))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
 class MaintenanceRecord(Base):
     """Opération d'entretien notée par le client pour une de ses voitures (« vidange faite à 85 000 km le
     12/11/2026 »). Date et kilométrage recopiés du passage, pour le calcul des échéances."""

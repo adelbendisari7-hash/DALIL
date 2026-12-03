@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState } from "react";
+import Fuel, { lPer100 } from "@/components/Fuel";
 import Maintenance from "@/components/Maintenance";
 import Papers from "@/components/Papers";
 import PriceWatches from "@/components/PriceWatches";
@@ -253,7 +254,7 @@ function CarForm({ car, onDone, onCancel }: { car: UserCar | null; onDone: () =>
   );
 }
 
-type Panel = "maint" | "papers" | "recalls" | "sell";
+type Panel = "maint" | "papers" | "recalls" | "fuel" | "sell";
 type Level = "alert" | "warn" | "ok" | "none";
 
 /** État de chaque témoin d'une voiture, lu dans les données déjà renvoyées par /me/vehicles. */
@@ -280,10 +281,15 @@ function gauges(c: UserCar): { panel: Panel; label: string; level: Level; status
 
   const nr = c.recalls_count ?? 0;
   const recalls: [Level, string] = nr > 0 ? ["warn", t("car.status.recalls.some", { n: nr })] : ["ok", t("car.status.recalls.none")];
+  const f = c.fuel;
+  const fuel: [Level, string] = f?.rise ? ["warn", t("car.status.fuel.rise", { pct: f.rise.pct })]
+    : f?.last != null ? ["ok", lPer100(f.last)]
+    : f?.count ? ["none", t("car.status.fuel.one")] : ["none", t("car.status.fuel.none")];
   return [
     { panel: "maint", label: t("maint.button"), level: maint[0], status: maint[1] },
     { panel: "papers", label: t("papers.button"), level: papers[0], status: papers[1] },
     { panel: "recalls", label: t("recalls.button"), level: recalls[0], status: recalls[1] },
+    { panel: "fuel", label: t("fuel.button"), level: fuel[0], status: fuel[1] },
   ];
 }
 
@@ -320,6 +326,7 @@ function CarDash({ c, open, setOpen, onEdit, onRemove, reload }: {
           {open === "maint" && <Maintenance car={c} onChange={reload} />}
           {open === "papers" && <Papers car={c} onChange={reload} />}
           {open === "recalls" && <Recalls car={c} />}
+          {open === "fuel" && <Fuel car={c} onChange={reload} />}
           {open === "sell" && <TransferPanel car={c} />}
         </div>
       )}
