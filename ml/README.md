@@ -337,3 +337,26 @@ n'apporte rien de plus que le TF-IDF ici, pour 443 Mo et un temps de réponse pl
 Modèle **tout CamemBERT** (CamemBERT-pièces + CamemBERT-familles, alpha 0,25) : nettement moins bon (dev 84 / 94 %,
 démo 82 / 100 %, audit 84 / 91 %, contrôle d'Oran 94 / 94 %, contrôle L'Argus 33 / 56 %, contrôle Techniconnexion
 46 / 67 %) : 916 exemples par pièce ne suffisent pas à un encodeur, alors que le TF-IDF s'en contente.
+
+## Remesure du 03/12/2026 : modèle en service, avant et après les 6 fiches des voyants
+
+Réglages du lanceur (recherche hybride avec reclassement, classifieur à deux niveaux V2, sans modèle de langage), sur
+des copies isolées de la base, des vecteurs et du cache d'index. « Avant » : référentiels du 28/11 ; « après » :
+6 fiches de plus (capteur ABS, airbag, pression des pneus, capteur de pression des pneus, capteur d'angle de volant,
+FAP colmaté). Résultats : `ml/results/20261203-1551-remesure-avant.*` et `20261203-1610-remesure-apres.*`.
+
+| Chaîne complète hybride, top-1 / top-3 | Avant | Après |
+| --- | --- | --- |
+| Dev | 96 / 98 % | 96 / 98 % |
+| Démo | 94 / 100 % | 94 / 100 % |
+| Audit d'Oran | 89 / 91 % | **91 / 93 %** |
+| Contrôle d'Oran | 94 / 100 % | 94 / 100 % |
+| L'Argus, jeu de réglage | 43 / 64 % | 43 / 64 % |
+| L'Argus, contrôle jamais vu (43) | 42 / 65 % | **44** / **63** % |
+| Techniconnexion, contrôle jamais vu (39) | 46 / 67 % | 46 / 67 % |
+
+« Avant » retrouve au point près les chiffres de V2 du 27/11 : les mesures d'`evaluate.py` n'ont jamais été touchées
+par le défaut de chargement du reclassement au démarrage. Les 6 fiches ne font pas reculer le diagnostic comme les
+10 fiches du 26/11 : un cas gagné sur l'audit d'Oran (« ri7a ta3 l'essence », qui n'était pas reconnu), un cas gagné
+en top-1 et un perdu en top-3 sur le contrôle L'Argus (pompe à carburant, ctl035), rien d'autre ne bouge. Fiches
+gardées : elles sont nécessaires aux voyants ABS, airbag, pneus, ESP et FAP.
