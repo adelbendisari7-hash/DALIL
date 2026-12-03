@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, session, type User } from "@/lib/api";
-import { t } from "@/lib/i18n";
+import { chooseLang, getLang, t } from "@/lib/i18n";
 
 /** Icônes au trait (24 px), dessinées ici : aucune bibliothèque à télécharger. */
 const ICONS: Record<string, React.ReactNode> = {
@@ -121,6 +121,11 @@ export default function TopBar() {
         <Link href="/" className="brand" aria-label={t("nav.home")}>
           {t("app.name")}
         </Link>
+        {/* Changer de langue : le nom de l'autre langue, écrit dans cette langue */}
+        <button type="button" className="lang-btn" lang={getLang() === "ar" ? "fr" : "ar"}
+          onClick={() => chooseLang(getLang() === "ar" ? "fr" : "ar")}>
+          {getLang() === "ar" ? "Français" : "العربية"}
+        </button>
         <nav className="nav">
           {link("/", "diagnose", t("nav.diagnose"), t("nav.diagnose"))}
           {link("/pieces", "parts", t("nav.parts"), t("nav.parts.short"))}

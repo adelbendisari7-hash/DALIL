@@ -1,13 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
 import { api, ApiError, type UserCar } from "@/lib/api";
-import { t } from "@/lib/i18n";
+import { t, locale, fmtKm } from "@/lib/i18n";
 
 type Pending = { id: number; status: string; include_prices: boolean; expires_at: string; code?: string };
 type Preview = { vehicle: string; mileage_km: number | null; visits: number; last_visit: string | null; controles: number;
   include_prices: boolean; expires_at: string };
 
-const day = (iso: string) => new Date(iso).toLocaleDateString("fr-FR");
+const day = (iso: string) => new Date(iso).toLocaleDateString(locale());
 const errMsg = (e: unknown) => (e instanceof ApiError && e.message ? e.message : t("common.error"));
 
 /** Vendeur : code pour transmettre la voiture et son carnet à l'acheteur (seulement s'il le décide). */
@@ -123,7 +123,7 @@ export function TakeOver({ onDone }: { onDone: () => void }) {
         <div className="notice transfer-preview" role="status">
           <strong>{preview.vehicle}</strong>
           <span>{t("transfer.previewLine", { visits: preview.visits, ct: preview.controles })}
-            {preview.mileage_km != null ? ` · ${preview.mileage_km.toLocaleString("fr-FR")} km` : ""}</span>
+            {preview.mileage_km != null ? ` · ${fmtKm(preview.mileage_km)}` : ""}</span>
           <span className="meta">{t(preview.include_prices ? "transfer.previewPrices" : "transfer.previewNoPrices")}</span>
         </div>
       )}

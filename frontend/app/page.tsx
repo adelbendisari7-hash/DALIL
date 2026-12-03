@@ -9,15 +9,15 @@ import { recallsSeen } from "@/components/Recalls";
 import VoiceInput from "@/components/VoiceInput";
 import WarningLights, { lightPhrase, type Light } from "@/components/WarningLights";
 import { api, ApiError, lastDiagnosis, session, store, type LastDiagnosis, type UserCar, type Vehicle } from "@/lib/api";
-import { t } from "@/lib/i18n";
+import { t, locale } from "@/lib/i18n";
 
 type Due = NonNullable<UserCar["maintenance_items"]>[number];
 function upkeepWhen(x: Due): string {
   if (x.status === "due") {
-    if (x.km_left != null && x.km_left <= 0) return t("upkeep.overKm", { km: Math.abs(x.km_left).toLocaleString("fr-FR") });
+    if (x.km_left != null && x.km_left <= 0) return t("upkeep.overKm", { km: Math.abs(x.km_left).toLocaleString(locale()) });
     return t("upkeep.due");
   }
-  if (x.km_left != null && x.km_left <= 1500) return t("upkeep.inKm", { km: x.km_left.toLocaleString("fr-FR") });
+  if (x.km_left != null && x.km_left <= 1500) return t("upkeep.inKm", { km: x.km_left.toLocaleString(locale()) });
   if (x.days_left != null) return t("upkeep.inDays", { n: x.days_left });
   return t("upkeep.soon");
 }
@@ -232,7 +232,7 @@ export default function Home() {
         <Link className="card last-diagnosis" href={`/diagnostic/${last.id}`}>
           <span className="card-title">{t("offline.last")}</span>
           <span>{lastSummary(last)}</span>
-          <span className="meta">{t("offline.last.help", { date: new Date(last.savedAt).toLocaleDateString("fr-FR") })}</span>
+          <span className="meta">{t("offline.last.help", { date: new Date(last.savedAt).toLocaleDateString(locale()) })}</span>
         </Link>
       )}
 

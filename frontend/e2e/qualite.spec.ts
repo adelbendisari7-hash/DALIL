@@ -152,3 +152,16 @@ test("comparer les prix : chaque magasin affiche son prix au catalogue, tri par 
   expect(prices.length).toBeGreaterThan(0);
   expect(prices).toEqual([...prices].sort((a, b) => a - b));
 });
+
+test("langue : « العربية » passe l'interface en arabe, de droite à gauche ; « Français » revient", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "العربية" }).click();
+  await expect(page.getByRole("heading", { name: "ما الذي لا يعمل جيدًا في سيارتك؟" })).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.locator("html")).toHaveAttribute("lang", "ar");
+  await page.reload();   // le choix est gardé
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await page.getByRole("button", { name: "Français" }).click();
+  await expect(page.getByRole("heading", { name: "Qu'est-ce qui ne va pas", exact: false })).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+});

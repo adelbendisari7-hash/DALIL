@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
-import { t } from "@/lib/i18n";
+import { t, locale, fmtDA } from "@/lib/i18n";
 
 type Month = { month: string; products: number; shops: number; min: number | null; max: number | null; median: number | null };
 type Cond = { min: number; median: number; max: number; products: number; shops: number };
@@ -10,9 +10,9 @@ type History = {
   by_condition: Partial<Record<"neuf" | "adaptable" | "occasion", Cond>>;
 };
 
-const da = (n: number) => `${Math.round(n).toLocaleString("fr-FR")} DA`;
+const da = (n: number) => `${fmtDA(Math.round(n))}`;
 const shops = (n: number) => (n === 1 ? t("prices.shop1") : t("prices.shopsN", { n }));
-const monthName = (m: string) => new Date(`${m}-15`).toLocaleDateString("fr-FR", { month: "short" });
+const monthName = (m: string) => new Date(`${m}-15`).toLocaleDateString(locale(), { month: "short" });
 
 /** Historique des prix d'une pièce dans les catalogues des magasins (GET /prices/{id}) : chiffres d'aujourd'hui en tête,
  * puis une barre « du plus bas au plus haut » par mois, la médiane marquée d'un point. Une seule série : pas de
@@ -35,7 +35,7 @@ export default function PriceHistory({ categoryId }: { categoryId: number }) {
   const W = 300, H = 120, PAD_T = 10, PAD_B = 22, PAD_L = 44;
   const y = (v: number) => PAD_T + (1 - (v - lo) / (hi - lo)) * (H - PAD_T - PAD_B);
   const slot = (W - PAD_L) / h.months.length;
-  const tick = (v: number) => Math.round(v).toLocaleString("fr-FR");
+  const tick = (v: number) => Math.round(v).toLocaleString(locale());
   const sel = active != null ? h.months[active] : null;
 
   return (

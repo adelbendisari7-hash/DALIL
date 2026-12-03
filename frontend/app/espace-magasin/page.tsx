@@ -9,7 +9,7 @@ import ShopWizard from "@/components/ShopWizard";
 import { photoForm, shrinkPhoto } from "@/lib/photo";
 import type { Opening } from "@/components/HoursPicker";
 import { api, ApiError, session, type User } from "@/lib/api";
-import { t } from "@/lib/i18n";
+import { t, locale } from "@/lib/i18n";
 import ShopWeekly from "@/components/ShopWeekly";
 
 type Shop = Omit<ShopFormValue, "opening"> & {
@@ -125,7 +125,7 @@ function ShopStatus({ shop, onChange, canEdit }: { shop: Shop; onChange: () => v
       <p className="help">
         {shop.status === "draft" && t("shop.status.draft")}
         {shop.status === "rejected" && `${t("shop.status.rejected")}${shop.reject_reason ? ` ${t("shop.status.reason")} : ${shop.reject_reason}` : ""}`}
-        {shop.verified && shop.verified_at && t("shop.verifiedOn", { date: new Date(shop.verified_at).toLocaleDateString("fr-FR") })}
+        {shop.verified && shop.verified_at && t("shop.verifiedOn", { date: new Date(shop.verified_at).toLocaleDateString(locale()) })}
       </p>
       {shop.open_status && <p className={`open-pill ${shop.open_status.open ? "is-open" : ""}`}>{shop.open_status.label}</p>}
       {stale && canEdit && (

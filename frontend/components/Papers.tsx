@@ -2,15 +2,15 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiError, type Paper, type UserCar } from "@/lib/api";
 import { downloadIcs } from "@/lib/ics";
-import { t } from "@/lib/i18n";
+import { t, locale, fmtDA } from "@/lib/i18n";
 
 type Kind = "controle" | "assurance";
 const KINDS: Kind[] = ["controle", "assurance"];
 type Data = { current: Record<Kind, Paper | null>; history: Paper[] };
 type Draft = { done_on: string; valid_until: string; provider: string; price: string; note: string };
 
-const day = (iso: string) => new Date(iso).toLocaleDateString("fr-FR");
-const da = (n: number) => `${Math.round(n).toLocaleString("fr-FR")} DA`;
+const day = (iso: string) => new Date(iso).toLocaleDateString(locale());
+const da = (n: number) => `${fmtDA(Math.round(n))}`;
 const today = () => new Date().toISOString().slice(0, 10);
 
 function addMonths(iso: string, months: number): string {
@@ -190,7 +190,7 @@ export default function Papers({ car, onChange }: { car: UserCar; onChange: () =
                 <li key={p.id} className="visit">
                   <div className="status-head">
                     <strong>{t(`papers.${p.kind}`)}</strong>
-                    <span className="meta">{p.done_on ? `${day(p.done_on)} → ` : ""}{day(p.valid_until)}</span>
+                    <span className="meta">{p.done_on ? `${day(p.done_on)} ${t("common.arrow")} ` : ""}{day(p.valid_until)}</span>
                   </div>
                   {(p.provider || p.price != null || p.note) && (
                     <span className="meta">{[p.provider, p.price != null && da(p.price), p.note].filter(Boolean).join(" · ")}</span>

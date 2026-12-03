@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import ShopContact, { type ContactShop } from "@/components/ShopContact";
 import { api, requestStore, session } from "@/lib/api";
-import { t } from "@/lib/i18n";
+import { t, locale, fmtDA } from "@/lib/i18n";
 
 type Answer = { shop: ContactShop & { commune: string | null; verified?: boolean }; available: boolean; price: number | null; responded_at: string };
 type Req = { id: number; created_at: string; part: string | null; vehicle: string | null; category_id: number; variant_id: number | null;
@@ -53,7 +53,7 @@ export default function MyRequests() {
               {r.unseen > 0 && <span className="badge-verified badge-new">{t("requests.new", { n: r.unseen })}</span>}
             </div>
             <p className="meta">
-              {[r.vehicle, new Date(r.created_at).toLocaleDateString("fr-FR")].filter(Boolean).join(" · ")}
+              {[r.vehicle, new Date(r.created_at).toLocaleDateString(locale())].filter(Boolean).join(" · ")}
               {" · "}{t("requests.progress", { notified: r.notified, answered: r.answered })}
             </p>
             {r.photo_url && (
@@ -68,7 +68,7 @@ export default function MyRequests() {
                   <div className="status-head">
                     <h3><Link href={`/magasins/${a.shop.id}`}>{a.shop.name}</Link></h3>
                     {a.available
-                      ? <strong className="answer-price">{a.price != null ? `${a.price.toLocaleString("fr-FR")} DA` : t("requests.available")}</strong>
+                      ? <strong className="answer-price">{a.price != null ? `${fmtDA(a.price)}` : t("requests.available")}</strong>
                       : <span className="open-pill">{t("shop.inbox.unavailable")}</span>}
                   </div>
                   {a === best && r.responses.filter((x) => x.available).length > 1 && <span className="cause-badge">{t("requests.cheapest")}</span>}

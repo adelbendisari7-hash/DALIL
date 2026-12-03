@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiError, type UserCar } from "@/lib/api";
-import { t } from "@/lib/i18n";
+import { t, locale, fmtDA, fmtKm } from "@/lib/i18n";
 
 type Item = {
   item: string; name: string; why: string; every_km: number; every_months: number;
@@ -17,9 +17,9 @@ type Visit = {
 };
 type History = { visits: Visit[]; total: number; total_12_months: number; priced: number };
 
-const km = (n: number) => `${n.toLocaleString("fr-FR")} km`;
-const da = (n: number) => `${Math.round(n).toLocaleString("fr-FR")} DA`;
-const day = (iso: string) => new Date(iso).toLocaleDateString("fr-FR");
+const km = (n: number) => `${fmtKm(n)}`;
+const da = (n: number) => `${fmtDA(Math.round(n))}`;
+const day = (iso: string) => new Date(iso).toLocaleDateString(locale());
 const today = () => new Date().toISOString().slice(0, 10);
 
 type Draft = { items: string[]; other: string; km: string; date: string; price: string; place: string; note: string;

@@ -9,7 +9,7 @@ import Recalls from "@/components/Recalls";
 import { TakeOver, TransferPanel } from "@/components/Transfer";
 import VehiclePicker from "@/components/VehiclePicker";
 import { api, ApiError, lastDiagnosis, session, type User, type UserCar, type Vehicle } from "@/lib/api";
-import { t } from "@/lib/i18n";
+import { chooseLang, getLang, isLang, locale, t } from "@/lib/i18n";
 
 type Commune = { id: number; nom_fr: string };
 type HistoryItem = {
@@ -24,7 +24,7 @@ const errText = (e: unknown) => (e instanceof ApiError && e.message ? e.message 
 function ProfileForm({ user, onSaved }: { user: User; onSaved: (u: User) => void }) {
   const [f, setF] = useState({
     first_name: user.first_name ?? "", last_name: user.last_name ?? "", email: user.email ?? "",
-    commune_id: user.commune_id ? String(user.commune_id) : "", birth_date: user.birth_date ?? "", lang: user.lang ?? "fr",
+    commune_id: user.commune_id ? String(user.commune_id) : "", birth_date: user.birth_date ?? "", lang: getLang(),
   });
   const [communes, setCommunes] = useState<Commune[]>([]);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -48,6 +48,7 @@ function ProfileForm({ user, onSaved }: { user: User; onSaved: (u: User) => void
       session.save(r.token, r.user);
       setMsg({ ok: true, text: t("account.saved") });
       onSaved(r.user);
+      if (isLang(f.lang) && f.lang !== getLang()) chooseLang(f.lang);   // la langue de l'application change tout de suite
     } catch (err) {
       setMsg({ ok: false, text: errText(err) });
     }
@@ -301,7 +302,7 @@ function CarDash({ c, open, setOpen, onEdit, onRemove, reload }: {
         </div>
         <div className="car-dash-plate">
           <span className="plate">{c.plate}</span>
-          {c.mileage_km != null && <span className="car-dash-km">{t("account.cars.km", { km: c.mileage_km.toLocaleString("fr-FR") })}</span>}
+          {c.mileage_km != null && <span className="car-dash-km">{t("account.cars.km", { km: c.mileage_km.toLocaleString(locale()) })}</span>}
         </div>
       </div>
       <div className="car-gauges" role="group" aria-label={t("car.gauges", { car: c.nickname || c.display })}>
@@ -407,10 +408,10 @@ function History({ cars }: { cars: UserCar[] }) {
           return (
             <li key={h.session_id}>
               <span>
-                <Link href={`/diagnostic/${h.session_id}`}><strong>{h.top ? `${h.top.name} → ${h.top.part}` : t("account.history.unknown")}</strong></Link>
+                <Link href={`/diagnostic/${h.session_id}`}><strong>{h.top ? `${h.top.name} ${t("common.arrow")} ${h.top.part}` : t("account.history.unknown")}</strong></Link>
                 <br />
                 <span className="meta">
-                  {new Date(h.created_at).toLocaleDateString("fr-FR")}{c ? ` · ${c.nickname || c.display}` : ""} · « {h.text} »
+                  {new Date(h.created_at).toLocaleDateString(locale())}{c ? ` · ${c.nickname || c.display}` : ""} · « {h.text} »
                 </span>
               </span>
             </li>
@@ -526,7 +527,7 @@ function Account() {
         <div>
           <h1>{welcome ? t("account.welcome.title") : t("account.title")}</h1>
           {user.name && <span className="account-name">{user.name}</span>}
-          <span className="meta">{t(`account.role.${user.role}`)}, {user.phone}</span>
+          <span className="meta">{t(`account.role.${user.role}`)}, <bdi dir="ltr">{user.phone}</bdi></span>
         </div>
       </div>
       {welcome && <p className="lead">{complete ? t("account.welcome.cars") : t("account.welcome.text")}</p>}

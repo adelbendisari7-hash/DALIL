@@ -157,3 +157,33 @@ test.describe("magasin", () => {
     await shot(page, "15-magasin-catalogue", scheme);
   });
 });
+
+/** Interface en arabe, de droite à gauche (cookie de langue posé comme le fait le bouton « العربية »). */
+test.describe("arabe", () => {
+  test("écrans en arabe (clair)", async ({ page, context }) => {
+    test.setTimeout(240_000);
+    await context.addCookies([{ name: "dalil_lang", value: "ar", url: BASE }]);
+    await page.goto(`${BASE}/`);
+    await shot(page, "ar-01-accueil", "light");
+    await page.getByLabel("صف المشكل").fill("ça grince quand je freine");
+    await page.getByRole("button", { name: "ابحث عن العطل" }).click();
+    await page.getByRole("heading", { name: "الأسباب المحتملة" }).waitFor({ timeout: 120_000 });
+    await shot(page, "ar-02-resultat", "light");
+    await page.goto(`${BASE}/connexion?inscription=1`);
+    await page.getByLabel("الاسم", { exact: true }).fill("Amina");
+    await page.getByLabel("اللقب").fill("Benali");
+    await page.getByLabel("رقم الهاتف المحمول").fill(`0558${uniq}`);
+    await page.getByLabel("كلمة السر (8 أحرف على الأقل)").fill("capture-123");
+    await page.getByRole("checkbox").check();
+    await page.getByRole("button", { name: "إنشاء حسابي" }).click();
+    await page.getByRole("heading", { name: "مرحبًا بك في DALIL" }).waitFor();
+    const token = await page.evaluate(() => localStorage.getItem("dalil.token"));
+    await page.request.post(`${BASE}/api/v1/me/vehicles`, { headers: { Authorization: `Bearer ${token}` }, data: {
+      plate: `${uniq}-114-31`, label: "Renault Clio 4", year: 2016, mileage_km: 92000 } });
+    await page.goto(`${BASE}/compte`);
+    await page.getByRole("button", { name: "الصيانة" }).click();
+    await shot(page, "ar-03-compte", "light");
+    await page.goto(`${BASE}/espace-magasin`);
+    await shot(page, "ar-04-espace-magasin", "light");
+  });
+});

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { api, store, type UserCar } from "@/lib/api";
-import { t } from "@/lib/i18n";
+import { t, locale } from "@/lib/i18n";
 
 type Recall = { id: number; models: string; motif: string; risque: string | null; date: string | null; url: string | null;
   match: "generation" | "model" };
@@ -12,7 +12,7 @@ export const recallsSeen = {
   set: (carId: number, n: number) => store.write("dalil.recalls.seen", JSON.stringify({ ...recallsSeen.get(), [carId]: n })),
 };
 
-const day = (iso: string) => new Date(iso).toLocaleDateString("fr-FR");
+const day = (iso: string) => new Date(iso).toLocaleDateString(locale());
 
 /** Rappels publiés en France pour le modèle de la voiture : « rappel possible », jamais « concernée ». */
 export default function Recalls({ car }: { car: UserCar }) {

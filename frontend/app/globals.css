@@ -160,7 +160,7 @@ a:active { opacity: 0.6; }
 }
 
 /* Navigation : en ligne sur grand écran, barre d'onglets en bas sur téléphone (le pouce y arrive) */
-.nav { display: flex; gap: 0.25rem; margin-left: auto; }
+.nav { display: flex; gap: 0.25rem; margin-inline-start: auto; }
 .nav a, .nav button {
   color: #dbe6f1;
   text-decoration: none;
@@ -290,7 +290,7 @@ select {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2366727f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.9rem center;
-  padding-right: 2.5rem;
+  padding-inline-end: 2.5rem;
 }
 select:disabled, input:disabled { opacity: 0.55; }
 textarea { min-height: 7.5rem; resize: vertical; line-height: 1.45; }
@@ -539,14 +539,15 @@ legend { padding: 0; }
   background: var(--yellow);
   color: #14202c;
   border-radius: var(--radius-m);
-  padding: 0.75rem 1rem 1rem 1.5rem;
+  padding-block: 0.75rem 1rem;
+  padding-inline: 1.5rem 1rem;
   margin: 1rem 0 0.5rem;
   box-shadow: var(--shadow-1);
 }
 .part-label::before {
   content: "";
   position: absolute;
-  left: 0.55rem; top: 1.15rem;
+  inset-inline-start: 0.55rem; top: 1.15rem;
   width: 8px; height: 8px;
   border-radius: 50%;
   background: var(--paper);
@@ -604,7 +605,7 @@ legend { padding: 0; }
   display: inline-block; font-family: system-ui, sans-serif;
   font-size: 0.75rem; font-weight: 600;
   background: var(--line); color: var(--ink-2);
-  border-radius: 999px; padding: 0.125rem 0.5rem; margin-left: 0.5rem; vertical-align: middle;
+  border-radius: 999px; padding: 0.125rem 0.5rem; margin-inline-start: 0.5rem; vertical-align: middle;
 }
 .found { margin-top: 0.75rem; font-size: var(--step--1); }
 .map { height: 60vh; min-height: 320px; border-radius: var(--radius-l); overflow: hidden; border: 1px solid var(--line); margin: 1rem 0; box-shadow: var(--shadow-1); }
@@ -857,7 +858,7 @@ footer.disclaimer { max-width: 760px; margin: 0 auto; padding: 0 16px 2rem; colo
 .product-side { display: flex; flex-direction: column; align-items: flex-end; gap: 0.25rem; flex: none; }
 @media (max-width: 420px) {
   .product-list li.product-row { flex-wrap: wrap; }
-  .product-list .product-side { flex-direction: row; flex-wrap: wrap; align-items: center; width: 100%; justify-content: flex-start; padding-left: calc(56px + 0.75rem); }
+  .product-list .product-side { flex-direction: row; flex-wrap: wrap; align-items: center; width: 100%; justify-content: flex-start; padding-inline-start: calc(56px + 0.75rem); }
 }
 .product-row.is-out .product-main strong, .product-row.is-out > .product-main > span:first-child { color: var(--steel); }
 .price-tag {
@@ -875,7 +876,7 @@ footer.disclaimer { max-width: 760px; margin: 0 auto; padding: 0 16px 2rem; colo
 }
 .stock-toggle.on { border-color: transparent; background: var(--green-bg); color: var(--green); }
 .stock-toggle:active { transform: scale(0.96); }
-.import-errors { margin: 0.25rem 0 0; padding-left: 1rem; color: var(--red); font-size: var(--step--1); }
+.import-errors { margin: 0.25rem 0 0; padding-inline-start: 1rem; color: var(--red); font-size: var(--step--1); }
 
 /* --- Équipe du magasin --- */
 .member .perms { display: grid; grid-template-columns: 1fr; gap: 0; }
@@ -891,7 +892,7 @@ footer.disclaimer { max-width: 760px; margin: 0 auto; padding: 0 16px 2rem; colo
 .badge-fast { color: var(--blue-deep); background: color-mix(in srgb, var(--yellow) 30%, transparent); }
 .badge-fast::before { content: "⚡"; }
 .nav-icon { position: relative; display: inline-flex; }
-.nav-badge { position: absolute; top: -6px; right: -10px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--red); color: #fff; font-size: 0.68rem; font-weight: 600; line-height: 18px; text-align: center; box-shadow: 0 0 0 2px var(--surface); }
+.nav-badge { position: absolute; top: -6px; inset-inline-end: -10px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--red); color: #fff; font-size: 0.68rem; font-weight: 600; line-height: 18px; text-align: center; box-shadow: 0 0 0 2px var(--surface); }
 
 /* --- Mes demandes --- */
 .answer.is-best { border-color: color-mix(in srgb, var(--green) 45%, var(--line)); box-shadow: var(--shadow-2); }
@@ -929,7 +930,7 @@ footer.disclaimer { max-width: 760px; margin: 0 auto; padding: 0 16px 2rem; colo
 .maint-pill.is-soon { background: color-mix(in srgb, var(--yellow) 30%, transparent); color: var(--ink); border-color: transparent; }
 .maint-pill.is-check { background: var(--blue-tint); color: var(--blue-deep); border-color: transparent; }
 .maint-pill.is-ok { background: var(--green-bg); color: var(--green); border-color: transparent; }
-.maint-count { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 8px; margin-left: 0.5rem; border-radius: 10px; background: var(--red); color: #fff; font-size: 0.72rem; font-weight: 600; }
+.maint-count { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 8px; margin-inline-start: 0.5rem; border-radius: 10px; background: var(--red); color: #fff; font-size: 0.72rem; font-weight: 600; }
 
 /* --- Comparer les prix --- */
 .sort-toggle { margin: 0.75rem 0 0; }
@@ -965,7 +966,7 @@ footer.disclaimer { max-width: 760px; margin: 0 auto; padding: 0 16px 2rem; colo
 .tag-demo-note { margin: 0 0 0.25rem; font-size: var(--step--1); font-weight: 600; color: var(--steel); }
 
 /* --- Rappel d'entretien et dernier diagnostic (accueil) --- */
-.upkeep-banner { border-left: 4px solid var(--yellow); }
+.upkeep-banner { border-inline-start: 4px solid var(--yellow); }
 .upkeep-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
 .upkeep-head .card-title { margin: 0; }
 .upkeep-list { list-style: none; margin: 0.5rem 0 0; padding: 0; }
@@ -973,7 +974,7 @@ footer.disclaimer { max-width: 760px; margin: 0 auto; padding: 0 16px 2rem; colo
 .upkeep-list li:first-child a { border-top: 0; }
 .last-diagnosis { display: flex; flex-direction: column; gap: 0.125rem; color: inherit; text-decoration: none; }
 .last-diagnosis .card-title { margin-bottom: 0.125rem; }
-.offline-note { border-left: 4px solid var(--steel); }
+.offline-note { border-inline-start: 4px solid var(--steel); }
 
 /* --- Carnet d'entretien --- */
 .label-like { display: block; font-weight: 600; font-size: 0.95rem; margin: 0 0 0.25rem; color: var(--ink); }
@@ -995,7 +996,7 @@ footer.disclaimer { max-width: 760px; margin: 0 auto; padding: 0 16px 2rem; colo
 .paper-pill.is-soon { background: color-mix(in srgb, var(--yellow) 30%, transparent); color: var(--ink); border-color: transparent; }
 .paper-pill.is-ok { background: var(--green-bg); color: var(--green); border-color: transparent; }
 .paper-pill.is-none { background: var(--surface); color: var(--steel); }
-.papers-banner.is-urgent { border-left-color: var(--red); }
+.papers-banner.is-urgent { border-inline-start-color: var(--red); }
 .paper-urgent { color: var(--red); font-weight: 600; }
 
 /* --- Photo jointe à une demande --- */
@@ -1005,17 +1006,17 @@ footer.disclaimer { max-width: 760px; margin: 0 auto; padding: 0 16px 2rem; colo
 .request-photo { display: inline-block; margin: 0.25rem 0 0.5rem; }
 
 /* --- Prix suivis --- */
-.price-banner { border-left-color: var(--green); }
+.price-banner { border-inline-start-color: var(--green); }
 .price-follow { margin-top: 0.75rem; }
 .watch.has-alert strong a { color: var(--green); }
 
 /* --- Rappels des constructeurs --- */
-.recall-banner { border-left-color: var(--blue); }
+.recall-banner { border-inline-start-color: var(--blue); }
 .recall-count { background: var(--blue); }
 .recall-link { align-self: flex-start; min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; }
 
 /* --- Récapitulatif de la semaine (magasin) --- */
-.weekly { margin-bottom: 1rem; border-left: 4px solid var(--blue); }
+.weekly { margin-bottom: 1rem; border-inline-start: 4px solid var(--blue); }
 .weekly-stats div span { font-size: 0.8rem; }
 .weekly-todo li { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.5rem 0;
   border-top: 1px solid var(--line); }
@@ -1029,7 +1030,7 @@ footer.disclaimer { max-width: 760px; margin: 0 auto; padding: 0 16px 2rem; colo
 .garage-link { margin-top: 1rem; }
 
 /* --- Carnet transmis à la revente --- */
-.transfer-list { margin: 0.25rem 0 0.75rem; padding-left: 1rem; font-size: var(--step--1); color: var(--steel); }
+.transfer-list { margin: 0.25rem 0 0.75rem; padding-inline-start: 1rem; font-size: var(--step--1); color: var(--steel); }
 .transfer-list li { margin: 0.25rem 0; }
 .transfer-code-box { display: flex; flex-direction: column; gap: 0.25rem; padding: 1rem; border-radius: var(--radius-m);
   background: var(--surface); border: 1px dashed var(--line-strong); }
@@ -1037,10 +1038,10 @@ footer.disclaimer { max-width: 760px; margin: 0 auto; padding: 0 16px 2rem; colo
 .transfer-preview { display: flex; flex-direction: column; gap: 0.25rem; }
 
 /* --- Accueil : rappels regroupés dans une seule carte --- */
-.alerts .alert-group { border-left: 4px solid var(--yellow); padding: 0.125rem 0 0.125rem 0.75rem; margin-top: 0.75rem; }
-.alerts .alert-group.recall-banner { border-left-color: var(--blue); }
-.alerts .alert-group.price-banner { border-left-color: var(--green); }
-.alerts .alert-group.papers-banner.is-urgent { border-left-color: var(--red); }
+.alerts .alert-group { border-inline-start: 4px solid var(--yellow); padding-block: 0.125rem; padding-inline: 0.75rem 0; margin-top: 0.75rem; }
+.alerts .alert-group.recall-banner { border-inline-start-color: var(--blue); }
+.alerts .alert-group.price-banner { border-inline-start-color: var(--green); }
+.alerts .alert-group.papers-banner.is-urgent { border-inline-start-color: var(--red); }
 .alerts .alert-title { margin: 0; font-size: 1rem; font-weight: 600; }
 .alerts .upkeep-list { margin-top: 0.25rem; }
 .alerts .help { margin: 0.25rem 0 0; }
@@ -1064,3 +1065,37 @@ footer.disclaimer { max-width: 760px; margin: 0 auto; padding: 0 16px 2rem; colo
 .reasons li::before { content: "✓ "; color: var(--green); font-weight: 600; }
 .reasons li.warn { background: none; color: var(--red); }
 .reasons li.warn::before { color: var(--red); }
+
+/* --- Arabe : lecture de droite à gauche (03/12/2026) ---------------------------------------------------------
+   Les règles ci-dessus utilisent les côtés « début » et « fin » de ligne ; restent ici les cas qui ne se retournent
+   pas seuls. L'arabe s'affiche avec la police du système (Barlow n'a pas de lettres arabes), sans approche serrée : les
+   lettres arabes sont liées entre elles. Matricules, numéros et codes restent écrits de gauche à droite. */
+.lang-btn {
+  margin-inline-start: auto;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: var(--step--1);
+  font-weight: 600;
+  cursor: pointer;
+}
+.lang-btn:lang(ar) { font-size: 1rem; }
+@media (hover: hover) { .lang-btn:hover { background: rgba(255, 255, 255, 0.1); } }
+@media (min-width: 720px) { .lang-btn { order: 2; margin-inline-start: 0.5rem; } .nav { order: 1; } }
+:lang(ar) { letter-spacing: 0 !important; }
+html[lang="ar"] body { font-size: 1.0625rem; }
+html[lang="ar"] h1, html[lang="ar"] h2, html[lang="ar"] h3, html[lang="ar"] .card-title { font-family: system-ui, "Segoe UI", Tahoma, sans-serif; line-height: 1.35; }
+html[lang="ar"] .card-title { font-weight: 700; }
+[dir="rtl"] select { background-position: left 0.9rem center; }
+[dir="rtl"] .meter span { transform-origin: right center; }
+[dir="rtl"] .chev { transform: rotate(135deg); }
+[dir="rtl"] .acc-fold[open] > summary .chev { transform: rotate(45deg); }
+.plate, .car-dash-km, a[href^="tel:"]:not(.btn), input[type="tel"], input[type="email"], input[inputmode="numeric"], input[autocapitalize="characters"] { direction: ltr; unicode-bidi: isolate; }
+[dir="rtl"] input[type="tel"], [dir="rtl"] input[type="email"], [dir="rtl"] input[inputmode="numeric"] { text-align: right; }
+/* Textes venus du serveur encore en français (causes, explications, noms des pièces) : chaque paragraphe prend le sens
+   de sa première lettre, pour que la ponctuation française ne se retrouve pas au début de la ligne. */
+[dir="rtl"] :is(p, h1, h2, h3, h4, li, label, .danger, .help, .meta, strong, .notice) { unicode-bidi: plaintext; }

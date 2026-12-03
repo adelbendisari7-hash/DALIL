@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiError } from "@/lib/api";
-import { t } from "@/lib/i18n";
+import { t, locale } from "@/lib/i18n";
 
 type Member = { user_id: number; name: string | null; phone: string | null; permissions: string[]; status: string };
 type Team = { manager: { name: string | null; phone: string }; members: Member[]; permissions: string[];
@@ -80,7 +80,7 @@ export default function ShopTeam({ shopId, onTransferred }: { shopId: number; on
               <li key={m.user_id} className="member">
                 <div style={{ width: "100%" }}>
                   <strong>{m.name ?? m.phone}</strong>{" "}
-                  <span className="meta">{m.phone}</span>
+                  <bdi className="meta" dir="ltr">{m.phone}</bdi>
                   {m.status === "suspended" && <span className="tag-demo">{t("team.suspended")}</span>}
                   <div className="chips" style={{ marginTop: "0.4rem" }}>
                     {Object.keys(team.templates).map((k) => (
@@ -144,7 +144,7 @@ export default function ShopTeam({ shopId, onTransferred }: { shopId: number; on
             <li key={i}>
               <span>
                 <strong>{a.who}</strong> {a.label}{a.target ? ` : ${a.target}` : ""}
-                <br /><span className="meta">{new Date(a.at).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}</span>
+                <br /><span className="meta">{new Date(a.at).toLocaleString(locale(), { dateStyle: "short", timeStyle: "short" })}</span>
               </span>
             </li>
           ))}

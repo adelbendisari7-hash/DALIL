@@ -247,7 +247,7 @@
   "account.birthDate": "Date de naissance",
   "account.lang": "Langue de l'application",
   "account.lang.fr": "Français",
-  "account.lang.ar": "العربية (bientôt)",
+  "account.lang.ar": "العربية",
   "account.save": "Enregistrer",
   "account.saved": "Informations enregistrées.",
   "account.continue": "Continuer",
@@ -806,5 +806,8 @@
   "car.status.recalls.some": "{n} à lire",
   "car.status.recalls.none": "Aucun connu",
   "account.history.start": "Faire un diagnostic",
-  "account.delete.hint": "Effacer vos informations et vos voitures"
+  "account.delete.hint": "Effacer vos informations et vos voitures",
+  "common.arrow": "→",
+  "unit.da": "{n} DA",
+  "unit.km": "{n} km"
 }

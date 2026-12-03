@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { t } from "@/lib/i18n";
+import { t, getLang } from "@/lib/i18n";
 
 /* Saisie vocale (F13), première version : reconnaissance du navigateur en fr-FR.
    La transcription arrive dans la zone de texte, où l'utilisateur la corrige avant d'envoyer.
@@ -37,7 +37,7 @@ export default function VoiceInput({ onText }: { onText: (text: string) => void 
       return;
     }
     const r = new Ctor();
-    r.lang = "fr-FR";
+    r.lang = getLang() === "ar" ? "ar-DZ" : "fr-FR";   // reconnaissance de la parole : arabe d'Algérie ou français
     r.interimResults = true;
     r.continuous = false;
     r.onresult = (e) => onText(Array.from(e.results).map((res) => res[0].transcript).join(" "));

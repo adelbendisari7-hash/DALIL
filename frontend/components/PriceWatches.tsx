@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api";
-import { t } from "@/lib/i18n";
+import { t, fmtDA } from "@/lib/i18n";
 
 export type Watch = {
   id: number; category_id: number; part: string | null; variant_id: number | null; reference_price: number | null;
@@ -10,7 +10,7 @@ export type Watch = {
   alert: "drop" | "available" | null; drop_pct: number | null; since: string;
 };
 
-const da = (n: number) => `${Math.round(n).toLocaleString("fr-FR")} DA`;
+const da = (n: number) => `${fmtDA(Math.round(n))}`;
 
 export function shopsLink(w: Pick<Watch, "category_id" | "part" | "variant_id">): string {
   const q = new URLSearchParams({ category: String(w.category_id), part: w.part ?? "" });

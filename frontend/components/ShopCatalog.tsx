@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import VehiclePicker from "@/components/VehiclePicker";
 import { API, api, ApiError, type Vehicle } from "@/lib/api";
-import { t } from "@/lib/i18n";
+import { t, fmtDA } from "@/lib/i18n";
 import { daysAgo, photoForm, shrinkPhoto } from "@/lib/photo";
 
 type Family = { id: number; name: string; children: { id: number; slug: string; name: string }[] };
@@ -206,7 +206,7 @@ function ProductRow({ shopId, p, catName, onChange, can }: {
       </div>
       <div className="product-side">
         {!can("prices") ? (
-          <span className="price-tag">{p.price != null ? `${p.price.toLocaleString("fr-FR")} DA` : t("shop.price.none")}</span>
+          <span className="price-tag">{p.price != null ? `${fmtDA(p.price)}` : t("shop.price.none")}</span>
         ) : editing ? (
           <span className="price-edit">
             <input aria-label={t("shop.product.price")} inputMode="numeric" value={price} autoFocus
@@ -215,7 +215,7 @@ function ProductRow({ shopId, p, catName, onChange, can }: {
           </span>
         ) : (
           <button type="button" className="price-tag" onClick={() => setEditing(true)} aria-label={t("shop.price.edit", { title: p.title })}>
-            {p.price != null ? `${p.price.toLocaleString("fr-FR")} DA` : t("shop.price.none")}
+            {p.price != null ? `${fmtDA(p.price)}` : t("shop.price.none")}
           </button>
         )}
         <button type="button" className={`stock-toggle${p.in_stock ? " on" : ""}`} aria-pressed={p.in_stock}

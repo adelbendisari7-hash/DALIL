@@ -7,7 +7,7 @@ import PriceFollow from "@/components/PriceFollow";
 import PriceHistory from "@/components/PriceHistory";
 import ShopContact from "@/components/ShopContact";
 import { api, ApiError, lastDiagnosis, requestStore, vehicleStore } from "@/lib/api";
-import { t } from "@/lib/i18n";
+import { t, locale, fmtDA } from "@/lib/i18n";
 import { photoForm, shrinkPhoto } from "@/lib/photo";
 
 const ShopMap = dynamic(() => import("@/components/ShopMap"), { ssr: false });
@@ -135,7 +135,7 @@ function Shops() {
 
       {offline && (
         <p className="notice offline-note" role="status">
-          {t("offline.shops", { date: new Date(offline).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }) })}
+          {t("offline.shops", { date: new Date(offline).toLocaleString(locale(), { dateStyle: "short", timeStyle: "short" }) })}
         </p>
       )}
       {error && <p className="err" role="alert">{error}</p>}
@@ -167,7 +167,7 @@ function Shops() {
               <span className="meta">{[s.commune, s.landmark, s.open_status ? null : s.hours].filter(Boolean).join(" · ")}</span>
               {s.offer && (
                 <div className="offer">
-                  <strong className="offer-price">{s.offer.price.toLocaleString("fr-FR")} DA</strong>
+                  <strong className="offer-price">{fmtDA(s.offer.price)}</strong>
                   <span className="meta">
                     {s.offer.title} · {t(`shop.condition.${s.offer.condition}`)}
                     {s.offer.compatible === true && <> · <span className="ok">{t("shops.offer.fits")}</span></>}

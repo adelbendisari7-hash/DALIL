@@ -4,7 +4,7 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import ShopContact from "@/components/ShopContact";
 import { api, ApiError } from "@/lib/api";
-import { t } from "@/lib/i18n";
+import { t, fmtDA } from "@/lib/i18n";
 
 const ShopMap = dynamic(() => import("@/components/ShopMap"), { ssr: false });
 
@@ -127,7 +127,7 @@ export default function ShopPage() {
                   <span>{p.title}{p.oem_ref ? ` (réf. ${p.oem_ref})` : ""}</span>
                   <span className="meta">{t(`shop.condition.${p.condition}`)}{p.in_stock ? "" : ` · ${t("shop.stock.out")}`}</span>
                 </span>
-                <strong className="product-side">{p.price ? `${p.price.toLocaleString("fr-FR")} DA` : ""}</strong>
+                <strong className="product-side">{p.price ? `${fmtDA(p.price)}` : ""}</strong>
               </li>
             ))}
           </ul>

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, ApiError, lastDiagnosis } from "@/lib/api";
-import { t } from "@/lib/i18n";
+import { t, locale } from "@/lib/i18n";
 
 type Part = { category_id: number; slug: string; name: string };
 type Ref = { oem_ref: string; part_brand: string | null; level: number; source: string };
@@ -219,7 +219,7 @@ export default function DiagnosticResult() {
     <article>
       {offline && (
         <p className="notice offline-note" role="status">
-          {t("offline.result", { date: new Date(offline).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }) })}
+          {t("offline.result", { date: new Date(offline).toLocaleString(locale(), { dateStyle: "short", timeStyle: "short" }) })}
         </p>
       )}
       <span className="vehicle-pill">{t("result.for")} {r.vehicle}</span>
