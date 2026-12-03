@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   title: "DALIL",
   description: t("app.tagline"),
   manifest: "/manifest.webmanifest",
-  icons: { icon: "/icon.svg", apple: "/icon.svg" },
+  icons: { icon: "/icon.svg", apple: "/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#152a42", viewportFit: "cover" };

@@ -144,11 +144,10 @@ a:active { opacity: 0.6; }
   align-items: center;
   gap: 0.5rem;
 }
-.brand::before {   /* pastille jaune : rappel de l'étiquette de pièce */
+.brand::before {   /* symbole du logo : repère de carte et écrou (public/logo-symbole-blanc.svg) */
   content: "";
-  width: 10px; height: 10px;
-  border-radius: 50%;
-  background: var(--yellow);
+  width: 19px; height: 26px;
+  background: url("/logo-symbole-blanc.svg") center / contain no-repeat;
 }
 .offline {
   background: var(--yellow);
