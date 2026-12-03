@@ -1047,6 +1047,204 @@
    "part": "batterie",
    "fault": "batterie-faible",
    "controle": "large"
+  },
+  {
+   "id": "techniconnexion:23376",
+   "part": "bougies-allumage",
+   "fault": "bougies-usees",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:36732",
+   "part": "demarreur",
+   "fault": "demarreur-hs",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:16344",
+   "part": "bobine-allumage",
+   "fault": "bobine-hs",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:10406",
+   "part": "thermostat",
+   "fault": "thermostat-bloque",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:34700",
+   "part": "thermostat",
+   "fault": "thermostat-bloque",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:23591",
+   "part": "capteur-vilebrequin",
+   "fault": "capteur-vilebrequin-hs",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:25633",
+   "part": "etrier-frein",
+   "fault": "etrier-grippe",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:42195",
+   "part": "capteur-vilebrequin",
+   "fault": "capteur-vilebrequin-hs",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:16759",
+   "part": "pompe-carburant",
+   "fault": "pompe-carburant-hs",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:9520",
+   "part": "debitmetre",
+   "fault": "debitmetre-hs",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:14239",
+   "part": "batterie",
+   "fault": "batterie-faible",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:4728",
+   "part": "ampoules",
+   "fault": "ampoule-grillee",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:13622",
+   "part": "pompe-eau",
+   "fault": "pompe-eau-hs",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:42312",
+   "part": "injecteurs",
+   "fault": "injecteurs-hs",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:33070",
+   "part": "ampoules",
+   "fault": "ampoule-grillee",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:46879",
+   "part": "ventilateur-radiateur",
+   "fault": "ventilateur-hs",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:21996",
+   "part": "capteur-vilebrequin",
+   "fault": "capteur-vilebrequin-hs",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:44106",
+   "part": "capteur-abs",
+   "fault": "capteur-abs-hs",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:37789",
+   "part": "alternateur",
+   "fault": "alternateur-defaillant",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:37791",
+   "part": "support-moteur",
+   "fault": "supports-moteur-uses",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:25385",
+   "part": "catalyseur",
+   "fault": "catalyseur-hs",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:13816",
+   "part": "pompe-carburant",
+   "fault": "pompe-carburant-hs",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:17109",
+   "part": "batterie",
+   "fault": "batterie-faible",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:19824",
+   "part": "pompe-carburant",
+   "fault": "pompe-carburant-hs",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:20745",
+   "part": "kit-embrayage",
+   "fault": "embrayage-use",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:1097",
+   "part": "kit-embrayage",
+   "fault": "embrayage-use",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:38830",
+   "part": "bougies-allumage",
+   "fault": "bougies-usees",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:4163",
+   "part": "thermostat",
+   "fault": "thermostat-bloque",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:17054",
+   "part": "pompe-carburant",
+   "fault": "pompe-carburant-hs",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:24602",
+   "part": "roulements-roue",
+   "fault": "roulement-use",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:16113",
+   "part": "alternateur",
+   "fault": "alternateur-defaillant",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:27596",
+   "part": "bobine-allumage",
+   "fault": "bobine-hs",
+   "controle": "large"
+  },
+  {
+   "id": "techniconnexion:4211",
+   "part": "thermostat",
+   "fault": "thermostat-bloque",
+   "controle": "large"
   }
  ],
  "examines": [
@@ -1433,6 +1631,136 @@
   "techniconnexion:27081",
   "techniconnexion:39934",
   "techniconnexion:13326",
-  "techniconnexion:45231"
+  "techniconnexion:45231",
+  "techniconnexion:42773",
+  "techniconnexion:35358",
+  "techniconnexion:46836",
+  "techniconnexion:46465",
+  "techniconnexion:33311",
+  "techniconnexion:17691",
+  "techniconnexion:23376",
+  "techniconnexion:19674",
+  "techniconnexion:36732",
+  "techniconnexion:16344",
+  "techniconnexion:24420",
+  "techniconnexion:28144",
+  "techniconnexion:10406",
+  "techniconnexion:43567",
+  "techniconnexion:28555",
+  "techniconnexion:24675",
+  "techniconnexion:10450",
+  "techniconnexion:4377",
+  "techniconnexion:21897",
+  "techniconnexion:14897",
+  "techniconnexion:33969",
+  "techniconnexion:34700",
+  "techniconnexion:36956",
+  "techniconnexion:14068",
+  "techniconnexion:23591",
+  "techniconnexion:26537",
+  "techniconnexion:17700",
+  "techniconnexion:43934",
+  "techniconnexion:28838",
+  "techniconnexion:25633",
+  "techniconnexion:42195",
+  "techniconnexion:45125",
+  "techniconnexion:16759",
+  "techniconnexion:25800",
+  "techniconnexion:42329",
+  "techniconnexion:9520",
+  "techniconnexion:45774",
+  "techniconnexion:14548",
+  "techniconnexion:41503",
+  "techniconnexion:19520",
+  "techniconnexion:32315",
+  "techniconnexion:14239",
+  "techniconnexion:5502",
+  "techniconnexion:11419",
+  "techniconnexion:4728",
+  "techniconnexion:46136",
+  "techniconnexion:13718",
+  "techniconnexion:18831",
+  "techniconnexion:2",
+  "techniconnexion:11551",
+  "techniconnexion:13622",
+  "techniconnexion:10204",
+  "techniconnexion:20614",
+  "techniconnexion:21484",
+  "techniconnexion:42312",
+  "techniconnexion:12408",
+  "techniconnexion:33070",
+  "techniconnexion:9115",
+  "techniconnexion:32097",
+  "techniconnexion:46879",
+  "techniconnexion:6767",
+  "techniconnexion:48015",
+  "techniconnexion:34098",
+  "techniconnexion:21996",
+  "techniconnexion:14887",
+  "techniconnexion:44106",
+  "techniconnexion:43323",
+  "techniconnexion:42507",
+  "techniconnexion:35166",
+  "techniconnexion:15295",
+  "techniconnexion:16373",
+  "techniconnexion:36926",
+  "techniconnexion:31555",
+  "techniconnexion:36903",
+  "techniconnexion:11182",
+  "techniconnexion:37789",
+  "techniconnexion:37791",
+  "techniconnexion:13214",
+  "techniconnexion:28086",
+  "techniconnexion:7340",
+  "techniconnexion:15604",
+  "techniconnexion:12076",
+  "techniconnexion:25385",
+  "techniconnexion:13816",
+  "techniconnexion:48741",
+  "techniconnexion:17109",
+  "techniconnexion:19824",
+  "techniconnexion:33345",
+  "techniconnexion:15561",
+  "techniconnexion:19826",
+  "techniconnexion:20745",
+  "techniconnexion:33853",
+  "techniconnexion:5836",
+  "techniconnexion:31512",
+  "techniconnexion:1097",
+  "techniconnexion:6642",
+  "techniconnexion:38830",
+  "techniconnexion:15477",
+  "techniconnexion:16076",
+  "techniconnexion:2508",
+  "techniconnexion:10922",
+  "techniconnexion:48089",
+  "techniconnexion:11027",
+  "techniconnexion:44192",
+  "techniconnexion:8936",
+  "techniconnexion:48767",
+  "techniconnexion:34198",
+  "techniconnexion:43417",
+  "techniconnexion:42778",
+  "techniconnexion:15754",
+  "techniconnexion:4163",
+  "techniconnexion:48749",
+  "techniconnexion:920",
+  "techniconnexion:33586",
+  "techniconnexion:15876",
+  "techniconnexion:17054",
+  "techniconnexion:48184",
+  "techniconnexion:19229",
+  "techniconnexion:45019",
+  "techniconnexion:41433",
+  "techniconnexion:24602",
+  "techniconnexion:16113",
+  "techniconnexion:3107",
+  "techniconnexion:28054",
+  "techniconnexion:27596",
+  "techniconnexion:29073",
+  "techniconnexion:14900",
+  "techniconnexion:40340",
+  "techniconnexion:4211",
+  "techniconnexion:20835"
  ]
 }
