@@ -10,13 +10,22 @@ import { chooseLang, getLang, t } from "@/lib/i18n";
 const ICONS: Record<string, React.ReactNode> = {
   diagnose: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="M3 12h4l2.5-6 4 12 2.5-6H21" />
+      {/* Moteur : le voyant « check engine » que tout automobiliste connaît */}
+      <g transform="translate(12 12.4) scale(1.2) translate(-12.5 -12.25)">
+        <path vectorEffect="non-scaling-stroke" d="M7 9h7l2 2h2.5v5H16l-2 2H8.5L7 16.5z" />
+        <path vectorEffect="non-scaling-stroke" d="M9 9V6.5h5M11.5 6.5V9" />
+        <path vectorEffect="non-scaling-stroke" d="M7 12.5H4.5M4.5 10.5v4" />
+        <path vectorEffect="non-scaling-stroke" d="M18.5 12h2v3h-2" />
+      </g>
     </svg>
   ),
   parts: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <circle cx="12" cy="12" r="3.2" />
-      <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" />
+      {/* Disque de frein avec son étrier : une pièce auto reconnue au premier coup d'œil */}
+      <circle cx="11" cy="13" r="8" />
+      <circle cx="11" cy="13" r="2.5" />
+      <path d="M11 7.6v.01M16.4 13v.01M11 18.4v.01M5.6 13v.01" />
+      <path d="M15 3.6a10 10 0 0 1 5.4 5.4" />
     </svg>
   ),
   shop: (
