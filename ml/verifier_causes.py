@@ -10,6 +10,7 @@ chaque cas est lu et tranché (pièce en cause, ou rejet). Rejouable ; aucun tex
 Verdicts (JSON) : {"<id>": "piece" | "piece|panne" | null}. null = rejeté (hypothèse, plusieurs pièces changées,
 pièce hors taxonomie, panne sans panne type…). Une pièce n'est gardée que si elle est la pièce principale (poids 1)
 d'une panne type de data/seed/faults.json ; si elle l'est de plusieurs, la panne doit être donnée (« piece|panne »).
+Une pièce secondaire d'une panne type (ex. durite-refroidissement|fuite-refroidissement) est acceptée si la panne est donnée.
 
 `--controle large` : les cas vont au grand jeu de contrôle (data/test_prive/<source>_controle_large.jsonl, recréé par
 `extraire_causes_largus.py --verifiees`), jamais à l'entraînement. Sans l'option : exemples d'entraînement.
@@ -128,6 +129,8 @@ def afficher(lot: Path, de: int = 1, a: int = 10**6) -> None:
 
 def enregistrer(source: str, lot: Path, verdicts: dict, controle: str | None) -> None:
     pf = principal_faults()
+    all_parts = {f["slug"]: f.get("parts") or {} for f in
+                 json.loads((ROOT / "data" / "seed" / "faults.json").read_text(encoding="utf-8"))["faults"]}
     ids = [json.loads(l)["id"] for l in lot.read_text(encoding="utf-8").split(chr(10)) if l.strip()]
     unknown = set(verdicts) - set(ids)
     if unknown:
@@ -148,8 +151,8 @@ def enregistrer(source: str, lot: Path, verdicts: dict, controle: str | None) ->
             if len(faults) != 1:
                 raise SystemExit(f"{i} : {part} est la pièce principale de {faults or 'aucune panne'} ; donner « piece|panne »")
             fault = faults[0]
-        elif fault not in faults:
-            raise SystemExit(f"{i} : {part} n'est pas la pièce principale de {fault} (pannes : {faults})")
+        elif fault not in faults and part not in all_parts.get(fault, {}):
+            raise SystemExit(f"{i} : {part} n'est pas une pièce de {fault} (pannes : {faults})")
         c = {"id": i, "part": part, "fault": fault}
         if controle:
             c["controle"] = controle

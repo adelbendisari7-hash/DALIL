@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from collections import Counter
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -128,6 +129,9 @@ def main() -> None:
                     help="entraîner sur le jeu commun (dossier de ml/build_training_set.py)")
     ap.add_argument("--exemples-reels", default=None,
                     help="JSONL {text, fault} d'exemples réels vérifiés à ajouter (ex. data/processed/largus_causes_verifiees.jsonl)")
+    ap.add_argument("--plafond", type=float, default=None,
+                    help="rééquilibrage : poids des vrais exemples d'une panne ramené à ce total au plus (réglé à 15 par "
+                         "validation croisée sur les vrais exemples, jamais sur les contrôles)")
     args = ap.parse_args()
     if args.set:
         train_on_set(Path(args.set), Path(args.out) if args.out else None)
@@ -161,7 +165,15 @@ def main() -> None:
 
     ft, fl = fiche_examples()
     pipe = build_pipeline(large=args.corpus)
-    pipe.fit(seed_texts + ft + extra[0], seed_labels + relabel(fl, args.target) + extra[1])
+    weights = [1.0] * (len(seed_texts) + len(ft))
+    if args.plafond and args.exemples_reels:  # une panne très citée (fusibles, 261 cas) ne doit pas écraser les rares
+        counts = Counter(extra[1])
+        weights += [min(1.0, args.plafond / counts[x]) for x in extra[1]]
+        corpus_stats["plafond"] = args.plafond
+    else:
+        weights += [1.0] * len(extra[0])
+    pipe.fit(seed_texts + ft + extra[0], seed_labels + relabel(fl, args.target) + extra[1],
+             clf__sample_weight=np.array(weights))
     version = (f"tfidf-lr-{args.target}{'-corpus' if args.corpus else ''}{'-reels' if args.exemples_reels else ''}"
                f"-{datetime.now(timezone.utc):%Y%m%d}")
     suffix = "" if args.target == "fault" and not args.corpus else f"_{args.target}{'_corpus' if args.corpus else ''}"
