@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 // Son du moteur : micro simulé par Chromium (un son de test continu, toujours le même). Deux prises de référence,
 // puis un contrôle : le même son -> « comme d'habitude ». Environ 50 s : trois enregistrements de 15 s.
 test.use({ launchOptions: { args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] } });
-test.setTimeout(150_000);
+test.setTimeout(180_000);
 
 const uniq = () => String(Date.now() % 1_000_000 + Math.floor(Math.random() * 1000)).padStart(6, "0").slice(-6);
 
@@ -43,4 +43,22 @@ test("son du moteur : empreinte en deux prises, puis contrôle « comme d'habitu
   await panel.getByRole("button", { name: "Contrôler le son maintenant (15 s)" }).click();
   await expect(panel.locator(".sound-result")).toContainText("Le son est comme d'habitude.", { timeout: 30_000 });
   await expect(panel.locator(".sound-history")).toContainText("Le son est comme d'habitude.");
+
+  // Depuis l'accueil : « Faire écouter le bruit » avec cette voiture -> comparé à son empreinte
+  await page.goto("/");
+  await page.getByRole("button", { name: /Clio 4/ }).first().click();
+  const noise = page.locator(".input-mode", { hasText: "Faire écouter le bruit" });
+  await noise.getByRole("button", { name: "Enregistrer le bruit (15 s)" }).click();
+  await expect(noise.locator(".sound-result")).toContainText("Comparé au son habituel de votre voiture : Le son est comme d'habitude.",
+    { timeout: 30_000 });
+});
+
+test("accueil : dicter ou faire écouter le bruit ; sans modèle ni empreinte, le site le dit", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".input-mode", { hasText: "Le dire à voix haute" })).toBeVisible();
+  const noise = page.locator(".input-mode", { hasText: "Faire écouter le bruit" });
+  await expect(noise).toContainText("DALIL écoute 15 secondes");
+  await noise.getByRole("button", { name: "Enregistrer le bruit (15 s)" }).click();
+  await expect(noise.getByRole("status")).toContainText("Enregistrement…");
+  await expect(noise.getByRole("alert")).toContainText("Analyse du bruit indisponible pour le moment", { timeout: 30_000 });
 });

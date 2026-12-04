@@ -45,7 +45,7 @@ async def arabic_content(request: Request, call_next):
 
 
 for r in (public.router, shops.router, holds.router, push.router, team.router, auth.router, account.router, sound.router,
-          admin.router):
+          sound.public, admin.router):
     app.include_router(r, prefix="/api/v1")
 
 

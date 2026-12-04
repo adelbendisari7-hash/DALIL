@@ -16,12 +16,19 @@ class WarningLightIn(BaseModel):
     state: str = Field("fixe", pattern="^(fixe|clignote)$")
 
 
+class EngineSoundIn(BaseModel):
+    """Bruit reconnu par le modèle des sons (POST /diagnosis/sound), joint au diagnostic (type inconnu : ignoré)."""
+    type: str = Field(max_length=30, pattern=r"^[a-z_]+$")
+    p: float = Field(ge=0, le=1)
+
+
 class DiagnosisRequest(BaseModel):
     text: str = Field("", max_length=2000)
     variant_id: int | None = None
     user_vehicle_id: int | None = None   # voiture du compte client (remplace variant_id si elle en a un)
     dtc_codes: list[str] = Field(default_factory=list, max_length=10)
     warning_lights: list[WarningLightIn] = Field(default_factory=list, max_length=14)
+    engine_sound: list[EngineSoundIn] = Field(default_factory=list, max_length=3)
     mode: str = Field("full", pattern="^(full|classifier|retrieval)$")
     # True : répondre tout de suite avec le classifieur (`llm: "pending"`) ; le modèle de langage affine en
     # arrière-plan et le résultat se relit par GET /diagnosis/{id} jusqu'à `llm` != "pending".

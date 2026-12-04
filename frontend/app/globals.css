@@ -1221,3 +1221,16 @@ html[lang="ar"] .card-title { font-weight: 700; }
 .sound-result.is-different .sound-verdict { color: var(--red); }
 .sound-result ul { margin: 0.25rem 0; padding-inline-start: 1.25rem; }
 .sound-history { margin: 0.5rem 0; font-size: var(--step--1); }
+
+/* Accueil : deux autres façons de dire le problème, sous la zone de texte (dicter, faire écouter le bruit) */
+.input-modes { display: grid; gap: 0.75rem; margin-top: 1rem; }
+@media (min-width: 560px) { .input-modes { grid-template-columns: 1fr 1fr; } }
+.input-mode { border: 1px solid var(--line); border-radius: var(--radius-m); padding: 0.75rem 1rem; min-width: 0; }
+.input-mode-title { margin: 0; font-size: var(--step--1); font-weight: 600; color: var(--ink-2); }
+.input-mode .voice { margin-top: 0.5rem; }
+.sound-input { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; margin-top: 0.5rem; }
+.sound-input .status { color: var(--steel); font-size: var(--step--1); }
+.sound-input .help { margin: 0; }
+.sound-input .sound-rec { padding: 0.25rem 0; }
+.sound-input .sound-result { margin: 0; width: 100%; }
+.sound-input .sound-result p { margin: 0 0 0.25rem; }

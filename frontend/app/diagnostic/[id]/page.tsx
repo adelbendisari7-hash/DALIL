@@ -23,6 +23,7 @@ type Result = {
   // Texte en darija ou en arabe : ce que DALIL en a compris, en français, pour que l'utilisateur vérifie
   understood?: string | null;
   lights?: { id: string; state: "fixe" | "clignote" }[];
+  sound?: { type: string; p: number }[];
 };
 
 function shopsHref(r: Result, p: Part) {
@@ -228,6 +229,9 @@ export default function DiagnosticResult() {
       {r.understood && <p className="notice" role="status">{t("result.understood")} « {r.understood} »</p>}
       {(r.lights?.length ?? 0) > 0 && (
         <p className="meta">{t("result.lights")} {r.lights!.map((l) => t(`lights.${l.id}`) + (l.state === "clignote" ? ` (${t("lights.state.clignote").toLowerCase()})` : "")).join(", ")}</p>
+      )}
+      {(r.sound?.length ?? 0) > 0 && (
+        <p className="meta">{t("result.sound")} {r.sound!.map((x) => t(`soundtype.${x.type}`)).join(", ")}</p>
       )}
       {r.llm === "pending" && <p className="notice notice-loading" role="status"><LogoMark spinning />{t("result.refining")}</p>}
       {r.safety.do_not_drive && <div className="danger" role="alert">{r.safety.message}</div>}

@@ -7,6 +7,7 @@ import { paperWhen } from "@/components/Papers";
 import { shopsLink, watchLine, type Watch } from "@/components/PriceWatches";
 import { recallsSeen } from "@/components/Recalls";
 import VoiceInput from "@/components/VoiceInput";
+import SoundInput, { type Heard } from "@/components/SoundInput";
 import WarningLights, { type Light, type LightState, type LitLight } from "@/components/WarningLights";
 import { api, ApiError, lastDiagnosis, session, store, type LastDiagnosis, type UserCar, type Vehicle } from "@/lib/api";
 import { t, locale } from "@/lib/i18n";
@@ -77,6 +78,7 @@ export default function Home() {
   }
   const [text, setText] = useState("");
   const [lights, setLights] = useState<LitLight[]>([]);
+  const [heard, setHeard] = useState<Heard[]>([]);   // bruit enregistré, reconnu par le serveur
 
   // Toucher un voyant l'ajoute (ou le retire) : il part au diagnostic comme une information à part
   function toggleLight(l: Light) {
@@ -116,15 +118,15 @@ export default function Home() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     const codes = dtc.split(/[\s,;]+/).map((c) => c.trim()).filter(Boolean);
-    if (!text.trim() && !codes.length && !lights.length) return setError(t("home.error.empty"));
+    if (!text.trim() && !codes.length && !lights.length && !heard.length) return setError(t("home.error.empty"));
     setBusy(true);
     setError("");
     try {
       const r = await api<{ session_id: number }>("/diagnosis", {
         method: "POST",
         json: car !== "other"
-          ? { text, dtc_codes: codes, warning_lights: lights, user_vehicle_id: car, defer_llm: true }
-          : { text, dtc_codes: codes, warning_lights: lights, variant_id: vehicle?.variantId ?? null, defer_llm: true },
+          ? { text, dtc_codes: codes, warning_lights: lights, engine_sound: heard, user_vehicle_id: car, defer_llm: true }
+          : { text, dtc_codes: codes, warning_lights: lights, engine_sound: heard, variant_id: vehicle?.variantId ?? null, defer_llm: true },
       });
       router.push(`/diagnostic/${r.session_id}`);
     } catch (err) {
@@ -259,7 +261,17 @@ export default function Home() {
             </div>
           </div>
         )}
-        <VoiceInput onText={onVoice} />
+        {/* Deux autres façons de dire le problème : le dicter, ou faire écouter le bruit au téléphone */}
+        <div className="input-modes">
+          <section className="input-mode" aria-labelledby="mode-voice">
+            <h3 id="mode-voice" className="input-mode-title">{t("home.mode.voice")}</h3>
+            <VoiceInput onText={onVoice} />
+          </section>
+          <section className="input-mode" aria-labelledby="mode-noise">
+            <h3 id="mode-noise" className="input-mode-title">{t("home.mode.noise")}</h3>
+            <SoundInput carId={car !== "other" ? car : null} onChange={setHeard} />
+          </section>
+        </div>
       </div>
 
       {/* Un voyant allumé : le toucher suffit, pour qui ne sait pas le décrire */}

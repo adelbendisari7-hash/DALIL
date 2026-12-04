@@ -1,0 +1,37 @@
+{
+  "_note": "Bruits reconnus par le modèle des sons (backend/app/services/engine_sound_model.py, types du carnet Kaggle 06b_sons_A) -> pannes types probables (data/seed/faults.json). Rédigé par l'équipe (licence propriétaire DALIL), à relire par un mécanicien partenaire. 'phrase' : texte français ajouté à la description pour la recherche et le classifieur ; 'faults' : poids de chaque panne, multiplié par la probabilité du bruit donnée par le modèle.",
+  "sounds": {
+    "cliquetis": {
+      "phrase": "le moteur fait un bruit de cliquetis ou de cognement",
+      "faults": {"bougies-usees": 0.7, "injecteurs-hs": 0.6, "bobine-hs": 0.3, "distribution-a-faire": 0.3}
+    },
+    "rates": {
+      "phrase": "le moteur a des ratés et tourne irrégulièrement",
+      "faults": {"bobine-hs": 1.0, "bougies-usees": 0.9, "injecteurs-hs": 0.6, "ralenti-instable": 0.5, "capteur-vilebrequin-hs": 0.3}
+    },
+    "courroie": {
+      "phrase": "une courroie siffle ou patine au moteur",
+      "faults": {"courroie-accessoires-usee": 1.0, "distribution-a-faire": 0.3, "alternateur-defaillant": 0.3, "pompe-eau-hs": 0.2}
+    },
+    "poussoirs": {
+      "phrase": "claquement métallique en haut du moteur, les poussoirs claquent",
+      "faults": {"vidange-a-faire": 0.6, "fuite-huile-cache-culbuteurs": 0.4, "distribution-a-faire": 0.3}
+    },
+    "manque_huile": {
+      "phrase": "le moteur claque et fait du bruit, il manque d'huile",
+      "faults": {"vidange-a-faire": 1.0, "fuite-huile-cache-culbuteurs": 0.5}
+    },
+    "direction_assistee": {
+      "phrase": "la direction assistée gémit quand on tourne le volant",
+      "faults": {"direction-assistee-hs": 1.0, "courroie-accessoires-usee": 0.4}
+    },
+    "freins": {
+      "phrase": "les freins grincent ou frottent",
+      "faults": {"plaquettes-usees": 1.0, "disques-voiles": 0.5, "etrier-grippe": 0.4}
+    },
+    "autre": {
+      "phrase": "le moteur fait un bruit anormal",
+      "faults": {}
+    }
+  }
+}

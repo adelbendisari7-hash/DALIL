@@ -23,12 +23,14 @@ from .classifier import get_classifier
 from .llm import get_llm, rerank_with_llm
 from .darija import to_french
 from .lights import fault_scores, parse as parse_lights, phrases as light_phrases, stop_messages
+from . import sounds as heard
 from .normalize import extract_dtc, normalize, strip_accents
 from .retrieval import DOMAIN_SOURCES, MODELS_LOCK, dense_index, domain_index, get_index
 from .safety import DISCLAIMER, DO_NOT_DRIVE, TOO_SHORT, UNKNOWN, text_is_dangerous
 
 # "light" : voyants touchés sur l'accueil (lights.py), une information aussi nette qu'un code OBD.
-MIX = {"clf": 0.6, "ret": 0.2, "dtc": 0.5, "light": 0.5}
+# "sound" : bruit du moteur reconnu par le modèle des sons (sounds.py), moins sûr qu'un voyant.
+MIX = {"clf": 0.6, "ret": 0.2, "dtc": 0.5, "light": 0.5, "sound": 0.35}
 MIN_SHOWN = 0.05
 MIN_RETRIEVAL_SIM = 0.15  # réglé sur data/test/dev_fr_synthetique.jsonl, index des fiches de référence seulement
 # Seuil du garde-fou par vecteurs (recherche hybride). Réglé sur data/test/dev_fr_synthetique.jsonl + 20 cas de démo :
@@ -121,6 +123,7 @@ class DiagnosisInput:
     dtc_codes: list[str] = field(default_factory=list)
     answers: dict[str, int] = field(default_factory=dict)  # id question -> indice de l'option
     lights: list[dict] = field(default_factory=list)  # voyants touchés : {"id": "moteur", "state": "fixe" | "clignote"}
+    sound: list[dict] = field(default_factory=list)   # bruit enregistré : {"type": "courroie", "p": 0.7}
 
 
 @lru_cache
@@ -213,6 +216,10 @@ def run_diagnosis(db: Session, inp: DiagnosisInput, mode: str = "full", use_llm:
     lit = parse_lights(inp.lights)
     if lit:
         text = ", ".join([t for t in [text] if t] + light_phrases(lit))
+    # Bruit du moteur enregistré : de même, sa phrase s'ajoute au texte
+    snd = heard.parse(inp.sound)
+    if snd:
+        text = ", ".join([t for t in [text] if t] + heard.phrases(snd))
     codes = sorted(set(c.upper() for c in inp.dtc_codes) | set(extract_dtc(raw_text)))
     variant = db.get(VehicleVariant, inp.variant_id) if inp.variant_id else None
     vehicle_label = (
@@ -231,6 +238,7 @@ def run_diagnosis(db: Session, inp: DiagnosisInput, mode: str = "full", use_llm:
         # Ce que DALIL a compris d'un texte en darija ou en arabe, montré à l'utilisateur pour qu'il le vérifie.
         "understood": text if lang != "fr" and text != raw_text else None,
         "lights": [{"id": x.id, "state": x.state} for x in lit],
+        "sound": [{"type": x.type, "p": x.p} for x in snd],
     }
     # Voyant d'alerte (huile, température, frein, moteur qui clignote) : son conseil de sûreté, quel que soit le résultat
     light_stop = " ".join(stop_messages(lit))
@@ -251,7 +259,7 @@ def run_diagnosis(db: Session, inp: DiagnosisInput, mode: str = "full", use_llm:
         {**_part_view(cats[cid]), "weight": w} for cid, w in sorted(dtc_cat_weight.items(), key=lambda x: -x[1])
     ]
 
-    if lang == "ar" and not codes and not lit and informative_words(text) < MIN_INFORMATIVE_WORDS:
+    if lang == "ar" and not codes and not lit and not snd and informative_words(text) < MIN_INFORMATIVE_WORDS:
         result.update(status="unknown", message=AR_NOT_UNDERSTOOD)
         return result, []
 
@@ -302,8 +310,9 @@ def run_diagnosis(db: Session, inp: DiagnosisInput, mode: str = "full", use_llm:
                 dtc_scores[slug] = sc
 
     light_scores = fault_scores(lit, set(faults))
+    sound_scores = heard.fault_scores(snd, set(faults))
     components = {"clf": _normalized(clf), "ret": _normalized(ret) if mode != "classifier" else {}, "dtc": _normalized(dtc_scores),
-                  "light": _normalized(light_scores)}
+                  "light": _normalized(light_scores), "sound": _normalized(sound_scores)}
     # Une recherche qui ne trouve qu'un passage lointain, ou un seul passage étiqueté parmi beaucoup
     # d'autres, ne doit pas peser comme une correspondance nette : le poids de la recherche suit la
     # similarité du meilleur passage étiqueté (plein poids à RET_FULL_SIM) et la couverture (à RET_FULL_COVERAGE).
@@ -318,7 +327,7 @@ def run_diagnosis(db: Session, inp: DiagnosisInput, mode: str = "full", use_llm:
                 mix[slug] = mix.get(slug, 0) + weights[k] / total_w * p
 
     # Hors sujet : pas de code OBD et texte sans rapport avec la base
-    off_topic = not dtc_scores and not light_scores and (max_sim < MIN_RETRIEVAL_SIM or (dense_domain is not None and dense_domain < MIN_DOMAIN_DENSE)
+    off_topic = not dtc_scores and not light_scores and not sound_scores and (max_sim < MIN_RETRIEVAL_SIM or (dense_domain is not None and dense_domain < MIN_DOMAIN_DENSE)
                                     or non_fault_question(text))
 
     # --- Contraintes véhicule et réponses
@@ -377,7 +386,7 @@ def run_diagnosis(db: Session, inp: DiagnosisInput, mode: str = "full", use_llm:
         })
 
     top_conf = result["causes"][0]["confidence"]
-    too_short = not codes and not lit and not inp.answers and informative_words(text) < MIN_INFORMATIVE_WORDS
+    too_short = not codes and not lit and not snd and not inp.answers and informative_words(text) < MIN_INFORMATIVE_WORDS
     if len(ranked) > 1 and (too_short or top_conf - ranked[1][1] < s.clarify_margin):
         qs = _pick_questions(ranked, inp.answers or {})
         if qs:

@@ -5,6 +5,9 @@
     DELETE /me/vehicles/{id}/sound/reference?state=...   recommence l'empreinte
     POST   /me/vehicles/{id}/sound/check?state=...       compare une nouvelle prise à l'empreinte
     POST   /me/vehicles/{id}/sound/listen                avis général du modèle, sans empreinte (si le modèle est là)
+    POST   /diagnosis/sound                              bruit enregistré sur l'accueil, sans compte : avis du modèle et
+                                                         bruits à joindre au diagnostic ; avec une voiture du compte qui a
+                                                         son empreinte, comparaison en plus
 
 Les enregistrements ne sont jamais gardés : seule leur empreinte chiffrée l'est (services/engine_sound.py).
 """
@@ -16,12 +19,14 @@ from sqlalchemy.orm import Session
 
 from ..db import get_db
 from ..models import User, UserVehicle, VehicleSoundCheck, VehicleSoundProfile, utcnow
-from ..security import current_user
+from ..security import current_user, current_user_optional, diagnosis_limiter
 from ..config import get_settings
 from ..services import engine_sound as es
 from ..services import engine_sound_model as esm
+from ..services.diagnosis import sounds as heard
 
 router = APIRouter(prefix="/me")
+public = APIRouter()
 MAX_BYTES = 3_000_000      # 40 s de WAV 16 bits mono à 16 kHz = 1,3 Mo ; marge pour 44,1 kHz
 MAX_TAKES = 5
 
@@ -138,3 +143,42 @@ async def sound_listen(vehicle_id: int, file: UploadFile = File(...), user: User
     s = get_settings()
     verdict = "pas_moteur" if g["moteur"] < s.sound_engine_min else         "inhabituel" if g["anomalie"] >= s.sound_anomaly_threshold else "normal"
     return {**g, "verdict": verdict, "ressemble": g["types"][:2] if verdict == "inhabituel" else []}
+
+
+@public.post("/diagnosis/sound", dependencies=[Depends(diagnosis_limiter)])
+async def diagnosis_sound(file: UploadFile = File(...), user_vehicle_id: int | None = Query(None),
+                          state: str = Query("ralenti"), user: User | None = Depends(current_user_optional),
+                          db: Session = Depends(get_db)):
+    """Bouton « Enregistrer le bruit » de l'accueil. Réponse :
+    - `verdict` : normal, inhabituel ou pas_moteur (avis du modèle général) ;
+    - `engine_sound` : bruits à renvoyer avec POST /diagnosis (vide si le moteur semble normal) ;
+    - `empreinte` : si la voiture choisie a son empreinte, comparaison avec son son habituel (contrôle gardé dans
+      l'historique du compte). Sans modèle ni empreinte : 503."""
+    car = profile = None
+    if user_vehicle_id is not None:
+        if user is None:
+            raise HTTPException(404, "Voiture inconnue")
+        car = _car(db, user, user_vehicle_id)
+        p = _profile(db, car, _state(state))
+        profile = p if p and p.profile else None
+    if not esm.available() and profile is None:
+        raise HTTPException(503, "Analyse du bruit indisponible pour le moment : décrivez ce que vous entendez")
+    feat, g = await _analyse(file, need_engine=False)
+    s = get_settings()
+    out: dict = {"verdict": None, "types": [], "engine_sound": [], "empreinte": None}
+    if g is not None:
+        verdict = "pas_moteur" if g["moteur"] < s.sound_engine_min else             "inhabituel" if g["anomalie"] >= s.sound_anomaly_threshold else "normal"
+        out.update(verdict=verdict, moteur=g["moteur"], anomalie=g["anomalie"], types=g["types"],
+                   engine_sound=heard.for_diagnosis(g["types"]) if verdict == "inhabituel" else [])
+    if profile is not None and out["verdict"] != "pas_moteur":
+        res = es.compare(profile.profile, feat)
+        if g is not None:
+            res["general"] = g
+        db.add(VehicleSoundCheck(user_vehicle_id=car.id, state=profile.state, score=res["score"], verdict=res["verdict"],
+                                 details=res))
+        db.commit()
+        out["empreinte"] = {"verdict": res["verdict"], "score": res["score"], "hints": res["hints"]}
+        # Le son a changé mais le modèle ne dit pas à quoi il ressemble : on joint au moins « bruit anormal »
+        if res["verdict"] != "normal" and not out["engine_sound"]:
+            out["engine_sound"] = [{"type": "autre", "p": 1.0}]
+    return out
