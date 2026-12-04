@@ -15,7 +15,7 @@ from collections import defaultdict, deque
 from datetime import datetime, timedelta, timezone
 
 import jwt
-from fastapi import Depends, HTTPException, Request
+from fastapi import Depends, HTTPException, Request, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import delete
 from sqlalchemy.orm import Session
@@ -128,13 +128,47 @@ def decode_token(token: str) -> dict:
                       options={"require": ["exp", "sub", "iat"]})
 
 
-def current_claims(creds: HTTPAuthorizationCredentials | None = Depends(bearer)) -> dict | None:
-    if not creds:
+SESSION_COOKIE = "dalil_session"
+CSRF_HEADER = "x-dalil-csrf"
+SAFE_METHODS = ("GET", "HEAD", "OPTIONS")
+
+
+def current_claims(request: Request, creds: HTTPAuthorizationCredentials | None = Depends(bearer)) -> dict | None:
+    """Jeton de l'en-tête Authorization (applications, tests, API ailleurs que le site), sinon celui du cookie HttpOnly
+    posé par le site. Avec le cookie, une requête qui modifie quelque chose n'est faite au nom du client que si elle
+    porte l'en-tête X-DALIL-CSRF : un autre site ne peut pas l'ajouter (CORS), il ne peut donc pas agir à sa place."""
+    token, via = (creds.credentials, "header") if creds else (request.cookies.get(SESSION_COOKIE), "cookie")
+    if not token:
+        return None
+    if via == "cookie" and request.method not in SAFE_METHODS and request.headers.get(CSRF_HEADER) != "1":
+        # Venue d'un autre site (ou d'un outil) : le cookie n'est pas pris en compte, la requête est traitée comme
+        # anonyme. Une action réservée à un compte répond 401 ; rien ne se fait au nom du client.
+        security_event("csrf_blocked", request, detail=f"{request.method} {request.url.path}"[:300])
         return None
     try:
-        return decode_token(creds.credentials)
+        claims = decode_token(token)
     except jwt.PyJWTError:
         raise HTTPException(401, "Jeton invalide ou expiré")
+    claims["_via"] = via
+    return claims
+
+
+def _https(request: Request) -> bool:
+    proto = (request.headers.get("x-forwarded-proto") or "").split(",")[0].strip()
+    return request.url.scheme == "https" or proto == "https"
+
+
+def set_session_cookie(response: Response, request: Request, token: str) -> None:
+    """Cookie de session : illisible par un script (HttpOnly), jamais envoyé par un autre site (SameSite=Strict),
+    seulement vers l'API, en https dès que le site l'est (Secure ; un téléphone sur le Wi-Fi local reste en http)."""
+    if not get_settings().session_cookie:
+        return
+    response.set_cookie(SESSION_COOKIE, token, max_age=get_settings().jwt_ttl_hours * 3600, httponly=True,
+                        secure=_https(request), samesite="strict", path="/api")
+
+
+def clear_session_cookie(response: Response) -> None:
+    response.delete_cookie(SESSION_COOKIE, path="/api")
 
 
 def current_user_optional(
@@ -221,8 +255,9 @@ def _trusted_proxy(host: str) -> bool:
 
 
 class RateLimiter:
-    """Limiteur à fenêtre glissante, en mémoire (suffisant pour un seul processus). Les clients silencieux sont
-    oubliés : la mémoire ne grossit pas sans fin sous une avalanche d'adresses différentes."""
+    """Limiteur à fenêtre glissante. En mémoire par défaut (un seul processus) ; dans Redis si DALIL_REDIS_URL est
+    donné, pour que plusieurs processus ou serveurs partagent les mêmes compteurs. En mémoire, les clients silencieux
+    sont oubliés : la mémoire ne grossit pas sans fin sous une avalanche d'adresses différentes."""
 
     MAX_KEYS = 50_000
 
@@ -235,6 +270,9 @@ class RateLimiter:
 
     def hit(self, key: str) -> bool:
         """Compte un passage ; False si la limite est dépassée."""
+        r = redis_client()
+        if r is not None:
+            return self._redis_hit(r, key)
         now = time.monotonic()
         with self._lock:
             if len(self.hits) > self.MAX_KEYS:
@@ -247,6 +285,41 @@ class RateLimiter:
             q.append(now)
             return True
 
+    def count(self, key: str) -> int:
+        """Passages comptés dans la fenêtre, sans en ajouter un."""
+        r = redis_client()
+        if r is not None:
+            rk = self._rkey(key)
+            r.zremrangebyscore(rk, 0, time.time() - self.window)
+            return int(r.zcard(rk))
+        now = time.monotonic()
+        with self._lock:
+            return sum(1 for t in self.hits.get(key, ()) if now - t <= self.window)
+
+    def reset(self, key: str) -> None:
+        r = redis_client()
+        if r is not None:
+            r.delete(self._rkey(key))
+        with self._lock:
+            self.hits.pop(key, None)
+
+    def _rkey(self, key: str) -> str:
+        return f"dalil:limite:{self.name}:{key}"
+
+    def _redis_hit(self, r, key: str) -> bool:
+        rk, now = self._rkey(key), time.time()
+        pipe = r.pipeline()
+        pipe.zremrangebyscore(rk, 0, now - self.window)
+        pipe.zcard(rk)
+        _, n = pipe.execute()
+        if n >= self.per_minute:
+            return False
+        pipe = r.pipeline()
+        pipe.zadd(rk, {f"{now}:{secrets.token_hex(4)}": now})
+        pipe.expire(rk, int(self.window) + 1)
+        pipe.execute()
+        return True
+
     def _purge(self, now: float) -> None:
         for k in [k for k, q in self.hits.items() if not q or now - q[-1] > self.window]:
             del self.hits[k]
@@ -257,6 +330,23 @@ class RateLimiter:
         if not self.hit(client_ip(request)):
             security_event("rate_limited", request, detail=f"{self.name} {request.scope.get('path', '')}"[:300])
             raise HTTPException(429, "Trop de demandes, réessayez dans une minute")
+
+
+_redis = None
+
+
+def redis_client():
+    """Connexion Redis (DALIL_REDIS_URL), créée une fois ; None sans réglage. Redis injoignable : erreur au démarrage
+    plutôt que des limites qui ne limitent plus rien en silence."""
+    global _redis
+    url = getattr(get_settings(), "redis_url", "")
+    if not url:
+        return None
+    if _redis is None:
+        import redis
+        _redis = redis.Redis.from_url(url, socket_timeout=2)
+        _redis.ping()
+    return _redis
 
 
 diagnosis_limiter = RateLimiter(get_settings().diagnosis_rate_per_minute, name="diagnostic")
@@ -276,15 +366,13 @@ class FailureLock:
         self.limiter = RateLimiter(max_failures, window=window, name="blocage")
 
     def locked(self, key: str) -> bool:
-        q = self.limiter.hits.get(key)
-        now = time.monotonic()
-        return bool(q) and sum(1 for t in q if now - t <= self.limiter.window) >= self.limiter.per_minute
+        return self.limiter.count(key) >= self.limiter.per_minute
 
     def fail(self, key: str) -> None:
         self.limiter.hit(key)
 
     def reset(self, key: str) -> None:
-        self.limiter.hits.pop(key, None)
+        self.limiter.reset(key)
 
 
 login_lock = FailureLock(get_settings().login_max_failures, 15 * 60)
@@ -312,13 +400,64 @@ def security_event(kind: str, request: Request | None = None, user_id: int | Non
         ev = SecurityEvent(kind=kind[:40], client_hash=ch, user_id=user_id, detail=(detail or "")[:300] or None)
         if db is not None:
             db.add(ev)
+            db.flush()
+            _maybe_alert(db, kind)
             return
         from .db import SessionLocal
         with SessionLocal() as own:
             own.add(ev)
             own.commit()
+            _maybe_alert(own, kind)
     except Exception as e:  # table absente (base pas encore migrée) : le journal suffit
         sec_log.error("Journal de sécurité impossible à écrire : %s", e)
+
+
+# Seuils d'alerte sur la dernière heure (page Admin > Sécurité et notification aux administrateurs)
+ALERTS = {"login_failed": 30, "login_locked": 3, "forbidden": 30, "rate_limited": 50, "otp_flood": 3, "totp_failed": 10,
+          "otp_failed": 20, "csrf_blocked": 5}
+ALWAYS_ALERT = ("role_admin_granted", "totp_disabled")
+ALERT_LABELS = {"login_failed": "Mots de passe faux", "login_locked": "Numéros bloqués 15 min",
+                "forbidden": "Accès refusés", "rate_limited": "Limites de débit atteintes",
+                "otp_flood": "Trop de SMS pour un numéro", "otp_failed": "Codes SMS faux",
+                "totp_failed": "Codes d'authentification faux", "csrf_blocked": "Requêtes d'un autre site bloquées",
+                "role_admin_granted": "Nouvel administrateur", "role_changed": "Rôle changé",
+                "password_changed": "Mot de passe changé", "totp_enabled": "Double authentification activée",
+                "totp_disabled": "Double authentification désactivée", "logout_all": "Tous les appareils déconnectés",
+                "backup_code_used": "Code de secours utilisé"}
+_last_alert: dict[str, float] = {}
+
+
+def _maybe_alert(db: Session, kind: str) -> None:
+    """Prévient les administrateurs sur leur téléphone (notification) quand un seuil est franchi, ou tout de suite
+    pour un nouvel administrateur ou une double authentification désactivée. Une alerte par type et par heure."""
+    if kind not in ALERTS and kind not in ALWAYS_ALERT:
+        return
+    now = time.time()
+    if now - _last_alert.get(kind, 0) < 3600:
+        return
+    from sqlalchemy import func, select
+    since = datetime.now(timezone.utc) - timedelta(hours=1)
+    n = db.scalar(select(func.count()).select_from(SecurityEvent)
+                  .where(SecurityEvent.kind == kind, SecurityEvent.created_at >= since)) or 0
+    if kind in ALERTS and n < ALERTS[kind]:
+        return
+    _last_alert[kind] = now
+    admins = list(db.scalars(select(User.id).where(User.role == "admin")))
+    if not admins:
+        return
+    from .services import push
+    push.notify(db, admins, "security.alert", "/admin", label=ALERT_LABELS.get(kind, kind), count=str(n))
+
+
+def purge_security_data(db: Session) -> dict:
+    """Conservation limitée : journal de sécurité au-delà de DALIL_SECURITY_LOG_DAYS (6 mois), jetons révoqués déjà
+    expirés. Lancé chaque jour avec les rappels (app.notifications)."""
+    now = datetime.now(timezone.utc)
+    days = getattr(get_settings(), "security_log_days", 180)
+    ev = db.execute(delete(SecurityEvent).where(SecurityEvent.created_at < now - timedelta(days=days))).rowcount
+    tok = db.execute(delete(RevokedToken).where(RevokedToken.expires_at < now)).rowcount
+    db.commit()
+    return {"security_events": ev or 0, "revoked_tokens": tok or 0}
 
 
 # --- Double authentification (TOTP, RFC 6238), sans dépendance ---------------------------------------------------
@@ -327,9 +466,16 @@ TOTP_STEP, TOTP_DIGITS = 30, 6
 
 
 def _fernet():
-    from cryptography.fernet import Fernet
-    key = hashlib.sha256(("dalil-totp:" + get_settings().jwt_secret).encode()).digest()
-    return Fernet(base64.urlsafe_b64encode(key))
+    """Chiffre avec DALIL_TOTP_KEY (séparée de la clé des jetons, exigée en production), sinon avec une clé dérivée de
+    DALIL_JWT_SECRET. Déchiffre avec l'une ou l'autre : un secret chiffré avant l'arrivée de DALIL_TOTP_KEY (ou sur le
+    portable, qui partage sa base avec le lancement en ligne) reste lisible."""
+    from cryptography.fernet import Fernet, MultiFernet
+
+    def key(base: str):
+        return Fernet(base64.urlsafe_b64encode(hashlib.sha256(base.encode()).digest()))
+    derived = "dalil-totp:" + get_settings().jwt_secret
+    primary = getattr(get_settings(), "totp_key", "") or derived
+    return MultiFernet([key(primary)] + ([key(derived)] if primary != derived else []))
 
 
 def new_totp_secret() -> str:
@@ -371,12 +517,38 @@ def totp_uri(secret: str, label: str) -> str:
     return f"otpauth://totp/DALIL:{quote(label)}?secret={secret}&issuer=DALIL&digits={TOTP_DIGITS}&period={TOTP_STEP}"
 
 
+BACKUP_ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789"
+
+
+def _backup_hash(code: str) -> str:
+    clean = "".join(c for c in (code or "").lower() if c in BACKUP_ALPHABET)
+    return hmac.new(b"dalil-secours", clean.encode(), hashlib.sha256).hexdigest()
+
+
+def new_backup_codes(user: User, n: int = 10) -> list[str]:
+    """Codes de secours (téléphone d'authentification perdu) : 10 codes à usage unique, montrés une seule fois ;
+    seule leur empreinte est gardée."""
+    codes = ["".join(secrets.choice(BACKUP_ALPHABET) for _ in range(8)) for _ in range(n)]
+    user.totp_backup_codes = [_backup_hash(c) for c in codes]
+    return [f"{c[:4]}-{c[4:]}" for c in codes]
+
+
 def check_totp(db: Session, user: User, code: str | None) -> bool:
-    """Vérifie le code de l'application d'authentification et retient le pas utilisé."""
+    """Vérifie le code de l'application d'authentification (et retient le pas utilisé), ou un code de secours
+    (effacé une fois utilisé)."""
     if not user.totp_secret:
         return False
-    step = totp_match(decrypt_secret(user.totp_secret), code or "", user.totp_last_step)
-    if step is None:
-        return False
-    user.totp_last_step = step
-    return True
+    code = (code or "").strip()
+    if code.replace(" ", "").isdigit():
+        step = totp_match(decrypt_secret(user.totp_secret), code, user.totp_last_step)
+        if step is None:
+            return False
+        user.totp_last_step = step
+        return True
+    h = _backup_hash(code)
+    left = list(user.totp_backup_codes or [])
+    if any(hmac.compare_digest(h, x) for x in left):
+        user.totp_backup_codes = [x for x in left if x != h]
+        security_event("backup_code_used", None, user.id, f"{len(left) - 1} restant(s)", db=db)
+        return True
+    return False

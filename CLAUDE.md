@@ -44,7 +44,7 @@ Cahier des charges complet : `docs/cahier-des-charges.md` (le relire pour toute 
 - Ajouter une source de données : skill de projet `ajouter-source-donnees` (`.claude/skills/`).
 - DALIL en ligne depuis le PC (tunnel Cloudflare gratuit, adresse https qui change à chaque lancement, données fictives) : `DALIL-EN-LIGNE.bat`.
 - Application Android (Capacitor, `mobile/`, notice `mobile/README.md`) : `cd mobile && npm run apk` -> `DALIL-essai.apk` (adresse demandée au premier lancement) ; version à adresse fixe : `DALIL_APP_URL=https://... npm run apk`. Java 21 et SDK Android dans `%USERPROFILE%\Android` ; icônes : `node scripts/icones-android.mjs`.
-- Sécurité (`docs/securite.md`) : tests `cd backend && .venv/Scripts/python -m pytest -q tests/test_securite.py` ; dépendances `python -m pip_audit -r requirements.txt` et `npm audit --omit=dev` ; code `python -m bandit -q -r app -ll` ; administrateurs `python -m app.comptes_admin --liste | --phone 05... --admin | --retirer | --reset-2fa | --deconnecter`.
+- Sécurité (`docs/securite.md`) : tests `cd backend && .venv/Scripts/python -m pytest -q tests/test_securite.py` ; dépendances `python -m pip_audit -r requirements.txt` et `npm audit --omit=dev` ; code `python -m bandit -q -r app -ll` ; administrateurs `python -m app.comptes_admin --liste | --phone 05... --admin | --retirer | --reset-2fa | --deconnecter`. Serveur : `sudo deploy/durcir-serveur.sh` (une fois). Reste à faire : liste en haut de `docs/securite.md`.
 - Tout : `docker compose up --build`.
 
 ## Carte du code

@@ -15,3 +15,4 @@ numpy>=1.26
 pytest>=8
 pywebpush>=2.0
 defusedxml>=0.7
+redis>=5.0   # facultatif : limiteurs partagés (DALIL_REDIS_URL)

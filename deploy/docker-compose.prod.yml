@@ -26,6 +26,8 @@ services:
       DALIL_ENV: production
       DALIL_DATABASE_URL: postgresql+psycopg2://dalil:${POSTGRES_PASSWORD}@db:5432/dalil
       DALIL_JWT_SECRET: ${DALIL_JWT_SECRET:?clé secrète obligatoire (64 caractères tirés au hasard)}
+      # Clé de chiffrement de la double authentification, différente de la précédente (docs/securite.md)
+      DALIL_TOTP_KEY: ${DALIL_TOTP_KEY:?clé de la double authentification obligatoire (64 caractères tirés au hasard)}
       DALIL_ADMIN_PHONES: ${DALIL_ADMIN_PHONES:-}
       DALIL_SEED_ARGS: --no-demo
       DALIL_RETRIEVAL_MODE: hybrid

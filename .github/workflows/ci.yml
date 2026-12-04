@@ -58,7 +58,7 @@ jobs:
         run: docker build -t dalil-web frontend
       - name: Composition de production valide
         working-directory: deploy
-        run: DALIL_DOMAIN=dalil.example.dz POSTGRES_PASSWORD=x DALIL_JWT_SECRET=y docker compose -f docker-compose.prod.yml config -q
+        run: DALIL_DOMAIN=dalil.example.dz POSTGRES_PASSWORD=x DALIL_JWT_SECRET=y DALIL_TOTP_KEY=z docker compose -f docker-compose.prod.yml config -q
       - name: Les conteneurs ne tournent pas en root
         run: |
           test "$(docker run --rm dalil-api id -u)" != "0"

@@ -53,7 +53,7 @@ def secrets_file() -> dict[str, str]:
     path = HERE / ".secrets.env"
     env = read_env(path)
     changed = False
-    for key in ("DALIL_JWT_SECRET", "DALIL_PROXY_SECRET"):
+    for key in ("DALIL_JWT_SECRET", "DALIL_PROXY_SECRET", "DALIL_TOTP_KEY"):   # clé TOTP : sécurité, 04/12/2026
         if not env.get(key):
             env[key] = secrets.token_urlsafe(48)
             changed = True
@@ -101,11 +101,17 @@ def main() -> None:
     api.create_repo(args.space, repo_type="space", space_sdk="docker", private=False, exist_ok=True)
     read_token = conf.get("HF_READ_TOKEN") or api.token
     for key, value in {"DALIL_DATABASE_URL": db_url, "DALIL_JWT_SECRET": sec["DALIL_JWT_SECRET"],
-                       "DALIL_PROXY_SECRET": sec["DALIL_PROXY_SECRET"], "HF_TOKEN": read_token}.items():
+                       "DALIL_PROXY_SECRET": sec["DALIL_PROXY_SECRET"], "DALIL_TOTP_KEY": sec["DALIL_TOTP_KEY"],
+                       "HF_TOKEN": read_token}.items():
         api.add_space_secret(args.space, key, value)
     if conf.get("DALIL_ADMIN_PHONES"):
         api.add_space_secret(args.space, "DALIL_ADMIN_PHONES", conf["DALIL_ADMIN_PHONES"])
     api.add_space_variable(args.space, "DALIL_MODELS_REPO", args.modeles)
+    # Version des modèles figée (identifiant du dernier envoi) : un dépôt modifié ou compromis ne change pas en
+    # silence les modèles chargés par l'API (app/fetch_models.py, chaîne d'approvisionnement)
+    revision = api.model_info(args.modeles).sha
+    api.add_space_variable(args.space, "DALIL_MODELS_REVISION", revision)
+    print(f"modèles figés à la version {revision[:12]}")
     folder = assemble()
     print(f"envoi du code vers le Space {args.space}...")
     api.upload_folder(repo_id=args.space, repo_type="space", folder_path=str(folder),

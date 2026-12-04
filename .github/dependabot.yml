@@ -1,0 +1,28 @@
+# Mises à jour des dépendances (sécurité, docs/securite.md) : Dependabot ouvre une demande de fusion chaque semaine
+# pour les paquets en retard, et tout de suite pour une faille connue (à condition que les « Dependabot alerts » soient
+# activées dans Settings > Code security du dépôt GitHub). L'intégration continue teste chaque demande avant fusion.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /backend
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 5
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 5
+    groups:
+      next-et-react: { patterns: ["next", "react", "react-dom", "@types/react*"] }
+  - package-ecosystem: npm
+    directory: /mobile
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 3
+  - package-ecosystem: docker
+    directory: /backend
+    schedule: { interval: weekly }
+  - package-ecosystem: docker
+    directory: /frontend
+    schedule: { interval: weekly }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }

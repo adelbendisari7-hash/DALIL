@@ -1,0 +1,18 @@
+# Recherche de secrets (gitleaks, tâche « securite » de l'intégration continue ; docs/securite.md).
+# Toutes les règles par défaut s'appliquent. Seules exceptions : les tests, qui contiennent volontairement des clés,
+# jetons et mots de passe INVENTÉS (pour vérifier qu'une fausse clé ou un jeton falsifié est refusé), et le graphe
+# généré par graphify. Un vrai secret n'a jamais sa place dans ces dossiers : il va dans un fichier .env (hors git).
+title = "DALIL"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Tests (valeurs inventées) et graphe généré"
+paths = [
+  '''^backend/tests/''',
+  '''^frontend/e2e/''',
+  '''^frontend/e2e-captures/''',
+  '''^data/pipeline/tests/''',
+  '''^graphify-out/''',
+]

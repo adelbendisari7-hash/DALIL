@@ -418,10 +418,10 @@ def test_reglages_de_production_refuses():
     from app.config import DEV_SECRET, Settings, production_problems
     bad = Settings(jwt_secret=DEV_SECRET, otp_test_code="424242", database_url="sqlite:///x.db",
                    cors_origins="http://localhost:3000", admin_require_2fa=False)
-    # clé, code fixe, SQLite, double authentification des administrateurs, CORS (sécurité, 04/12/2026)
-    assert len(production_problems(bad)) == 5
+    # clé, code fixe, SQLite, double authentification des administrateurs, CORS, clé TOTP (sécurité, 04/12/2026)
+    assert len(production_problems(bad)) == 6
     good = Settings(jwt_secret="x" * 48, otp_test_code="", database_url="postgresql+psycopg2://dalil:Long-Secret@db/dalil",
-                    cors_origins="https://dalil.dz", admin_require_2fa=True)
+                    cors_origins="https://dalil.dz", admin_require_2fa=True, totp_key="t" * 40)
     assert production_problems(good) == []
 
 

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
-import { PY_PATH } from "./helpers";
+import { PY_PATH, sessionToken } from "./helpers";
 
 const uniq = () => String(Date.now() % 1_000_000 + Math.floor(Math.random() * 1000)).padStart(6, "0").slice(-6);
 
@@ -20,7 +20,7 @@ test("pièce mise de côté : le client demande, le magasin la garde, le client 
   // Gérant d'un magasin vérifié avec un produit en stock (écrit dans la base des tests)
   const n = uniq();
   await inscrire(page, `0556${n}`, "Gérant");
-  const token = await page.evaluate(() => localStorage.getItem("dalil.token"));
+  const token = await sessionToken(page);
   const me = await (await page.request.get("/api/v1/auth/me", { headers: { Authorization: `Bearer ${token}` } })).json();
   const shopId = execFileSync(PY_PATH, ["-c", `
 import sqlite3, sys

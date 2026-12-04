@@ -18,7 +18,7 @@ export default function MyRequests() {
 
   useEffect(() => {
     (async () => {
-      const mine = session.token() ? await api<Req[]>("/me/part-requests").catch(() => []) : [];
+      const mine = session.loggedIn() ? await api<Req[]>("/me/part-requests").catch(() => []) : [];
       const known = new Set(mine.map((r) => r.id));
       const local = await Promise.all(requestStore.list().filter((r) => !known.has(r.id)).map((r) =>
         api<Req>(`/part-requests/${r.id}?token=${encodeURIComponent(r.token)}`).catch(() => null)));
@@ -39,7 +39,7 @@ export default function MyRequests() {
     <section>
       <h1>{t("requests.title")}</h1>
       <p className="lead">{t("requests.lead")}</p>
-      {session.token() && <MyHolds />}
+      {session.loggedIn() && <MyHolds />}
       {reqs.length === 0 && (
         <div className="card">
           <p>{t("requests.empty")}</p>

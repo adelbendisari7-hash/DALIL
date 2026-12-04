@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
-import { ADMIN_PHONE, OTP, makeCatalog } from "./helpers";
+import { ADMIN_PHONE, OTP, makeCatalog, sessionToken } from "./helpers";
 
 /** Critère de l'étape 10 : un magasin test s'inscrit sur son téléphone et publie 20 produits (import Excel). */
 
@@ -58,7 +58,7 @@ test("un magasin test s'inscrit et publie 20 produits par import Excel", async (
   await expect(page.getByRole("tab", { name: "Catalogue (20)" })).toBeVisible();
 
   // 4. Validation par l'équipe (appel de vérification), puis fiche publique avec ses 20 produits
-  const owner = await page.evaluate(() => localStorage.getItem("dalil.token"));
+  const owner = await sessionToken(page);
   const mine = await (await request.get("/api/v1/shops/mine", { headers: { Authorization: `Bearer ${owner}` } })).json();
   const shopId = mine[0].id;
   const admin = await apiToken(request, ADMIN_PHONE);

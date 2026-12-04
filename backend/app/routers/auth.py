@@ -5,7 +5,7 @@ from __future__ import annotations
 import hmac
 from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -19,6 +19,9 @@ from ..schemas import (LoginIn, MePatch, OtpRequest, OtpVerify, PasswordChange, 
                        TotpSetupIn, password_without_phone)
 from ..security import (
     check_totp,
+    clear_session_cookie,
+    new_backup_codes,
+    set_session_cookie,
     create_token,
     current_claims,
     current_user,
@@ -50,7 +53,14 @@ def _user_out(u: User) -> dict:
             "birth_date": u.birth_date.isoformat() if u.birth_date else None,
             # compte client complet : prénom, nom (et téléphone, vérifié par SMS) ; le site le demande sinon
             "complete": bool(u.first_name and u.last_name), "has_password": u.password_hash is not None,
-            "totp": u.totp_enabled_at is not None, "phone_verified": u.phone_verified_at is not None}
+            "totp": u.totp_enabled_at is not None, "backup_codes_left": len(u.totp_backup_codes or []), "phone_verified": u.phone_verified_at is not None}
+
+
+def _issue(response: Response, request: Request, user: User, mfa: bool = False) -> str:
+    """Nouveau jeton : renvoyé (applications, tests) et posé dans le cookie HttpOnly du site."""
+    token = create_token(user, mfa=mfa)
+    set_session_cookie(response, request, token)
+    return token
 
 
 def _role_for(phone: str, verified: bool) -> str:
@@ -78,7 +88,7 @@ def _second_factor(db: Session, request: Request, user: User, code: str | None) 
 
 
 @router.post("/register", status_code=201, dependencies=[Depends(login_limiter)])
-def register(body: RegisterIn, request: Request, db: Session = Depends(get_db)):
+def register(body: RegisterIn, request: Request, response: Response, db: Session = Depends(get_db)):
     phone = normalize_phone(body.phone)
     try:
         password_without_phone(body.password, phone)
@@ -104,14 +114,14 @@ def register(body: RegisterIn, request: Request, db: Session = Depends(get_db)):
     if user.role == "admin":
         security_event("role_admin_granted", request, user.id, "inscription", db=db)
         db.commit()
-    return {"token": create_token(user), "user": _user_out(user)}
+    return {"token": _issue(response, request, user), "user": _user_out(user)}
 
 
 LOCKED = "Trop d'essais pour ce numéro : réessayez dans 15 minutes"
 
 
 @router.post("/login", dependencies=[Depends(login_limiter)])
-def login(body: LoginIn, request: Request, db: Session = Depends(get_db)):
+def login(body: LoginIn, request: Request, response: Response, db: Session = Depends(get_db)):
     try:
         phone = normalize_phone(body.phone)
     except HTTPException:
@@ -129,11 +139,11 @@ def login(body: LoginIn, request: Request, db: Session = Depends(get_db)):
     _second_factor(db, request, user, body.totp)
     login_lock.reset(phone)
     db.commit()
-    return {"token": create_token(user, mfa=user.totp_enabled_at is not None), "user": _user_out(user)}
+    return {"token": _issue(response, request, user, mfa=user.totp_enabled_at is not None), "user": _user_out(user)}
 
 
 @router.post("/me/password", dependencies=[Depends(login_limiter)])
-def change_password(body: PasswordChange, request: Request, user: User = Depends(current_user),
+def change_password(body: PasswordChange, request: Request, response: Response, user: User = Depends(current_user),
                     db: Session = Depends(get_db), claims: dict = Depends(current_claims)):
     """Nouveau mot de passe : tous les autres appareils sont déconnectés ; celui-ci reçoit un nouveau jeton."""
     if user.password_hash and not verify_password(body.current, user.password_hash):
@@ -148,25 +158,34 @@ def change_password(body: PasswordChange, request: Request, user: User = Depends
     user.token_version = (user.token_version or 0) + 1
     security_event("password_changed", request, user.id, db=db)
     db.commit()
-    return {"ok": True, "token": create_token(user, mfa=bool(claims.get("mfa")))}
+    return {"ok": True, "token": _issue(response, request, user, mfa=bool(claims.get("mfa")))}
 
 
 @router.post("/logout", status_code=204)
-def logout(claims: dict | None = Depends(current_claims), db: Session = Depends(get_db)):
-    """Déconnexion : le jeton de cet appareil ne vaut plus rien, même copié avant."""
-    if claims:
+def logout(response: Response, claims: dict | None = Depends(current_claims), db: Session = Depends(get_db)):
+    """Déconnexion : le jeton de cet appareil ne vaut plus rien, même copié avant ; le cookie est effacé."""
+    if claims:   # sans l'en-tête du site, le cookie est ignoré : un autre site ne déconnecte personne
+        clear_session_cookie(response)
         revoke(db, claims)
         db.commit()
 
 
+@router.post("/session")
+def session_from_header(request: Request, response: Response, user: User = Depends(current_user),
+                        claims: dict = Depends(current_claims)):
+    """Passage au cookie : un appareil connecté avant le 04/12/2026 garde son jeton dans le navigateur ; il l'échange
+    ici contre le cookie HttpOnly, puis l'oublie."""
+    return {"token": _issue(response, request, user, mfa=bool(claims.get("mfa"))), "user": _user_out(user)}
+
+
 @router.post("/logout-all")
-def logout_all(request: Request, user: User = Depends(current_user), db: Session = Depends(get_db),
+def logout_all(request: Request, response: Response, user: User = Depends(current_user), db: Session = Depends(get_db),
                claims: dict = Depends(current_claims)):
     """« Déconnecter tous mes appareils » (téléphone perdu, mot de passe partagé) : seul cet appareil reste connecté."""
     user.token_version = (user.token_version or 0) + 1
     security_event("logout_all", request, user.id, db=db)
     db.commit()
-    return {"token": create_token(user, mfa=bool(claims.get("mfa")))}
+    return {"token": _issue(response, request, user, mfa=bool(claims.get("mfa")))}
 
 
 # --- Double authentification (application d'authentification : Google Authenticator, Aegis, Microsoft...) -------
@@ -187,7 +206,7 @@ def totp_setup(body: TotpSetupIn, request: Request, user: User = Depends(current
 
 
 @router.post("/me/2fa/enable", dependencies=[Depends(login_limiter)])
-def totp_enable(body: TotpCode, request: Request, user: User = Depends(current_user), db: Session = Depends(get_db)):
+def totp_enable(body: TotpCode, request: Request, response: Response, user: User = Depends(current_user), db: Session = Depends(get_db)):
     """Étape 2 : le premier code de l'application prouve qu'elle est bien réglée ; la double authentification
     devient active et les autres appareils sont déconnectés."""
     if user.totp_enabled_at:
@@ -197,13 +216,31 @@ def totp_enable(body: TotpCode, request: Request, user: User = Depends(current_u
         raise HTTPException(400, "Code incorrect : vérifiez l'heure du téléphone et réessayez")
     user.totp_enabled_at = datetime.now(timezone.utc)
     user.token_version = (user.token_version or 0) + 1
+    codes = new_backup_codes(user)
     security_event("totp_enabled", request, user.id, db=db)
     db.commit()
-    return {"token": create_token(user, mfa=True), "user": _user_out(user)}
+    return {"token": _issue(response, request, user, mfa=True), "user": _user_out(user), "backup_codes": codes}
+
+
+@router.post("/me/2fa/backup-codes", dependencies=[Depends(login_limiter)])
+def totp_backup_codes(body: TotpDisableIn, request: Request, user: User = Depends(current_user),
+                      db: Session = Depends(get_db)):
+    """Nouveaux codes de secours (les anciens ne valent plus rien) : mot de passe et code de l'application exigés."""
+    if not user.totp_enabled_at:
+        raise HTTPException(409, "La double authentification n'est pas active")
+    if user.password_hash and not verify_password(body.password or "", user.password_hash):
+        login_lock.fail(user.phone)
+        raise HTTPException(400, "Mot de passe incorrect")
+    if not check_totp(db, user, body.code):
+        security_event("totp_failed", request, user.id)
+        raise HTTPException(400, "Code d'authentification incorrect")
+    codes = new_backup_codes(user)
+    db.commit()
+    return {"backup_codes": codes}
 
 
 @router.post("/me/2fa/disable", dependencies=[Depends(login_limiter)])
-def totp_disable(body: TotpDisableIn, request: Request, user: User = Depends(current_user), db: Session = Depends(get_db)):
+def totp_disable(body: TotpDisableIn, request: Request, response: Response, user: User = Depends(current_user), db: Session = Depends(get_db)):
     """Désactivation : mot de passe et code de l'application exigés (un téléphone volé et déverrouillé ne suffit pas)."""
     if not user.totp_enabled_at:
         raise HTTPException(409, "La double authentification n'est pas active")
@@ -214,11 +251,11 @@ def totp_disable(body: TotpDisableIn, request: Request, user: User = Depends(cur
     if not check_totp(db, user, body.code):
         security_event("totp_failed", request, user.id)
         raise HTTPException(400, "Code d'authentification incorrect")
-    user.totp_secret = user.totp_enabled_at = user.totp_last_step = None
+    user.totp_secret = user.totp_enabled_at = user.totp_last_step = user.totp_backup_codes = None
     user.token_version = (user.token_version or 0) + 1
     security_event("totp_disabled", request, user.id, db=db)
     db.commit()
-    return {"token": create_token(user), "user": _user_out(user)}
+    return {"token": _issue(response, request, user), "user": _user_out(user)}
 
 
 @router.post("/otp/request", dependencies=[Depends(otp_limiter)])
@@ -238,7 +275,7 @@ def otp_request(body: OtpRequest, request: Request, db: Session = Depends(get_db
 
 
 @router.post("/otp/verify", dependencies=[Depends(otp_limiter)])
-def otp_verify(body: OtpVerify, request: Request, db: Session = Depends(get_db)):
+def otp_verify(body: OtpVerify, request: Request, response: Response, db: Session = Depends(get_db)):
     phone = normalize_phone(body.phone)
     otp = db.scalar(select(OtpCode).where(OtpCode.phone == phone, OtpCode.used.is_(False)).order_by(OtpCode.id.desc()))
     if otp is None:
@@ -265,7 +302,7 @@ def otp_verify(body: OtpVerify, request: Request, db: Session = Depends(get_db))
         _second_factor(db, request, user, body.totp)
     user.phone_verified_at = datetime.now(timezone.utc)   # le code SMS prouve que ce numéro est le sien
     db.commit()
-    return {"token": create_token(user, mfa=user.totp_enabled_at is not None), "user": _user_out(user)}
+    return {"token": _issue(response, request, user, mfa=user.totp_enabled_at is not None), "user": _user_out(user)}
 
 
 @router.get("/me")
@@ -274,7 +311,7 @@ def me(user: User = Depends(current_user)):
 
 
 @router.patch("/me")
-def me_patch(body: MePatch, request: Request, user: User = Depends(current_user), db: Session = Depends(get_db),
+def me_patch(body: MePatch, request: Request, response: Response, user: User = Depends(current_user), db: Session = Depends(get_db),
              claims: dict = Depends(current_claims)):
     if body.name is not None:
         user.name = body.name
@@ -302,11 +339,11 @@ def me_patch(body: MePatch, request: Request, user: User = Depends(current_user)
     if body.consent:
         user.consent_at = datetime.now(timezone.utc)
     db.commit()
-    return {"token": create_token(user, mfa=bool(claims.get("mfa"))), "user": _user_out(user)}
+    return {"token": _issue(response, request, user, mfa=bool(claims.get("mfa"))), "user": _user_out(user)}
 
 
 @router.delete("/me", status_code=204)
-def me_delete(user: User = Depends(current_user), db: Session = Depends(get_db)):
+def me_delete(response: Response, user: User = Depends(current_user), db: Session = Depends(get_db)):
     """Suppression du compte sur demande (loi 18-07). Les fiches magasin restent, sans propriétaire."""
     for shop in db.scalars(select(Shop).where(Shop.owner_user_id == user.id)):
         shop.owner_user_id = None
@@ -330,6 +367,8 @@ def me_delete(user: User = Depends(current_user), db: Session = Depends(get_db))
     user.phone = f"supprime-{user.id}"
     user.name, user.role, user.consent_at, user.password_hash = None, "driver", None, None
     user.totp_secret = user.totp_enabled_at = user.totp_last_step = user.phone_verified_at = None
+    user.totp_backup_codes = None
+    clear_session_cookie(response)
     user.token_version = (user.token_version or 0) + 1   # plus aucun jeton de ce compte ne vaut
     user.first_name = user.last_name = user.email = None
     user.commune_id, user.birth_date = None, None

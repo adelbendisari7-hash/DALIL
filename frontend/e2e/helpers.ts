@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
+import type { Page } from "@playwright/test";
 
 // Python du backend : variable PYTHON si elle est donnée, sinon l'environnement backend/.venv s'il existe
 // (portable), sinon « python » (intégration continue).
@@ -26,4 +27,11 @@ for i in range(int(sys.argv[2])):
 wb.save(sys.argv[1])
 `;
   execFileSync(PY_PATH, ["-c", script, path, String(n)]);
+}
+
+/** Jeton de connexion de la page : dans le cookie HttpOnly « dalil_session » (sécurité, 04/12/2026), illisible par
+ * les scripts du site ; le test le lit par Playwright pour appeler l'API au nom du même compte. */
+export async function sessionToken(page: Page): Promise<string | null> {
+  const c = (await page.context().cookies()).find((x) => x.name === "dalil_session");
+  return c ? c.value : await page.evaluate(() => localStorage.getItem("dalil.token"));
 }

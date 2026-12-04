@@ -4,6 +4,7 @@
 //   E2E_API_PORT=8100 E2E_WEB_PORT=3100 npx playwright test -c playwright.captures.config.ts audit-texte
 import { writeFileSync, mkdirSync } from "node:fs";
 import { test, devices, type Page } from "@playwright/test";
+import { sessionToken } from "../e2e/helpers";
 
 const OUT = process.env.AUDIT_OUT || "test-results/audit-texte";
 const BASE = `http://localhost:${process.env.E2E_WEB_PORT || "3000"}`;
@@ -88,7 +89,7 @@ test("audit du texte : visiteur, automobiliste, magasin", async ({ page, request
   await page.getByRole("button", { name: "Créer mon compte" }).click();
   await page.getByRole("heading", { name: "Bienvenue sur DALIL" }).waitFor();
   await measure(page, "12-bienvenue");
-  const token = await page.evaluate(() => localStorage.getItem("dalil.token"));
+  const token = await sessionToken(page);
   await page.request.post(`${BASE}/api/v1/me/vehicles`, { headers: { Authorization: `Bearer ${token}` }, data: {
     plate: `${uniq}-112-31`, label: "Renault Clio 4", year: 2016, mileage_km: 92000 } });
   await page.goto(`${BASE}/compte`);

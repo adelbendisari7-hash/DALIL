@@ -1040,7 +1040,7 @@
   "install.later": "Plus tard",
   "common.cancel": "Annuler",
   "login.totp": "Code de l'application d'authentification",
-  "login.totp.help": "Les 6 chiffres affichés dans votre application (Google Authenticator, Aegis…).",
+  "login.totp.help": "Les 6 chiffres de votre application, ou un code de secours.",
   "login.totp.invalid": "Code incorrect. Vérifiez l'heure du téléphone et réessayez.",
   "security.title": "Sécurité",
   "security.2fa.on": "Double authentification active",
@@ -1063,5 +1063,10 @@
   "admin.security.help": "Échecs de connexion, accès refusés, limites atteintes, changements de rôle.",
   "admin.security.day": "Dernières 24 heures",
   "admin.security.events": "Derniers événements",
-  "admin.security.none": "Aucun événement."
+  "admin.security.none": "Aucun événement.",
+  "security.codes.title": "Codes de secours.",
+  "security.codes.help": "Notez-les sur papier : chacun remplace une fois le code du téléphone perdu.",
+  "security.codes.saved": "C'est noté",
+  "security.codes.left": "Codes de secours restants : {n}",
+  "security.codes.new": "Nouveaux codes de secours"
 }

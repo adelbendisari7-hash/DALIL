@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
-import { PY_PATH } from "./helpers";
+import { PY_PATH, sessionToken } from "./helpers";
 
 // Numéros et matricules uniques à chaque exécution : les tests se rejouent sur la même base sans se gêner
 const uniq = () => String(Date.now() % 1_000_000 + Math.floor(Math.random() * 1000)).padStart(6, "0").slice(-6);
@@ -32,7 +32,7 @@ test("un utilisateur supprime son compte depuis « Mon compte »", async ({ page
   await page.getByRole("button", { name: "Supprimer mon compte" }).click();
   await expect(page.getByText("Votre compte a été supprimé.")).toBeVisible();
   await expect(page.getByRole("link", { name: "Connexion" })).toBeVisible(); // menu : déconnecté
-  expect(await page.evaluate(() => localStorage.getItem("dalil.token"))).toBeNull();
+  expect(await sessionToken(page)).toBeNull();
 });
 
 test("connexion par mot de passe : bon mot de passe accepté, mauvais refusé, numéro déjà pris refusé", async ({ page }) => {
@@ -133,7 +133,7 @@ test("rappel d'entretien sur l'accueil : vidange dépassée, masquable, mène au
   await inscrire(page, phone(), "Nadia", "Rappel", "/compte");
   await ajouterVoiture(page, plate());   // 85 000 km
   // Vidange notée à 70 000 km : dépassée de 5 000 km (intervalle indicatif de 10 000 km)
-  const token = await page.evaluate(() => localStorage.getItem("dalil.token"));
+  const token = await sessionToken(page);
   const headers = { Authorization: `Bearer ${token}` };
   const cars = await (await page.request.get("/api/v1/me/vehicles", { headers })).json();
   const id = cars[0].id;
@@ -380,7 +380,7 @@ test("carburant : pleins notés, consommation calculée, hausse anormale -> diag
 test("dépenses : bilan des 12 mois par poste, au kilomètre, mois par mois", async ({ page }) => {
   await inscrire(page, phone(), "Nadia", "Depenses", "/compte");
   await ajouterVoiture(page, plate());
-  const token = await page.evaluate(() => localStorage.getItem("dalil.token"));
+  const token = await sessionToken(page);
   const headers = { Authorization: `Bearer ${token}` };
   const id = (await (await page.request.get("/api/v1/me/vehicles", { headers })).json())[0].id;
   const post = (path: string, data: object) => page.request.post(`/api/v1/me/vehicles/${id}/${path}`, { headers, data });

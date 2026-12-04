@@ -39,7 +39,7 @@ export default function Home() {
   const [cars, setCars] = useState<UserCar[]>([]);
   const [car, setCar] = useState<number | "other">("other");
   useEffect(() => {
-    if (!session.token()) return;
+    if (!session.loggedIn()) return;
     api<UserCar[]>("/me/vehicles")
       .then((cs) => { setCars(cs); if (cs.length) setCar(cs[0].id); })
       .catch(() => undefined);
@@ -64,7 +64,7 @@ export default function Home() {
   // Pièces suivies dont le prix a baissé, ou qu'un magasin propose enfin
   const [watchAlerts, setWatchAlerts] = useState<Watch[]>([]);
   useEffect(() => {
-    if (!session.token()) return;
+    if (!session.loggedIn()) return;
     api<Watch[]>("/me/price-watches").then((ws) => setWatchAlerts(ws.filter((w) => w.alert))).catch(() => undefined);
   }, []);
   // Papiers qui finissent bientôt : « bientôt » se masque pour la journée, urgent (7 jours) ou expiré reste affiché

@@ -47,6 +47,8 @@ MESSAGES: dict[str, dict[str, tuple[str, str]]] = {
                         "ar": ("صيانة يجب القيام بها", "{car}: {items}.")},
     "price.drop": {"fr": ("Baisse de prix", "{part} : {price} DA chez {shop}."),
                    "ar": ("انخفاض السعر", "{part}: {price} دج عند {shop}.")},
+    "security.alert": {"fr": ("Alerte de sécurité", "{label} : {count} dans la dernière heure. Voir Admin > Sécurité."),
+                       "ar": ("تنبيه أمني", "{label}: {count} في الساعة الأخيرة. انظر الإدارة > الأمان.")},
     "test": {"fr": ("DALIL", "Les notifications fonctionnent sur ce téléphone."),
              "ar": ("دليل", "الإشعارات تعمل على هذا الهاتف.")},
 }

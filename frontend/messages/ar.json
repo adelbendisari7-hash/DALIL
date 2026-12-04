@@ -994,7 +994,7 @@
   "install.later": "لاحقًا",
   "common.cancel": "إلغاء",
   "login.totp": "رمز تطبيق المصادقة",
-  "login.totp.help": "الأرقام الستة الظاهرة في تطبيقك (Google Authenticator أو Aegis…).",
+  "login.totp.help": "الأرقام الستة من تطبيقك، أو رمز احتياط.",
   "login.totp.invalid": "رمز غير صحيح. تحقق من ساعة الهاتف وأعد المحاولة.",
   "security.title": "الأمان",
   "security.2fa.on": "المصادقة الثنائية مفعّلة",
@@ -1017,5 +1017,10 @@
   "admin.security.help": "محاولات دخول فاشلة، وصول مرفوض، حدود متجاوزة، تغيير الأدوار.",
   "admin.security.day": "آخر 24 ساعة",
   "admin.security.events": "آخر الأحداث",
-  "admin.security.none": "لا أحداث."
+  "admin.security.none": "لا أحداث.",
+  "security.codes.title": "رموز الاحتياط.",
+  "security.codes.help": "دوّنها على ورقة: كل رمز يعوّض مرة واحدة رمز الهاتف الضائع.",
+  "security.codes.saved": "تم التدوين",
+  "security.codes.left": "رموز الاحتياط المتبقية: {n}",
+  "security.codes.new": "رموز احتياط جديدة"
 }

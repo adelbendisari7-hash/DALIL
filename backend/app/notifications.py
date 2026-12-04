@@ -20,6 +20,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .models import PushSubscription, User, UserVehicle
+from .security import purge_security_data
 from .services import maintenance, price_watch, push, vehicle_papers
 
 log = logging.getLogger("dalil.notifications")
@@ -88,6 +89,7 @@ def start_daily_loop(hour: int) -> None:
             try:
                 with SessionLocal() as db:
                     log.info("Rappels du jour : %s", run(db))
+                    log.info("Journal de sécurité nettoyé : %s", purge_security_data(db))
             except Exception:
                 log.exception("Rappels du jour interrompus")
 
@@ -101,6 +103,8 @@ def main() -> None:
     args = ap.parse_args()
     with SessionLocal() as db:
         print(run(db, dry_run=args.dry_run))
+        if not args.dry_run:   # conservation limitée du journal de sécurité (6 mois) et des jetons révoqués
+            print(purge_security_data(db))
 
 
 if __name__ == "__main__":

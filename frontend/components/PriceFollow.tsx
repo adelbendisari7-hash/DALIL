@@ -13,7 +13,7 @@ export default function PriceFollow({ categoryId, variantId }: { categoryId: num
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    const on = !!session.token();
+    const on = !!session.loggedIn();
     setLogged(on);
     if (!on) return setWatch(null);
     api<Watch[]>("/me/price-watches").then((ws) => setWatch(ws.find((w) => w.category_id === categoryId) ?? null))

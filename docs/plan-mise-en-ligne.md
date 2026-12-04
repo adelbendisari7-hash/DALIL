@@ -110,7 +110,7 @@ L'offre de 4 Go ne suffit pas (5,1 Go pour l'API seule).
 - [ ] Magasins et garages vérifiés sur le terrain (seules les fiches vérifiées sont proposées).
 - [ ] Jeton Kaggle révoqué ou remplacé.
 - [ ] Administrateurs définis (`DALIL_ADMIN_PHONES`) et procédure « mot de passe oublié » connue de l'équipe.
-- [ ] Sécurité : toute la partie « Avant la mise en ligne » de la liste « Reste à faire (ne pas oublier) » de `docs/securite.md` cochée (serveur durci, administrateurs et 2FA, sauvegardes, Cloudflare, SPF/DKIM/DMARC, Dependabot, version des modèles, OWASP ZAP, test d'intrusion, ANPDP, CI verte).
+- [ ] Sécurité : toute la partie « Avant la mise en ligne » de la liste « Reste à faire (ne pas oublier) » de `docs/securite.md` cochée (`deploy/durcir-serveur.sh` lancé, administrateurs et 2FA, secrets dont `DALIL_TOTP_KEY`, sauvegardes essayées et copiées, Cloudflare, SPF/DKIM/DMARC, cases Dependabot, alerte gitleaks lue, OWASP ZAP, test d'intrusion, ANPDP).
 - [ ] Mentions légales et politique de confidentialité publiées sur le site (à rédiger).
 
 ## Après l'ouverture (à développer, maintenant possible grâce au https)

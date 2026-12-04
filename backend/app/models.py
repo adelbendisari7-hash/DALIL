@@ -98,6 +98,8 @@ class User(Base):
     totp_secret: Mapped[str | None] = mapped_column(String(300))
     totp_enabled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     totp_last_step: Mapped[int | None] = mapped_column(Integer)
+    # Codes de secours de la double authentification : empreintes seulement, effacées une fois utilisées
+    totp_backup_codes: Mapped[list | None] = mapped_column(JSON)
 
 
 class RevokedToken(Base):

@@ -22,7 +22,7 @@ export function HoldButton({ productId, shopId }: { productId: number; shopId: n
   const [done, setDone] = useState<Hold | null>(null);
   const [error, setError] = useState("");
 
-  if (!session.token()) {
+  if (!session.loggedIn()) {
     return <Link className="chip" href={`/connexion?next=/magasins/${shopId}`}>{t("holds.button")}</Link>;
   }
   if (done) {

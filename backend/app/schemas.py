@@ -183,7 +183,7 @@ class OtpRequest(BaseModel):
 class OtpVerify(BaseModel):
     phone: str = Field(..., max_length=24)
     code: str = Field(min_length=6, max_length=6)
-    totp: str | None = Field(None, max_length=8)   # code de l'application d'authentification, si activée
+    totp: str | None = Field(None, max_length=12)   # code de l'application d'authentification ou code de secours
 
 
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}$")
@@ -313,11 +313,11 @@ class RegisterIn(BaseModel):
 class LoginIn(BaseModel):
     phone: str = Field(..., max_length=24)
     password: str = Field(..., max_length=128)
-    totp: str | None = Field(None, max_length=8)   # code de l'application d'authentification, si activée
+    totp: str | None = Field(None, max_length=12)   # code de l'application d'authentification ou code de secours
 
 
 class TotpCode(BaseModel):
-    code: str = Field(..., min_length=6, max_length=8)
+    code: str = Field(..., min_length=6, max_length=12)
 
 
 class TotpSetupIn(BaseModel):
@@ -326,7 +326,7 @@ class TotpSetupIn(BaseModel):
 
 class TotpDisableIn(BaseModel):
     password: str | None = Field(None, max_length=128)
-    code: str = Field(..., min_length=6, max_length=8)
+    code: str = Field(..., min_length=6, max_length=12)
 
 
 class PasswordChange(BaseModel):

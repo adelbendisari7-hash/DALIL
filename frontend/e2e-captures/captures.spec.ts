@@ -2,7 +2,7 @@
 import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
 import { test, devices, type Page } from "@playwright/test";
-import { PY_PATH } from "../e2e/helpers";
+import { PY_PATH, sessionToken } from "../e2e/helpers";
 
 /** Base des tests seulement (recréée à chaque lancement) : prix plus anciens des produits de démonstration, pour que
  * l'historique des prix ait plusieurs mois à montrer. */
@@ -81,7 +81,7 @@ for (const scheme of ["light", "dark"] as const) {
       await page.getByRole("heading", { name: "Bienvenue sur DALIL" }).waitFor();
       await shot(page, "06-compte", scheme);
       // Carnet d'entretien : une voiture et un passage au garage noté (base des tests seulement)
-      const token = await page.evaluate(() => localStorage.getItem("dalil.token"));
+      const token = await sessionToken(page);
       const headers = { Authorization: `Bearer ${token}` };
       const car = await (await page.request.post(`${BASE}/api/v1/me/vehicles`, { headers, data: {
         plate: `${uniq}-1${scheme === "light" ? "12" : "13"}-31`, label: "Renault Clio 4", year: 2016, mileage_km: 92000 } })).json();
@@ -177,7 +177,7 @@ test.describe("arabe", () => {
     await page.getByRole("checkbox").check();
     await page.getByRole("button", { name: "إنشاء حسابي" }).click();
     await page.getByRole("heading", { name: "مرحبًا بك في DALIL" }).waitFor();
-    const token = await page.evaluate(() => localStorage.getItem("dalil.token"));
+    const token = await sessionToken(page);
     await page.request.post(`${BASE}/api/v1/me/vehicles`, { headers: { Authorization: `Bearer ${token}` }, data: {
       plate: `${uniq}-114-31`, label: "Renault Clio 4", year: 2016, mileage_km: 92000 } });
     await page.goto(`${BASE}/compte`);

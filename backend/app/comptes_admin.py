@@ -46,7 +46,7 @@ def main(argv: list[str] | None = None) -> int:
         elif a.retirer:
             user.role, kind = "driver", "role_changed"
         elif a.reset_2fa:
-            user.totp_secret = user.totp_enabled_at = user.totp_last_step = None
+            user.totp_secret = user.totp_enabled_at = user.totp_last_step = user.totp_backup_codes = None
             kind = "totp_disabled"
         else:
             kind = "logout_all"

@@ -7,7 +7,7 @@ export type User = {
   // Compte client : prénom, nom obligatoires (`complete`) ; le reste facultatif
   first_name?: string | null; last_name?: string | null; email?: string | null; commune_id?: number | null;
   birth_date?: string | null; lang?: string; complete?: boolean; has_password?: boolean;
-  totp?: boolean; phone_verified?: boolean;   // double authentification active ; numéro prouvé par un code SMS
+  totp?: boolean; phone_verified?: boolean; backup_codes_left?: number;   // double authentification active ; numéro prouvé par un code SMS
 };
 
 /** Voiture du compte client (GET /me/vehicles). */
@@ -47,14 +47,22 @@ function write(key: string, value: string | null) {
   }
 }
 
+/** Connexion (sécurité, 04/12/2026) : le jeton vit dans un cookie HttpOnly posé par l'API, qu'aucun script ne peut
+ * lire (un script injecté ne volerait rien). Le navigateur ne garde que la fiche du compte, pour l'affichage.
+ * Exception : une API à une autre adresse que le site (NEXT_PUBLIC_API_URL) ne reçoit pas le cookie ; le jeton est
+ * alors gardé comme avant. Un ancien jeton trouvé dans le navigateur (appareil connecté avant) sert une fois, puis
+ * il est échangé contre le cookie et effacé. */
+const CROSS_ORIGIN_API = !API.startsWith("/");
 export const session = {
+  /** Ancien jeton gardé dans le navigateur (API à une autre adresse, ou appareil connecté avant le cookie). */
   token: () => read("dalil.token"),
+  loggedIn: () => read("dalil.user") !== null,
   user: (): User | null => {
     const u = read("dalil.user");
     return u ? (JSON.parse(u) as User) : null;
   },
   save: (token: string, user: User) => {
-    write("dalil.token", token);
+    write("dalil.token", CROSS_ORIGIN_API ? token : null);
     write("dalil.user", JSON.stringify(user));
     window.dispatchEvent(new Event("dalil-auth"));
   },
@@ -79,7 +87,7 @@ export function safeNext(raw: string | null | undefined, fallback = "/"): string
 /** Déconnexion : le jeton est annulé côté serveur (une copie volée ne sert plus), puis tout ce qui est propre au
  * compte quitte l'appareil (session, jetons des diagnostics, listes gardées hors ligne). */
 export async function logout(): Promise<void> {
-  if (session.token()) await api("/auth/logout", { method: "POST" }).catch(() => undefined);
+  if (session.loggedIn() || session.token()) await api("/auth/logout", { method: "POST" }).catch(() => undefined);
   session.clear();
   write("dalil.diag-tokens", null);
   try {
@@ -133,11 +141,27 @@ function keepDiagToken(data: unknown) {
   write(DIAG_TOKENS, JSON.stringify(all));
 }
 
+/** Ancien jeton du navigateur échangé contre le cookie HttpOnly, puis effacé (une seule fois). */
+let exchanging = false;
+async function toCookie(token: string) {
+  if (exchanging) return;
+  exchanging = true;
+  try {
+    const res = await fetch(`${API}/auth/session`, { method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "X-DALIL-CSRF": "1" } });
+    if (res.ok && read("dalil.token") === token) write("dalil.token", null);
+  } catch { /* hors ligne : réessayé à la prochaine requête */ }
+  exchanging = false;
+}
+
 async function request<T>(path: string, init: RequestInit & { json?: unknown; background?: boolean }): Promise<T> {
   path = withDiagToken(path);
   const headers = new Headers(init.headers);
   const token = session.token();
   if (token) headers.set("Authorization", `Bearer ${token}`);
+  // Requête du site : l'API n'accepte le cookie de session pour une modification qu'avec cet en-tête, qu'un autre site
+  // ne peut pas ajouter (protection CSRF)
+  headers.set("X-DALIL-CSRF", "1");
   // Interface en arabe : le serveur traduit ses propres textes (pannes, pièces, conseils) dans ses réponses
   if (getLang() === "ar") headers.set("X-Lang", "ar");
   let body = init.body;
@@ -156,7 +180,7 @@ async function request<T>(path: string, init: RequestInit & { json?: unknown; ba
   const data = await res.json().catch(() => ({}));
   // Jeton refusé (session terminée : mot de passe changé, déconnexion de tous les appareils, compte supprimé) :
   // l'appareil n'est plus connecté.
-  if (res.status === 401 && token && !/^\/auth\/(login|register|otp)/.test(path)) session.clear();
+  if (res.status === 401 && (token || session.loggedIn()) && !/^\/auth\/(login|register|otp)/.test(path)) session.clear();
   if (!res.ok) {
     const d = (data as { detail?: unknown }).detail;
     // Erreurs de validation (FastAPI/pydantic) : on garde le message en français, sans le préfixe technique « Value error, ».
@@ -169,6 +193,7 @@ async function request<T>(path: string, init: RequestInit & { json?: unknown; ba
     throw new ApiError(res.status, msg);
   }
   if (path.startsWith("/diagnosis")) keepDiagToken(data);
+  if (token && !CROSS_ORIGIN_API && !path.startsWith("/auth/session")) void toCookie(token);
   return data as T;
 }
 

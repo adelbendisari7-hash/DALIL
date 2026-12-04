@@ -364,3 +364,133 @@ def test_le_modele_ne_peut_pas_inventer_une_panne(monkeypatch):
     rank, status = llm.rerank_with_llm("bruit securite", "", [], {"plaquettes-usees": "Plaquettes usées"})
     assert status == "used" and [r["fault"] for r in rank] == ["plaquettes-usees"]   # l'inventée est écartée
     assert "http" not in rank[0]["explanation"]
+
+
+# --- Ajouts du 04/12/2026 (soir) : cookie de session, codes de secours, clé séparée, alertes, Redis, conservation ----
+
+@pytest.fixture()
+def cookie_client(monkeypatch):
+    """Client neuf (cookies à lui) avec le cookie de session actif, comme le site."""
+    monkeypatch.setattr(get_settings(), "session_cookie", True)
+    return TestClient(app)
+
+
+def test_cookie_de_session_httponly_et_protege_contre_le_csrf(cookie_client):
+    r = cookie_client.post(f"{API}/auth/register", json={"first_name": "Test", "last_name": "Cookie", "phone": "0661700020",
+                                                         "password": STRONG, "consent": True})
+    raw = r.headers["set-cookie"].lower()
+    assert "dalil_session=" in raw and "httponly" in raw and "samesite=strict" in raw and "path=/api" in raw
+    assert "secure" not in raw                                   # http (téléphone sur le Wi-Fi local)
+    assert cookie_client.get(f"{API}/auth/me").status_code == 200   # connecté par le cookie seul
+    # Une requête qui modifie quelque chose sans l'en-tête du site (un autre site ne peut pas l'ajouter) : le cookie
+    # n'est pas pris en compte, rien ne se fait au nom du client
+    assert cookie_client.patch(f"{API}/auth/me", json={"first_name": "Pirate"}).status_code == 401
+    cookie_client.post(f"{API}/auth/logout")
+    assert cookie_client.get(f"{API}/auth/me").json()["first_name"] == "Test"   # toujours connecté, rien changé
+    assert cookie_client.post(f"{API}/auth/logout", headers={"X-DALIL-CSRF": "1"}).status_code == 204
+    assert cookie_client.get(f"{API}/auth/me").status_code == 401
+
+
+def test_cookie_secure_en_https(cookie_client):
+    r = cookie_client.post(f"{API}/auth/register", headers={"X-Forwarded-Proto": "https"},
+                           json={"first_name": "Test", "last_name": "Https", "phone": "0661700021", "password": STRONG,
+                                 "consent": True})
+    assert "secure" in r.headers["set-cookie"].lower()
+
+
+def test_ancien_jeton_echange_contre_le_cookie(cookie_client, client):
+    token = _register(client, "0661700022").json()["token"]
+    r = cookie_client.post(f"{API}/auth/session", headers=_h(token))
+    assert r.status_code == 200 and "dalil_session=" in r.headers["set-cookie"]
+    cookie_client.headers.pop("Authorization", None)
+    assert cookie_client.get(f"{API}/auth/me").status_code == 200
+
+
+def _enable_2fa(client, phone):
+    h = _h(_register(client, phone).json()["token"])
+    secret = client.post(f"{API}/auth/me/2fa/setup", headers=h, json={"password": STRONG}).json()["secret"]
+    step = int(time.time() // 30)
+    on = client.post(f"{API}/auth/me/2fa/enable", headers=h, json={"code": totp_code(secret, step)}).json()
+    return secret, step, on
+
+
+def test_codes_de_secours_a_usage_unique(client, db):
+    secret, step, on = _enable_2fa(client, "0661700023")
+    codes = on["backup_codes"]
+    assert len(codes) == 10 and len(set(codes)) == 10 and on["user"]["backup_codes_left"] == 10
+    u = db.scalar(select(User).where(User.phone == "+213661700023"))
+    assert codes[0].replace("-", "") not in str(u.totp_backup_codes)        # empreintes seulement
+    ok = client.post(f"{API}/auth/login", json={"phone": "0661700023", "password": STRONG, "totp": codes[0]})
+    assert ok.status_code == 200 and ok.json()["user"]["backup_codes_left"] == 9
+    again = client.post(f"{API}/auth/login", json={"phone": "0661700023", "password": STRONG, "totp": codes[0]})
+    assert again.status_code == 401                                          # déjà utilisé
+    # Nouveaux codes : les anciens ne valent plus rien
+    h = _h(ok.json()["token"])
+    new = client.post(f"{API}/auth/me/2fa/backup-codes", headers=h,
+                      json={"password": STRONG, "code": codes[1]}).json()["backup_codes"]
+    assert client.post(f"{API}/auth/login", json={"phone": "0661700023", "password": STRONG,
+                                                  "totp": codes[2]}).status_code == 401
+    assert client.post(f"{API}/auth/login", json={"phone": "0661700023", "password": STRONG,
+                                                  "totp": new[0]}).status_code == 200
+
+
+def test_cle_de_la_double_authentification_separee(monkeypatch):
+    from app.security import encrypt_secret
+    monkeypatch.setattr(get_settings(), "totp_key", "k" * 40)
+    stored = encrypt_secret("JBSWY3DPEHPK3PXP")
+    monkeypatch.setattr(get_settings(), "jwt_secret", "nouvelle-cle-des-jetons-apres-une-fuite-0123456789")
+    assert decrypt_secret(stored) == "JBSWY3DPEHPK3PXP"   # changer la clé des jetons ne casse pas la 2FA
+    # Secret chiffré sans DALIL_TOTP_KEY (clé dérivée), puis clé séparée ajoutée : toujours lisible
+    monkeypatch.setattr(get_settings(), "totp_key", "")
+    old_stored = encrypt_secret("KRSXG5CTMVRXEZLU")
+    monkeypatch.setattr(get_settings(), "totp_key", "k" * 40)
+    assert decrypt_secret(old_stored) == "KRSXG5CTMVRXEZLU"
+    from app.config import Settings, production_problems
+    s = Settings(jwt_secret="x" * 48, database_url="postgresql+psycopg2://dalil:Long-Secret@db/dalil",
+                 cors_origins="https://dalil.dz", admin_require_2fa=True, totp_key="")
+    assert any("TOTP_KEY" in p for p in production_problems(s))
+
+
+def test_alerte_envoyee_aux_administrateurs(client, admin_headers, db, monkeypatch):
+    import app.security as sec
+    from app.models import PushSubscription
+    from app.services.push import ConsolePush
+    admin = db.scalar(select(User).where(User.phone == "+213550000099"))
+    if not db.scalar(select(PushSubscription).where(PushSubscription.user_id == admin.id)):
+        db.add(PushSubscription(endpoint="https://fcm.googleapis.com/fcm/send/admin-alerte", user_id=admin.id,
+                                p256dh="p", auth="a"))
+        db.commit()
+    monkeypatch.setitem(sec.ALERTS, "login_failed", 2)
+    monkeypatch.setattr(sec, "_last_alert", {})
+    ConsolePush.sent.clear()
+    for _ in range(3):
+        client.post(f"{API}/auth/login", json={"phone": "0661799998", "password": "faux-faux-faux"})
+    alerts = [m for m in ConsolePush.sent if m["kind"] == "security.alert" and m["user_id"] == admin.id]
+    assert len(alerts) == 1 and "Mots de passe faux" in alerts[0]["body"]   # une seule alerte par heure
+
+
+def test_conservation_du_journal_limitee(db):
+    from app.models import SecurityEvent
+    from app.security import purge_security_data
+    old = SecurityEvent(kind="login_failed", created_at=datetime.now(timezone.utc) - timedelta(days=200))
+    recent = SecurityEvent(kind="login_failed")
+    db.add_all([old, recent])
+    db.commit()
+    out = purge_security_data(db)
+    assert out["security_events"] >= 1
+    assert db.get(SecurityEvent, old.id) is None and db.get(SecurityEvent, recent.id) is not None
+
+
+def test_limiteurs_partages_dans_redis(monkeypatch):
+    import fakeredis
+    import app.security as sec
+    monkeypatch.setattr(get_settings(), "redis_url", "redis://faux")
+    monkeypatch.setattr(sec, "_redis", fakeredis.FakeRedis())
+    a, b = RateLimiter(3, name="essai-redis"), RateLimiter(3, name="essai-redis")   # deux processus
+    assert [a.hit("1.2.3.4"), b.hit("1.2.3.4"), a.hit("1.2.3.4"), b.hit("1.2.3.4")] == [True, True, True, False]
+    lock = FailureLock(2, 900)
+    lock.fail("+213661700030")
+    lock.fail("+213661700030")
+    assert lock.locked("+213661700030")
+    lock.reset("+213661700030")
+    assert not lock.locked("+213661700030")

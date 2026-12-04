@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { sessionToken } from "./helpers";
 import { createHmac } from "node:crypto";
 
 // Sécurité (docs/securite.md) côté site : double authentification, redirection ouverte, en-têtes, déconnexion.
@@ -42,6 +43,12 @@ test("double authentification : activée dans « Mon compte », puis exigée à 
   await page.getByLabel("Code à 6 chiffres").fill(totp(secret));
   await page.getByRole("button", { name: "Activer", exact: true }).click();
   await expect(page.getByText("Double authentification activée. Vos autres appareils sont déconnectés.")).toBeVisible();
+  // Codes de secours montrés une seule fois, puis rangés
+  const backup = await page.locator(".backup-codes code").allInnerTexts();
+  expect(backup).toHaveLength(10);
+  await page.getByRole("button", { name: "C'est noté" }).click();
+  await expect(page.locator(".backup-codes")).toHaveCount(0);
+  await expect(page.getByText("Codes de secours restants : 10")).toBeVisible();
 
   // Déconnexion, puis connexion : le mot de passe seul ne suffit plus
   await page.getByRole("button", { name: "Déconnexion" }).click();
@@ -54,7 +61,7 @@ test("double authentification : activée dans « Mon compte », puis exigée à 
   await code.fill(totp(secret, Math.floor(Date.now() / 30_000) + 1));   // le code suivant (l'autre a déjà servi)
   await page.getByRole("button", { name: "Me connecter" }).click();
   await expect(page).not.toHaveURL(/connexion/);
-  expect(await page.evaluate(() => localStorage.getItem("dalil.token"))).not.toBeNull();
+  expect(await sessionToken(page)).not.toBeNull();
 });
 
 test("redirection ouverte : ?next= vers un autre site ramène sur DALIL", async ({ page }) => {
@@ -62,6 +69,7 @@ test("redirection ouverte : ?next= vers un autre site ramène sur DALIL", async 
   await inscrire(page, tel, "/");
   await page.getByRole("button", { name: "Déconnexion" }).click().catch(() => undefined);
   await page.evaluate(() => { localStorage.removeItem("dalil.token"); localStorage.removeItem("dalil.user"); });
+  await page.context().clearCookies();
   await page.goto("/connexion?next=//pirate.example/connexion");
   await page.getByLabel("Numéro de mobile").fill(tel);
   await page.getByLabel("Mot de passe", { exact: true }).fill(PASSWORD);
@@ -75,6 +83,14 @@ test("en-têtes de sécurité sur les pages du site", async ({ request }) => {
   const h = r.headers();
   expect(h["content-security-policy"]).toContain("frame-ancestors 'none'");
   expect(h["content-security-policy"]).toContain("object-src 'none'");
+  // Scripts : seulement ceux qui portent le nonce de la page, jamais un script écrit dans la page par un attaquant
+  const script = h["content-security-policy"].split(";").find((d) => d.trim().startsWith("script-src"))!;
+  expect(script).toContain("'nonce-");
+  expect(script).not.toContain("'unsafe-inline'");
+  const nonce = /'nonce-([^']+)'/.exec(script)![1];
+  expect(await r.text()).toContain(`nonce="${nonce}"`);
+  const other = (await request.get("/")).headers()["content-security-policy"];
+  expect(other).not.toContain(nonce);   // un nonce différent à chaque page
   expect(h["x-content-type-options"]).toBe("nosniff");
   expect(h["x-frame-options"]).toBe("DENY");
   expect(h["x-powered-by"]).toBeUndefined();
@@ -82,9 +98,23 @@ test("en-têtes de sécurité sur les pages du site", async ({ request }) => {
 
 test("déconnexion : le jeton est annulé côté serveur, une copie ne sert plus", async ({ page, request }) => {
   await inscrire(page, phone());
-  const token = await page.evaluate(() => localStorage.getItem("dalil.token"));
+  const token = await sessionToken(page);
   expect((await request.get("/api/v1/auth/me", { headers: { Authorization: `Bearer ${token}` } })).status()).toBe(200);
   await page.getByRole("button", { name: "Déconnexion" }).click();
   await expect(page.getByRole("main").getByRole("link", { name: "Connexion" })).toBeVisible();
   expect((await request.get("/api/v1/auth/me", { headers: { Authorization: `Bearer ${token}` } })).status()).toBe(401);
+});
+
+test("connexion : jeton dans un cookie HttpOnly, rien dans le navigateur ; la page fonctionne avec la CSP", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("console", (m) => { if (m.type() === "error" && /Content Security Policy/i.test(m.text())) errors.push(m.text()); });
+  await inscrire(page, phone());
+  const cookie = (await page.context().cookies()).find((c) => c.name === "dalil_session")!;
+  expect(cookie.httpOnly).toBe(true);
+  expect(cookie.sameSite).toBe("Strict");
+  expect(await page.evaluate(() => localStorage.getItem("dalil.token"))).toBeNull();
+  expect(await page.evaluate(() => document.cookie)).not.toContain("dalil_session");   // illisible par un script
+  await page.goto("/compte");
+  await expect(page.getByRole("heading", { name: "Mon compte" })).toBeVisible();     // connecté par le cookie
+  expect(errors).toEqual([]);   // aucun script de la page bloqué par la CSP
 });

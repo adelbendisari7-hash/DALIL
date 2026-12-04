@@ -31,7 +31,7 @@ from ..models import (
     UserVehicle,
 )
 from ..schemas import PasswordResetIn, ShopIn, ShopRejectIn, ShopVerifyIn, format_plate, shop_out
-from ..security import hash_password, log_admin, normalize_phone, require_admin, temporary_password
+from ..security import ALERT_LABELS, ALERTS as ALERT_THRESHOLDS, hash_password, log_admin, normalize_phone, require_admin, temporary_password
 from ..services.catalog import resolve_category, resolve_variants
 from ..services.imports import ImportRefused, import_shops, read_table, read_upload
 from ..services.recommendation import STALE_DAYS
@@ -340,15 +340,8 @@ def admin_reset_password(body: PasswordResetIn, db: Session = Depends(get_db), a
     return {"phone": phone, "name": user.name, "temporary_password": temp}
 
 
-# Seuils d'alerte de la page Sécurité (sur la dernière heure)
-ALERTS = {"login_failed": 30, "login_locked": 3, "forbidden": 30, "rate_limited": 50, "otp_flood": 3, "totp_failed": 10,
-          "otp_failed": 20}
-LABELS = {"login_failed": "Mots de passe faux", "login_locked": "Numéros bloqués 15 min", "forbidden": "Accès refusés",
-          "rate_limited": "Limites de débit atteintes", "otp_flood": "Trop de SMS pour un numéro",
-          "otp_failed": "Codes SMS faux", "totp_failed": "Codes d'authentification faux",
-          "role_admin_granted": "Nouvel administrateur", "role_changed": "Rôle changé", "password_changed": "Mot de passe changé",
-          "totp_enabled": "Double authentification activée", "totp_disabled": "Double authentification désactivée",
-          "logout_all": "Tous les appareils déconnectés"}
+# Seuils et noms des alertes : partagés avec les notifications aux administrateurs (security.py)
+ALERTS, LABELS = ALERT_THRESHOLDS, ALERT_LABELS
 
 
 @router.get("/security")

@@ -28,6 +28,13 @@ if not exist "backend\.secret-en-ligne" (
   backend\.venv\Scripts\python -c "import secrets; print(secrets.token_urlsafe(48))" > "backend\.secret-en-ligne"
 )
 set /p DALIL_JWT_SECRET=<"backend\.secret-en-ligne"
+rem Cle de la double authentification : une autre, propre a ce PC, gardee hors git (docs\securite.md)
+if not exist "backend\.secret-totp-en-ligne" (
+  backend\.venv\Scripts\python -c "import secrets; print(secrets.token_urlsafe(48))" > "backend\.secret-totp-en-ligne"
+)
+set /p DALIL_TOTP_KEY=<"backend\.secret-totp-en-ligne"
+rem DALIL est alors sur Internet : l'administration exige la double authentification (Mon compte > Securite)
+set "DALIL_ADMIN_REQUIRE_2FA=true"
 set "DALIL_EN_LIGNE=1"
 rem Adresse reelle de chaque visiteur (limites d'essais, decomptes "une fois par client") : ecrite par Cloudflare
 set "DALIL_PROXY_IP_HEADER=cf-connecting-ip"

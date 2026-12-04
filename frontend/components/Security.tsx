@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { api, ApiError, session, type User } from "@/lib/api";
 import { t } from "@/lib/i18n";
 
-type Saved = { token: string; user: User };
+type Saved = { token: string; user: User; backup_codes?: string[] };
 
 /** QR code du réglage de l'application d'authentification (adresse otpauth://, jamais envoyée ailleurs). */
 function SetupQr({ uri }: { uri: string }) {
@@ -23,7 +23,9 @@ const errText = (e: unknown) => (e instanceof ApiError && e.message ? e.message 
 /** « Sécurité » dans « Mon compte » : double authentification (application d'authentification) et déconnexion de
  * tous les autres appareils (téléphone perdu, mot de passe confié à quelqu'un). */
 export default function Security({ user, onChange }: { user: User; onChange: (u: User) => void }) {
-  const [step, setStep] = useState<"idle" | "password" | "scan" | "disable">("idle");
+  const [step, setStep] = useState<"idle" | "password" | "scan" | "disable" | "codes">("idle");
+  // Codes de secours : montrés une seule fois (à l'activation ou quand on en demande de nouveaux)
+  const [codes, setCodes] = useState<string[] | null>(null);
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [setup, setSetup] = useState<{ secret: string; uri: string } | null>(null);
@@ -49,6 +51,7 @@ export default function Security({ user, onChange }: { user: User; onChange: (u:
     session.save(r.token, r.user);
     onChange(r.user);
     setStep("idle"); setCode(""); setSetup(null);
+    setCodes(r.backup_codes ?? null);
     setMsg({ ok: true, text: t("security.2fa.enabled") });
   });
 
@@ -58,6 +61,14 @@ export default function Security({ user, onChange }: { user: User; onChange: (u:
     onChange(r.user);
     setStep("idle"); setCode(""); setPassword("");
     setMsg({ ok: true, text: t("security.2fa.disabled") });
+  });
+
+  const newCodes = () => run(async () => {
+    const r = await api<{ backup_codes: string[] }>("/auth/me/2fa/backup-codes", { method: "POST",
+      json: { password: password || null, code } });
+    setCodes(r.backup_codes);
+    onChange({ ...user, backup_codes_left: r.backup_codes.length });
+    setStep("idle"); setCode(""); setPassword("");
   });
 
   const logoutOthers = () => run(async () => {
@@ -114,8 +125,31 @@ export default function Security({ user, onChange }: { user: User; onChange: (u:
           </div>
         </form>
       )}
+      {codes && (
+        <div className="notice" role="status">
+          <p style={{ marginTop: 0 }}><strong>{t("security.codes.title")}</strong> {t("security.codes.help")}</p>
+          <ul className="backup-codes" dir="ltr">{codes.map((c) => <li key={c}><code>{c}</code></li>)}</ul>
+          <div className="actions"><button className="btn btn-ghost" onClick={() => setCodes(null)}>{t("security.codes.saved")}</button></div>
+        </div>
+      )}
       {step === "idle" && user.totp && (
-        <div className="actions"><button className="btn btn-ghost" onClick={() => setStep("disable")}>{t("security.2fa.disable")}</button></div>
+        <>
+          <p className="meta">{t("security.codes.left", { n: String(user.backup_codes_left ?? 0) })}</p>
+          <div className="actions">
+            <button className="btn btn-ghost" onClick={() => setStep("codes")}>{t("security.codes.new")}</button>
+            <button className="btn btn-ghost" onClick={() => setStep("disable")}>{t("security.2fa.disable")}</button>
+          </div>
+        </>
+      )}
+      {step === "codes" && (
+        <form onSubmit={(e) => { e.preventDefault(); newCodes(); }} noValidate>
+          {passwordInput}
+          {codeInput}
+          <div className="actions">
+            <button className="btn" disabled={busy || code.length !== 6 || (hasPassword && !password)}>{t("security.codes.new")}</button>
+            <button type="button" className="btn btn-ghost" onClick={() => setStep("idle")}>{t("common.cancel")}</button>
+          </div>
+        </form>
       )}
       {step === "disable" && (
         <form onSubmit={(e) => { e.preventDefault(); disable(); }} noValidate>

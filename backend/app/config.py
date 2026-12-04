@@ -84,6 +84,15 @@ class Settings(BaseSettings):
     expose_docs: bool = True
     # Taille maximale d'une requête (octets) : import Excel de 5 Mo et un peu de marge
     max_body_bytes: int = 6 * 1024 * 1024
+    # Clé de chiffrement des secrets de double authentification, séparée de la clé des jetons : changer
+    # DALIL_JWT_SECRET (fuite) ne rend plus ces secrets illisibles. Vide = dérivée de DALIL_JWT_SECRET (portable, tests).
+    totp_key: str = ""
+    # Journal de sécurité gardé 6 mois, puis effacé par la tâche du jour (python -m app.notifications)
+    security_log_days: int = 180
+    # Limiteurs partagés entre plusieurs processus ou serveurs (redis://hote:6379/0) ; vide = en mémoire (un processus)
+    redis_url: str = ""
+    # Connexion gardée dans un cookie HttpOnly (illisible par un script injecté) plutôt que dans le navigateur
+    session_cookie: bool = True
     # Charge les modèles de diagnostic au démarrage (en arrière-plan) : le premier diagnostic ne paie pas
     # ~1 min de chargement de la recherche hybride.
     warmup: bool = True
@@ -127,6 +136,10 @@ def production_problems(s: "Settings") -> list[str]:
     origins = [o.strip() for o in s.cors_origins.split(",") if o.strip()]
     if any(o == "*" or "localhost" in o or "127.0.0.1" in o or o.startswith("http://") for o in origins):
         problems.append("DALIL_CORS_ORIGINS : seulement l'adresse https du site (ni *, ni localhost, ni http://)")
+    if len(s.totp_key) < 32:
+        problems.append("DALIL_TOTP_KEY : clé de chiffrement de la double authentification (32 caractères au moins)")
+    if s.totp_key and s.totp_key == s.jwt_secret:
+        problems.append("DALIL_TOTP_KEY : doit être différente de DALIL_JWT_SECRET")
     if s.jwt_ttl_hours > 24 * 30:
         problems.append("DALIL_JWT_TTL_HOURS : 30 jours au plus")
     if s.push_provider == "webpush" and not s.push_vapid_private_key:
