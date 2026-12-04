@@ -153,9 +153,11 @@ test("comparer les prix : chaque magasin affiche son prix au catalogue, tri par 
   await page.getByRole("button", { name: "Voir les magasins" }).first().click();
   await expect(page.locator(".offer").first()).toBeVisible({ timeout: 30_000 });
   await page.getByRole("button", { name: "Prix", exact: true }).click();
-  const prices = (await page.locator(".offer-price").allTextContents()).map((p) => Number(p.replace(/\D/g, "")));
-  expect(prices.length).toBeGreaterThan(0);
-  expect(prices).toEqual([...prices].sort((a, b) => a - b));
+  // Tri fait par le serveur : la liste se recharge
+  await expect.poll(async () => {
+    const prices = (await page.locator(".offer-price").allTextContents()).map((p) => Number(p.replace(/\D/g, "")));
+    return prices.length > 0 && prices.join() === [...prices].sort((a, b) => a - b).join();
+  }).toBe(true);
 
   // Neuf ou occasion : seules les offres de cet état restent (les casses vendent de l'occasion)
   await page.getByRole("button", { name: "Occasion", exact: true }).click();

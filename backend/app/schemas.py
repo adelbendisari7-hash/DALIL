@@ -161,7 +161,7 @@ class ProductPatch(BaseModel):
 
 class ContactEventIn(BaseModel):
     shop_id: int
-    channel: str = Field(pattern="^(call|whatsapp)$")
+    channel: str = Field(pattern="^(call|whatsapp|directions)$")   # directions : bouton « Itinéraire »
     session_id: int | None = None
     category_id: int | None = None
     variant_id: int | None = None

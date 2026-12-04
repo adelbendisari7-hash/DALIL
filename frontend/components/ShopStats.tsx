@@ -5,14 +5,14 @@ import { t } from "@/lib/i18n";
 import Loading from "@/components/Logo";
 
 type Period = {
-  impressions: number; views: number; calls: number; whatsapp: number; requests: number; answered: number;
+  impressions: number; views: number; calls: number; whatsapp: number; directions?: number; requests: number; answered: number;
   response_minutes: number | null; found_yes: number; found_no: number;
 };
 type Stats = { days: number; current: Period; previous: Period; fast_reply: boolean;
   demand: { category_id: number; name: string; searches: number; sold: boolean }[];
   unserved?: { category_id: number; name: string; searches: number; brands: string[]; in_catalog: boolean }[] };
 
-const TILES: (keyof Period)[] = ["impressions", "views", "calls", "whatsapp", "requests", "answered"];
+const TILES: (keyof Period)[] = ["impressions", "views", "calls", "whatsapp", "directions", "requests", "answered"];
 
 function Delta({ now, before }: { now: number; before: number }) {
   if (now === before) return <span className="delta">=</span>;

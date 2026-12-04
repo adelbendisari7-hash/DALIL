@@ -3,12 +3,13 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { locale, t } from "@/lib/i18n";
+import { directionsUrl, useMyPosition } from "@/lib/position";
 import Loading from "@/components/Logo";
 
 type Help = {
   id: number; name: string; commune: string | null; phone: string | null; whatsapp: string | null; is_demo: boolean;
   landmark: string | null; hours: string | null; open_status: { open: boolean; label: string } | null;
-  specialties: string[]; distance_km: number | null;
+  specialties: string[]; distance_km: number | null; lat: number | null; lng: number | null;
 };
 type Data = { towing: Help[]; garages: Help[] };
 
@@ -25,7 +26,7 @@ const digits = (p: string) => p.replace(/\D/g, "");
 
 function HelpList({ items, title, empty }: { items: Help[]; title: string; empty: string }) {
   const [demo, setDemo] = useState<number | null>(null);
-  function contact(h: Help, channel: "call" | "whatsapp", e: React.MouseEvent) {
+  function contact(h: Help, channel: "call" | "whatsapp" | "directions", e: React.MouseEvent) {
     api("/contact-events", { method: "POST", json: { shop_id: h.id, channel } }).catch(() => undefined);
     if (h.is_demo) {
       e.preventDefault();
@@ -54,6 +55,10 @@ function HelpList({ items, title, empty }: { items: Help[]; title: string; empty
                   <a className="btn btn-ghost" href={`https://wa.me/${digits(h.whatsapp)}?text=${encodeURIComponent(t("roadside.whatsappText"))}`}
                     target="_blank" rel="noopener noreferrer" onClick={(e) => contact(h, "whatsapp", e)}>WhatsApp</a>
                 )}
+                {h.lat != null && h.lng != null && (
+                  <a className="btn btn-route" href={h.is_demo ? "#" : directionsUrl(h.lat, h.lng)} target="_blank"
+                    rel="noopener noreferrer" onClick={(e) => contact(h, "directions", e)}>{t("shops.directions")}</a>
+                )}
               </div>
               {demo === h.id && <p className="notice" role="status">{t("shops.demo.blocked")}</p>}
             </li>
@@ -67,8 +72,8 @@ function HelpList({ items, title, empty }: { items: Help[]; title: string; empty
 /** En panne sur la route : se mettre en sécurité, numéros d'urgence, position à partager, dépanneurs et garages
  * proches (ouverts d'abord). La position reste sur le téléphone, sauf pour chercher les secours proches. */
 export default function Roadside() {
-  const [me, setMe] = useState<[number, number] | null>(null);
-  const [geo, setGeo] = useState<"idle" | "busy" | "denied">("idle");
+  // Position lue automatiquement si l'autorisation est déjà accordée ; sinon, le bouton la demande
+  const { pos: me, state: geo, locate } = useMyPosition();
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState("");
   const [shared, setShared] = useState("");
@@ -77,16 +82,6 @@ export default function Roadside() {
     const q = me ? `?lat=${me[0]}&lng=${me[1]}` : "";
     api<Data>(`/roadside${q}`).then(setData).catch(() => setError(t("common.error")));
   }, [me]);
-
-  function locate() {
-    if (!navigator.geolocation) return setGeo("denied");
-    setGeo("busy");
-    navigator.geolocation.getCurrentPosition(
-      (p) => { setMe([p.coords.latitude, p.coords.longitude]); setGeo("idle"); },
-      () => setGeo("denied"),
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 },
-    );
-  }
 
   async function share() {
     if (!me) return;
@@ -148,7 +143,7 @@ export default function Roadside() {
               {geo === "busy" ? t("shops.locating") : t("roadside.locate")}
             </button>
           </div>
-          <p className="help">{t(geo === "denied" ? "roadside.locate.denied" : "roadside.locate.help")}</p>
+          <p className="help">{t(geo === "denied" || geo === "unavailable" ? "roadside.locate.denied" : geo === "insecure" ? "geo.insecure" : "roadside.locate.help")}</p>
         </>
       )}
 

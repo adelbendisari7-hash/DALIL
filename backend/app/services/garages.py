@@ -102,12 +102,20 @@ def recommend(db: Session, category_id: int | None, lat: float | None, lng: floa
         out.append({**shop_out(g, full=False), "score": round(score, 3), "reasons": reasons,
                     "distance_km": round(dist, 2) if dist is not None else None,
                     "specialties": specialty_names(g.specialties), "match": m})
-    out.sort(key=lambda x: (-x["score"], x["distance_km"] if x["distance_km"] is not None else 1e9, x["id"]))
+    if family:      # mécanicien pour une pièce : seulement ceux dont la spécialité la couvre (ou mécanique générale)
+        out = [x for x in out if x["match"] > 0]
+    # Les plus près d'abord quand la position est connue (04/12/2026), sinon le score (spécialité, ouvert)
+    far = 1e9
+    if lat is not None and lng is not None:
+        out.sort(key=lambda x: (x["distance_km"] if x["distance_km"] is not None else far, -x["score"], x["id"]))
+    else:
+        out.sort(key=lambda x: (-x["score"], x["id"]))
     return out[:limit]
 
 
 def roadside(db: Session, lat: float | None, lng: float | None, limit: int = ROADSIDE_LIMIT) -> dict:
-    """« En panne sur la route » : dépanneurs puis garages, ouverts maintenant d'abord, puis les plus proches.
+    """« En panne sur la route » : dépanneurs puis garages, ouverts maintenant d'abord, puis les plus proches
+    (confirmé par l'utilisateur le 04/12/2026).
     Fiches vérifiées ou revendiquées seulement ; un garage qui dépanne n'apparaît qu'une fois, parmi les dépanneurs."""
     from ..schemas import shop_out
     tow, other = [], []

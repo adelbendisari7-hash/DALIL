@@ -2,18 +2,19 @@
 import { useState } from "react";
 import { api, vehicleStore } from "@/lib/api";
 import { t } from "@/lib/i18n";
+import { directionsUrl } from "@/lib/position";
 
 export type ContactShop = { id: number; name: string; phone: string | null; whatsapp: string | null; is_demo: boolean;
-  shop_type?: string };
+  shop_type?: string; lat?: number | null; lng?: number | null };
 type Ctx = { categoryId?: number; variantId?: number; sessionId?: number; partName?: string };
 
-/** Appel et WhatsApp avec message pré-rempli (F8), puis question « pièce trouvée ? » (F9). */
+/** Appel, WhatsApp avec message pré-rempli (F8) et itinéraire Google Maps, puis question « pièce trouvée ? » (F9). */
 export default function ShopContact({ shop, ctx }: { shop: ContactShop; ctx: Ctx }) {
   const [contacted, setContacted] = useState(false);
   const [answered, setAnswered] = useState(false);
   const [demoNote, setDemoNote] = useState(false);
 
-  async function log(channel: "call" | "whatsapp") {
+  async function log(channel: "call" | "whatsapp" | "directions") {
     await api("/contact-events", {
       method: "POST",
       json: { shop_id: shop.id, channel, category_id: ctx.categoryId ?? null, variant_id: ctx.variantId ?? null, session_id: ctx.sessionId ?? null },
@@ -21,7 +22,7 @@ export default function ShopContact({ shop, ctx }: { shop: ContactShop; ctx: Ctx
     setContacted(true);
   }
 
-  function open(channel: "call" | "whatsapp", e: React.MouseEvent) {
+  function open(channel: "call" | "whatsapp" | "directions", e: React.MouseEvent) {
     log(channel);
     if (shop.is_demo) {
       e.preventDefault();
@@ -46,6 +47,8 @@ export default function ShopContact({ shop, ctx }: { shop: ContactShop; ctx: Ctx
   // numéro de démonstration au format algérien peut appartenir à quelqu'un).
   const callHref = shop.is_demo ? "#" : `tel:${shop.phone}`;
   const waHref = shop.is_demo ? "#" : wa;
+  // Magasin fictif : sa position aussi l'est, on n'y envoie personne
+  const route = shop.lat != null && shop.lng != null ? (shop.is_demo ? "#" : directionsUrl(shop.lat, shop.lng)) : null;
 
   return (
     <div>
@@ -56,6 +59,11 @@ export default function ShopContact({ shop, ctx }: { shop: ContactShop; ctx: Ctx
         {wa && (
           <a className="btn btn-wa" href={waHref ?? undefined} target="_blank" rel="noopener noreferrer" onClick={(e) => open("whatsapp", e)}>
             {t("shops.whatsapp")}
+          </a>
+        )}
+        {route && (
+          <a className="btn btn-route" href={route} target="_blank" rel="noopener noreferrer" onClick={(e) => open("directions", e)}>
+            {t("shops.directions")}
           </a>
         )}
       </div>

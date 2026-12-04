@@ -1234,3 +1234,15 @@ html[lang="ar"] .card-title { font-weight: 700; }
 .sound-input .sound-rec { padding: 0.25rem 0; }
 .sound-input .sound-result { margin: 0; width: 100%; }
 .sound-input .sound-result p { margin: 0 0 0.25rem; }
+
+/* Position et itinéraire (04/12/2026) : listes classées du plus près au plus loin, bouton vers Google Maps */
+.geo-ask .actions { margin-top: 0.5rem; }
+.geo-ask .btn-primary { margin-top: 0.5rem; }
+.geo-private { margin-bottom: 0; font-size: var(--step--1); }
+.geo-line { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; color: var(--ink-2); font-size: var(--step--1); margin: 0.5rem 0; }
+.geo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); flex: none; }
+.geo-dot.is-busy { background: var(--steel); animation: pulse 1s infinite alternate; }
+.shop-distance { display: block; font-weight: 600; color: var(--ink); font-size: var(--step--1); margin-top: 0.25rem; }
+.btn-route { border-color: var(--line); }
+/* Appeler, WhatsApp, Itinéraire : sur une seule ligne, même à 360 px */
+.shop .actions .btn { flex: 1 1 0; min-width: 0; padding-inline: 0.5rem; white-space: nowrap; }

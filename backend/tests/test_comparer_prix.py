@@ -73,3 +73,30 @@ def test_neuf_ou_occasion(client, db):
     assert new[mixte.id]["offer"]["title"] == "Adaptable" and new[mixte.id]["offer"]["condition"] == "adaptable"
     assert db.query(SearchEvent).count() == n_search                      # même recherche affinée : pas recomptée
     assert client.get(f"{API}/shops/recommend", params={"category_id": plaq, "condition": "abime"}).status_code == 422
+
+
+def test_les_plus_pres_d_abord_ou_le_moins_cher(client, db):
+    """Par défaut, les magasins qui ont la pièce, du plus près au plus loin (04/12/2026) ; « meilleur prix » : le moins
+    cher d'abord ; un magasin qui vend seulement la marque (sans la pièce) n'est pas proposé."""
+    from app.models import ShopBrand
+    fam, plaq = _cat(db, "freinage"), _cat(db, "plaquettes-avant")
+    variant = db.scalar(select(VehicleVariant).order_by(VehicleVariant.id))
+    here = (36.40, 2.10)                         # loin d'Oran : les magasins de démonstration sont bien plus loin
+    loin, pres, moyen = _shop(db, "Tri Loin", fam), _shop(db, "Tri Près", fam), _shop(db, "Tri Moyen", fam)
+    for s, d in ((loin, 0.05), (pres, 0.005), (moyen, 0.02)):
+        s.lat, s.lng = here[0] + d, here[1]
+    marque = Shop(name="Tri Marque seule", lat=here[0], lng=here[1], status="verified", source="terrain")
+    db.add(marque)
+    db.flush()
+    db.add(ShopBrand(shop_id=marque.id, brand_id=variant.model.brand_id, source="terrain"))
+    db.add_all([Product(shop_id=loin.id, category_id=plaq, title="P loin", price=2000, in_stock=True),
+                Product(shop_id=moyen.id, category_id=plaq, title="P moyen", price=9000, in_stock=True)])
+    db.commit()
+    mine = {loin.id, pres.id, moyen.id, marque.id}
+    q = {"category_id": plaq, "variant_id": variant.id, "lat": here[0], "lng": here[1], "limit": 50}
+    near = [x for x in client.get(f"{API}/shops/recommend", params=q).json() if x["id"] in mine]
+    assert [x["name"] for x in near] == ["Tri Près", "Tri Moyen", "Tri Loin"]       # sans « Tri Marque seule »
+    assert near[0]["in_stock"] is False and near[1]["in_stock"] is True
+    cheap = [x["name"] for x in client.get(f"{API}/shops/recommend", params={**q, "sort": "price"}).json() if x["id"] in mine]
+    assert cheap == ["Tri Loin", "Tri Moyen", "Tri Près"]                           # sans prix : en dernier
+    assert client.get(f"{API}/shops/recommend", params={**q, "sort": "hasard"}).status_code == 422

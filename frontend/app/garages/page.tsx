@@ -3,23 +3,27 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import ShopContact from "@/components/ShopContact";
+import LocationAsk from "@/components/LocationAsk";
 import { api } from "@/lib/api";
-import { t } from "@/lib/i18n";
+import { t, fmtKm } from "@/lib/i18n";
+import { useMyPosition } from "@/lib/position";
 import Loading from "@/components/Logo";
+
+// « à 1,2 km » : déjà affiché en gras au-dessus, pas répété dans les raisons du classement
+const NEAR_REASON = /^à [\d,]+ km$/;
 
 type Garage = {
   id: number; name: string; commune: string | null; phone: string | null; whatsapp: string | null; is_demo: boolean;
   verified: boolean; landmark: string | null; hours: string | null; open_status: { open: boolean; label: string } | null;
-  specialties: string[]; reasons: string[]; distance_km: number | null; match: number;
+  specialties: string[]; reasons: string[]; distance_km: number | null; match: number; lat: number | null; lng: number | null;
 };
 
-/** Mécaniciens pour la pièce trouvée par le diagnostic : spécialité, proximité, ouvert maintenant. */
+/** Mécaniciens pour la pièce trouvée par le diagnostic : ceux dont la spécialité la couvre, les plus près d'abord. */
 function Garages() {
   const sp = useSearchParams();
   const categoryId = sp.get("category");
   const part = sp.get("part") || "";
-  const [me, setMe] = useState<[number, number] | null>(null);
-  const [geo, setGeo] = useState<"idle" | "busy" | "denied">("idle");
+  const { pos: me, state: geo, locate } = useMyPosition();
   const [list, setList] = useState<Garage[] | null>(null);
   const [error, setError] = useState("");
 
@@ -30,26 +34,11 @@ function Garages() {
     api<Garage[]>(`/garages/recommend?${q}`).then(setList).catch(() => setError(t("common.error")));
   }, [categoryId, me]);
 
-  function locate() {
-    if (!navigator.geolocation) return setGeo("denied");
-    setGeo("busy");
-    navigator.geolocation.getCurrentPosition(
-      (p) => { setMe([p.coords.latitude, p.coords.longitude]); setGeo("idle"); },
-      () => setGeo("denied"),
-      { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 },
-    );
-  }
-
   return (
     <section>
       <h1>{part ? t("garages.titleFor", { part: part.toLowerCase() }) : t("garages.title")}</h1>
       <p className="lead">{t("garages.lead")}</p>
-      {!me && (
-        <div className="actions">
-          <button className={`btn btn-ghost${geo === "busy" ? " is-busy" : ""}`} onClick={locate} disabled={geo === "busy"}>{geo === "busy" ? t("shops.locating") : t("shops.locate")}</button>
-        </div>
-      )}
-      {geo === "denied" && <p className="help">{t("shops.locate.denied")}</p>}
+      <LocationAsk state={geo} onAllow={locate} what={t("geo.what.garages")} />
       {error && <p className="err" role="alert">{error}</p>}
       {!list && !error && <Loading />}
       {list && list.length === 0 && (
@@ -70,11 +59,12 @@ function Garages() {
                 {g.verified && <span className="badge-verified">{t("shop.verified")}</span>}
                 {g.open_status && <span className={`open-pill ${g.open_status.open ? "is-open" : ""}`}>{g.open_status.label}</span>}
               </div>
+              {g.distance_km != null && <span className="shop-distance">{t("geo.distance", { km: fmtKm(Math.round(g.distance_km * 10) / 10) })}</span>}
               <span className="meta">{[g.commune, g.landmark, g.open_status ? null : g.hours].filter(Boolean).join(" · ")}</span>
               {g.specialties.length > 0 && (
                 <div className="chips">{g.specialties.map((s) => <span key={s} className="chip chip-static">{s}</span>)}</div>
               )}
-              <ul className="reasons">{g.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
+              <ul className="reasons">{g.reasons.filter((r) => !NEAR_REASON.test(r)).map((r) => <li key={r}>{r}</li>)}</ul>
               <ShopContact shop={{ ...g, shop_type: "garage" }} ctx={{ partName: part }} />
             </li>
           ))}

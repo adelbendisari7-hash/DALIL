@@ -65,6 +65,7 @@ def _period(db: Session, shop: Shop, start: datetime, end: datetime) -> dict:
         "views": _unique_daily(e for e in ev if e.kind == "view"),
         "calls": sum(c.channel == "call" for c in contacts),
         "whatsapp": sum(c.channel == "whatsapp" for c in contacts),
+        "directions": sum(c.channel == "directions" for c in contacts),
         "requests": len(reqs),
         "answered": len(answered),
         "response_minutes": round(median(delays)) if delays else None,

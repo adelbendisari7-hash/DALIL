@@ -10,8 +10,9 @@ test("en panne sur la route : depuis l'accueil, numéros d'urgence, sécurité, 
   await expect(page.locator(".roadside-steps li")).toHaveCount(6);
   await expect(page.getByRole("heading", { name: "Dépanneurs" })).toBeVisible();
 
-  await page.getByRole("button", { name: "Trouver ma position" }).click();
+  // Localisation déjà autorisée : la position est lue toute seule, sans bouton à toucher
   await expect(page.getByText("Position trouvée : 35.69710, -0.63370")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Trouver ma position" })).toHaveCount(0);
   const wa = page.getByRole("link", { name: "Envoyer par WhatsApp" });
   await expect(wa).toHaveAttribute("href", /maps\.google\.com%2F%3Fq%3D35\.69710%2C-0\.63370/);
 });

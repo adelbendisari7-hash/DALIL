@@ -220,8 +220,14 @@ def test_garages_classes_par_specialite_et_proximite(client, db):
     draft = _garage(db, "Garage Brouillon Test", ["freinage-suspension"], status="draft")
     r = client.get(f"{API}/garages/recommend", params={"category_id": plaq.id, "lat": 35.70, "lng": -0.63}).json()
     names = [g["name"] for g in r]
-    assert names.index("Garage Frein Test") < names.index("Garage Général Test") < names.index("Garage Élec Test")
+    # Les plus près d'abord (04/12/2026) ; un garage dont la spécialité ne couvre pas la pièce n'est pas proposé
+    assert names.index("Garage Général Test") < names.index("Garage Frein Test") and "Garage Élec Test" not in names
+    dist = [g["distance_km"] for g in r if g["distance_km"] is not None]
+    assert dist == sorted(dist)
     assert "Garage Brouillon Test" not in names and all(g["shop_type"] == "garage" for g in r)
+    # Sans position : la spécialité d'abord
+    sans = [g["name"] for g in client.get(f"{API}/garages/recommend", params={"category_id": plaq.id}).json()]
+    assert sans.index("Garage Frein Test") < sans.index("Garage Général Test")
     top = next(g for g in r if g["id"] == frein.id)
     assert top["specialties"] == ["Freinage et suspension"] and "spécialité : freinage et suspension" in top["reasons"]
     assert top["distance_km"] is not None

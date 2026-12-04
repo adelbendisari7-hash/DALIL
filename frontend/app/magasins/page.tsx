@@ -6,19 +6,24 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import PriceFollow from "@/components/PriceFollow";
 import PriceHistory from "@/components/PriceHistory";
 import ShopContact from "@/components/ShopContact";
+import LocationAsk from "@/components/LocationAsk";
 import { api, ApiError, lastDiagnosis, requestStore, vehicleStore } from "@/lib/api";
-import { t, locale, fmtDA } from "@/lib/i18n";
+import { t, locale, fmtDA, fmtKm } from "@/lib/i18n";
+import { useMyPosition } from "@/lib/position";
 import { photoForm, shrinkPhoto } from "@/lib/photo";
 import Loading from "@/components/Logo";
 
 const ShopMap = dynamic(() => import("@/components/ShopMap"), { ssr: false });
+
+// « à 1,2 km » : déjà affiché en gras au-dessus, pas répété dans les raisons du classement
+const NEAR_REASON = /^à [\d,]+ km$/;
 
 type Rec = {
   id: number; name: string; lat: number | null; lng: number | null; commune: string | null;
   phone: string | null; whatsapp: string | null; hours: string | null; is_demo: boolean;
   score: number; reasons: string[]; stale: boolean; distance_km: number | null;
   verified: boolean; landmark: string | null; open_status: { open: boolean; label: string } | null; fast_reply?: boolean;
-  offer: Offer | null;
+  offer: Offer | null; in_stock?: boolean;
 };
 type Offer = { title: string; price: number; condition: string; oem_ref: string | null; compatible: boolean | null;
   count: number; confirmed_days: number | null };
@@ -30,14 +35,14 @@ function Shops() {
   const sessionId = sp.get("session") ? Number(sp.get("session")) : undefined;
   const variantParam = sp.get("variant");
   const [variantId, setVariantId] = useState<number | undefined>(variantParam ? Number(variantParam) : undefined);
-  const [me, setMe] = useState<[number, number] | null>(null);
-  const [geo, setGeo] = useState<"idle" | "busy" | "denied">("idle");
+  // Position lue automatiquement (autorisation demandée une fois) : les magasins les plus près d'abord
+  const { pos: me, state: geo, locate } = useMyPosition();
   const [shops, setShops] = useState<Rec[] | null>(null);
   const [view, setView] = useState<"list" | "map">("list");
   const [error, setError] = useState("");
   const [requestMsg, setRequestMsg] = useState("");
   const [requestSent, setRequestSent] = useState(false);
-  const [sort, setSort] = useState<"score" | "price">("score");
+  const [sort, setSort] = useState<"near" | "price">("near");
   // Neuf (origine et adaptable) ou occasion (casses comprises) : offres de cet état seulement
   const [cond, setCond] = useState<"all" | "neuf" | "occasion">("all");
   const [offline, setOffline] = useState<string | null>(null);
@@ -71,6 +76,7 @@ function Shops() {
       q.set("lng", String(me[1]));
     }
     if (cond !== "all") q.set("condition", cond);
+    q.set("sort", sort);
     api<Rec[]>(`/shops/recommend?${q}`)
       .then((list) => {
         setShops(list);
@@ -87,17 +93,7 @@ function Shops() {
         }
         setError(e instanceof ApiError && e.status === 0 ? t("offline.none") : t("common.error"));
       });
-  }, [categoryId, variantId, me, sessionId, partName, cond]);
-
-  function locate() {
-    if (!navigator.geolocation) return setGeo("denied");
-    setGeo("busy");
-    navigator.geolocation.getCurrentPosition(
-      (p) => { setMe([p.coords.latitude, p.coords.longitude]); setGeo("idle"); },
-      () => setGeo("denied"),
-      { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
-    );
-  }
+  }, [categoryId, variantId, me, sessionId, partName, cond, sort]);
 
   async function broadcast() {
     try {
@@ -129,13 +125,8 @@ function Shops() {
           <button aria-pressed={view === "list"} onClick={() => setView("list")}>{t("shops.list")}</button>
           <button aria-pressed={view === "map"} onClick={() => setView("map")}>{t("shops.map")}</button>
         </div>
-        {!me && (
-          <button className={`btn btn-ghost${geo === "busy" ? " is-busy" : ""}`} onClick={locate} disabled={geo === "busy"}>
-            {geo === "busy" ? t("shops.locating") : t("shops.locate")}
-          </button>
-        )}
       </div>
-      <p className="help">{geo === "denied" ? t("shops.locate.denied") : t("shops.locate.help")}</p>
+      <LocationAsk state={geo} onAllow={locate} what={t("geo.what.shops")} />
 
       {offline && (
         <p className="notice offline-note" role="status">
@@ -154,17 +145,15 @@ function Shops() {
       {shops && shops.length === 0 && <p>{t(cond === "all" ? "shops.empty" : `shops.cond.empty.${cond}`)}</p>}
 
       {shops && shops.length > 0 && view === "map" && <ShopMap shops={shops} me={me} />}
-      {shops && shops.some((x) => x.offer) && view === "list" && (
+      {shops && shops.length > 0 && view === "list" && (
         <div className="toggle sort-toggle" role="group" aria-label={t("shops.sort")}>
-          <button aria-pressed={sort === "score"} onClick={() => setSort("score")}>{t("shops.sort.score")}</button>
+          <button aria-pressed={sort === "near"} onClick={() => setSort("near")}>{t("shops.sort.near")}</button>
           <button aria-pressed={sort === "price"} onClick={() => setSort("price")}>{t("shops.sort.price")}</button>
         </div>
       )}
       {shops && shops.length > 0 && view === "list" && (
         <ol className="shops">
-          {(sort === "price"
-            ? [...shops].sort((a, b) => (a.offer?.price ?? Infinity) - (b.offer?.price ?? Infinity))
-            : shops).map((s) => (
+          {shops.map((s) => (
             <li className="shop" key={s.id}>
               <h3>
                 <Link href={`/magasins/${s.id}`}>{s.name}</Link>
@@ -174,7 +163,9 @@ function Shops() {
                 {s.verified && <span className="badge-verified">{t("shop.verified")}</span>}
                 {s.fast_reply && <span className="badge-verified badge-fast">{t("stats.fast")}</span>}
                 {s.open_status && <span className={`open-pill ${s.open_status.open ? "is-open" : ""}`}>{s.open_status.label}</span>}
+                {s.in_stock === false && !s.offer && <span className="meta">{t("shops.stock.declared")}</span>}
               </div>
+              {s.distance_km != null && <span className="shop-distance">{t("geo.distance", { km: fmtKm(Math.round(s.distance_km * 10) / 10) })}</span>}
               <span className="meta">{[s.commune, s.landmark, s.open_status ? null : s.hours].filter(Boolean).join(" · ")}</span>
               {s.offer && (
                 <div className="offer">
@@ -191,7 +182,7 @@ function Shops() {
                 </div>
               )}
               <ul className="reasons">
-                {s.reasons.map((r) => <li key={r} className={r === "fiche à reconfirmer" ? "warn" : undefined}>{r}</li>)}
+                {s.reasons.filter((r) => !NEAR_REASON.test(r)).map((r) => <li key={r} className={r === "fiche à reconfirmer" ? "warn" : undefined}>{r}</li>)}
               </ul>
               <ShopContact shop={s} ctx={ctx} />
             </li>

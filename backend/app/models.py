@@ -638,7 +638,7 @@ class ContactEvent(Base):
     shop_id: Mapped[int] = mapped_column(ForeignKey("shops.id", ondelete="CASCADE"), index=True)
     category_id: Mapped[int | None] = mapped_column(ForeignKey("part_categories.id"))
     variant_id: Mapped[int | None] = mapped_column(ForeignKey("vehicle_variants.id"))
-    channel: Mapped[str] = mapped_column(String(20))  # call|whatsapp
+    channel: Mapped[str] = mapped_column(String(20))  # call|whatsapp|directions (itinéraire Google Maps)
     # Empreinte du client (HMAC de l'adresse IP) : un « pièce trouvée » n'est un avis vérifié que si le même client a
     # d'abord contacté le magasin (migration 0012 ; vide pour les contacts plus anciens).
     client_hash: Mapped[str | None] = mapped_column(String(16), index=True)

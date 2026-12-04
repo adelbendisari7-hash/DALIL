@@ -8,6 +8,7 @@ import { shopsLink, watchLine, type Watch } from "@/components/PriceWatches";
 import { recallsSeen } from "@/components/Recalls";
 import VoiceInput from "@/components/VoiceInput";
 import SoundInput, { type Heard } from "@/components/SoundInput";
+import { laterOnHome, setLaterOnHome, useMyPosition } from "@/lib/position";
 import WarningLights, { type Light, type LightState, type LitLight } from "@/components/WarningLights";
 import { api, ApiError, lastDiagnosis, session, store, type LastDiagnosis, type UserCar, type Vehicle } from "@/lib/api";
 import { t, locale } from "@/lib/i18n";
@@ -79,6 +80,10 @@ export default function Home() {
   const [text, setText] = useState("");
   const [lights, setLights] = useState<LitLight[]>([]);
   const [heard, setHeard] = useState<Heard[]>([]);   // bruit enregistré, reconnu par le serveur
+  // Première visite : DALIL explique pourquoi il demande la position, puis le téléphone la demande (une seule fois)
+  const geo = useMyPosition(false);
+  const [geoLater, setGeoLater] = useState(true);
+  useEffect(() => setGeoLater(laterOnHome()), []);
 
   // Toucher un voyant l'ajoute (ou le retire) : il part au diagnostic comme une information à part
   function toggleLight(l: Light) {
@@ -144,6 +149,19 @@ export default function Home() {
         <span className="roadside-entry-help">{t("roadside.entry.help")}</span>
       </Link>
       {warming && <p className="notice notice-loading" role="status"><LogoMark spinning />{t("home.warming")}</p>}
+
+      {geo.state === "ask" && !geoLater && (
+        <div className="card geo-ask">
+          <h2 className="card-title">{t("geo.ask.title")}</h2>
+          <p className="help">{t("geo.ask.home")}</p>
+          <div className="actions">
+            <button type="button" className="btn btn-primary" onClick={geo.locate}>{t("geo.allow")}</button>
+            <button type="button" className="btn btn-ghost" onClick={() => { setLaterOnHome(); setGeoLater(true); }}>{t("geo.later")}</button>
+          </div>
+          <p className="help geo-private">{t("geo.private")}</p>
+        </div>
+      )}
+      {geo.state === "ok" && geo.pos && !geoLater && <p className="geo-line" role="status"><span className="geo-dot" aria-hidden />{t("geo.thanks")}</p>}
 
       {/* Ce qui attend le client pour ses voitures, en une seule carte compacte : la description de la panne,
           tâche principale de l'accueil, reste près du haut de l'écran même avec plusieurs rappels */}

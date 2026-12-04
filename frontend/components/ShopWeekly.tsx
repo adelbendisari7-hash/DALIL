@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { api, store } from "@/lib/api";
 import { t } from "@/lib/i18n";
 
-type Period = { impressions: number; views: number; calls: number; whatsapp: number; requests: number; answered: number; holds?: number };
+type Period = { impressions: number; views: number; calls: number; whatsapp: number; directions?: number; requests: number; answered: number; holds?: number };
 type Missing = { category_id: number; name: string; searches: number; sold: boolean; in_catalog: boolean };
 type Weekly = { week: string; current: Period; previous: Period; missing: Missing[]; pending_requests: number;
   pending_holds?: number; collected_holds?: number;
@@ -53,7 +53,7 @@ export default function ShopWeekly({ shopId, go }: { shopId: number; go: (tab: S
       <div className="ph-stats weekly-stats">
         <div><strong>{c.impressions}</strong><span>{t("weekly.impressions")} ({delta(c.impressions, p.impressions)})</span></div>
         <div><strong>{c.views}</strong><span>{t("weekly.views")} ({delta(c.views, p.views)})</span></div>
-        <div><strong>{c.calls + c.whatsapp}</strong><span>{t("weekly.contacts")} ({delta(c.calls + c.whatsapp, p.calls + p.whatsapp)})</span></div>
+        <div><strong>{c.calls + c.whatsapp + (c.directions ?? 0)}</strong><span>{t("weekly.contacts")} ({delta(c.calls + c.whatsapp + (c.directions ?? 0), p.calls + p.whatsapp + (p.directions ?? 0))})</span></div>
         <div><strong>{c.requests}</strong><span>{t("weekly.requests")} ({delta(c.requests, p.requests)})</span></div>
       </div>
       {(c.holds ?? 0) > 0 && <p className="help">{t("weekly.holdsDone", { n: c.holds ?? 0, m: w.collected_holds ?? 0 })}</p>}

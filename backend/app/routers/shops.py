@@ -107,16 +107,23 @@ def shops_recommend(
     request: Request, category_id: int, variant_id: int | None = None,
     lat: float | None = Query(None, ge=-90, le=90), lng: float | None = Query(None, ge=-180, le=180),
     limit: int = Query(20, le=50), condition: str | None = Query(None, pattern="^(neuf|occasion)$"),
+    sort: str = Query("near", pattern="^(near|price|score)$"),
     db: Session = Depends(get_db),
 ):
-    """Magasins classés pour une pièce, avec leur meilleure offre. `condition` (neuf ou occasion) : offres de cet état
-    seulement, et magasins qui en vendent (offre au catalogue, ou état déclaré sur la fiche, casse pour l'occasion).
-    Une recherche filtrée est la même recherche affinée : elle n'est pas comptée une seconde fois."""
+    """Magasins qui ont la pièce (en stock dans leur catalogue, ou famille vendue d'après leur fiche), avec leur
+    meilleure offre. `sort` : `near` (défaut, 04/12/2026) les plus près de la position d'abord, `price` le moins cher
+    d'abord, `score` le classement complet (section 6.4) ; sans position, `near` garde l'ordre du score.
+    `condition` (neuf ou occasion) : offres de cet état seulement, et magasins qui en vendent (offre au catalogue, ou
+    état déclaré sur la fiche, casse pour l'occasion). Une recherche filtrée est la même recherche affinée : elle
+    n'est pas comptée une seconde fois."""
     if not db.get(PartCategory, category_id):
         raise HTTPException(404, "Famille de pièces inconnue")
     out = []
     kept: dict[int, Shop] = {}
-    for shop, sc in recommend(db, category_id, variant_id, lat, lng, limit):
+    # Tous les magasins candidats d'abord : le tri par distance ou par prix se fait avant de couper à `limit`
+    for shop, sc in recommend(db, category_id, variant_id, lat, lng, 500):
+        if not (sc.breakdown["catalog"] or sc.breakdown["category"]):
+            continue    # vend seulement la marque : on ne sait pas s'il a cette pièce
         kept[shop.id] = shop
         fast = shop_stats.fast_reply(db, shop.id)
         out.append({**shop_out(shop, full=False), "score": sc.score, "breakdown": sc.breakdown,
@@ -126,8 +133,16 @@ def shops_recommend(
     best = offers(db, [x["id"] for x in out], category_id, variant_id, condition)
     for x in out:
         x["offer"] = best.get(x["id"])
+        x["in_stock"] = bool(x["offer"] or x["breakdown"]["catalog"])   # en stock au catalogue, pas seulement déclaré
+    far = 1e9
+    if sort == "near" and lat is not None and lng is not None:
+        out.sort(key=lambda x: (x["distance_km"] if x["distance_km"] is not None else far, -x["score"]))
+    elif sort == "price":
+        out.sort(key=lambda x: (x["offer"]["price"] if x["offer"] else far,
+                                x["distance_km"] if x["distance_km"] is not None else far, -x["score"]))
     if condition:
-        return [x for x in out if x["offer"] or sells_condition(kept[x["id"]], condition)]
+        return [x for x in out if x["offer"] or sells_condition(kept[x["id"]], condition)][:limit]
+    out = out[:limit]
     # Statistiques des magasins (sans donnée personnelle) : apparitions, et pièce cherchée près de chez qui
     variant = db.get(VehicleVariant, variant_id) if variant_id else None
     shop_stats.record(db, [x["id"] for x in out], "impression", client_hash(request))
