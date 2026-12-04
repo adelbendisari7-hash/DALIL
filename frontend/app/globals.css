@@ -1137,9 +1137,15 @@ html[lang="ar"] .card-title { font-weight: 700; }
 .cost-table td { font-variant-numeric: tabular-nums; }
 
 /* En panne sur la route : accès depuis l'accueil, numéros d'urgence en gros, étapes de sécurité */
-.roadside-entry { display: flex; flex-direction: column; gap: 0.125rem; min-height: 56px; justify-content: center;
-  padding: 0.5rem 0.75rem; margin: 0 0 1rem; border: 1px solid var(--line); border-inline-start: 4px solid var(--red);
-  border-radius: var(--radius-m); background: var(--surface); color: var(--ink); text-decoration: none; }
+/* Accès « En panne sur la route » : une ligne comme celles du compte (icône, texte, flèche), sans bande de couleur */
+.roadside-entry { display: flex; align-items: center; gap: 0.75rem; min-height: 64px; padding: 0.75rem 1rem; margin: 0 0 1rem;
+  border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--surface); color: var(--ink);
+  text-decoration: none; box-shadow: var(--shadow-1); transition: background var(--fast) var(--ease); }
+.roadside-entry:hover { background: var(--surface-2); }
+.roadside-entry:active { background: var(--surface-2); }
+.roadside-entry-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px;
+  background: var(--red-bg); color: var(--red); }
+.roadside-entry-text { display: flex; flex-direction: column; gap: 0.125rem; min-width: 0; flex: 1; }
 .roadside-entry-title { font-weight: 600; }
 .roadside-entry-help { font-size: 0.85rem; color: var(--steel); }
 .roadside-numbers h2 { margin-top: 0; }
