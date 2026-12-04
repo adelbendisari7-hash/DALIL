@@ -38,6 +38,7 @@ Cahier des charges complet : `docs/cahier-des-charges.md` (le relire pour toute 
 - Captures de l'interface pour une revue de design (360 px, clair et sombre, sur la base des tests) : `cd frontend && E2E_API_PORT=8100 E2E_WEB_PORT=3100 npx playwright test -c playwright.captures.config.ts` (sortie `test-results/captures/`). Principes de l'interface : en tête de `frontend/app/globals.css`.
 - Logo décliné (icônes, favicon, icônes masquables Android, iPhone, badge des notifications, aperçu des liens `og.png`) : `cd frontend && node scripts/icones.mjs` (à relancer si les SVG de `public/` changent) ; logo animé des chargements : `components/Logo.tsx`.
 - Pipeline de données (étape 6) : `python data/pipeline/run.py all` (collecte, chargement, rapport ; `--sources`, `--limit`, `--refresh`) ; traduction : `run.py translate` sur Kaggle (`ml/kaggle/README.md`) ; tests : `cd backend && .venv/Scripts/python -m pytest -q ../data/pipeline/tests`.
+- Sons de moteurs : `python ml/audio/telecharger_sons.py` (rejouable, `data/raw/audio/`, hors git) puis `python ml/audio/assembler_sons.py` (`data/processed/sons/` : extraits de 5 s, manifeste, découpage par fichier d'origine) ; licences dans `data/SOURCES.md` (usage interne).
 - Ajouter une source de données : skill de projet `ajouter-source-donnees` (`.claude/skills/`).
 - Tout : `docker compose up --build`.
 
@@ -45,6 +46,7 @@ Cahier des charges complet : `docs/cahier-des-charges.md` (le relire pour toute 
 - `backend/app/services/shop_onboarding.py` : inscription des magasins (horaires et « ouvert maintenant », recherche d'adresse Nominatim, fiches proches à revendiquer, doublons) ; plan du côté magasin : `docs/plan-espace-magasin.md`.
 - `backend/app/services/media.py` : photos des produits et des devantures (JPEG seulement, métadonnées et position GPS retirées, `data/uploads/` hors git).
 - `backend/app/services/shop_stats.py` : statistiques du magasin (apparitions et vues une fois par client et par jour, contacts, demandes et délai, recherches à moins de 10 km), badge « Répond vite ».
+- `backend/app/services/engine_sound.py` (routeur `sound`) : son du moteur, empreinte de la voiture en bon état puis contrôle (aucun enregistrement gardé) ; écran `components/EngineSound.tsx`, enregistrement WAV `lib/recorder.ts`.
 - `backend/app/services/fuel.py` et `expenses.py` : pleins et consommation réelle (plein à plein, hausse anormale) ; bilan des dépenses par voiture (carnet, papiers, pleins).
 - `backend/app/services/part_holds.py` (routeur `holds`) : pièce mise de côté (le magasin voit le prénom et un code de retrait, jamais le numéro).
 - `backend/app/services/push.py` (routeur `push`) et `backend/app/notifications.py` : notifications Web Push (envois immédiats ; rappels du jour `python -m app.notifications`, une seule fois chacun) ; clés : `python -m app.push_keys`.

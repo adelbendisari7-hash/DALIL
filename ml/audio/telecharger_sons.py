@@ -44,16 +44,25 @@ AUDIOSET_MAX_PAR_LABEL = 400
 AUDIOSET_CSV = "http://storage.googleapis.com/us_audioset/youtube_corpus/v1/csv/{}.csv"
 
 
-def fetch(url: str, dest: Path) -> Path:
+def fetch(url: str, dest: Path, tries: int = 20) -> Path:
+    """Téléchargement qui reprend là où il s'est arrêté (en-tête Range) : les gros fichiers de Zenodo coupent parfois."""
     dest.parent.mkdir(parents=True, exist_ok=True)
     if dest.exists() and dest.stat().st_size > 0:
         return dest
     tmp = dest.with_suffix(dest.suffix + ".part")
-    req = urllib.request.Request(url, headers={"User-Agent": "dalil-audio/1.0"})
-    with urllib.request.urlopen(req, timeout=120) as r, open(tmp, "wb") as f:
-        shutil.copyfileobj(r, f, length=1 << 20)
-    tmp.replace(dest)
-    return dest
+    for _ in range(tries):
+        have = tmp.stat().st_size if tmp.exists() else 0
+        req = urllib.request.Request(url, headers={"User-Agent": "dalil-audio/1.0", **({"Range": f"bytes={have}-"} if have else {})})
+        try:
+            with urllib.request.urlopen(req, timeout=120) as r:
+                mode = "ab" if have and r.status == 206 else "wb"
+                with open(tmp, mode) as f:
+                    shutil.copyfileobj(r, f, length=1 << 20)
+            tmp.replace(dest)
+            return dest
+        except Exception as e:   # coupure : on reprend
+            print(f"  reprise après coupure ({e})", flush=True)
+    raise RuntimeError(f"échec du téléchargement : {url}")
 
 
 def done(name: str) -> bool:
