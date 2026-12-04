@@ -9,6 +9,8 @@ rem  Lance tout DALIL en un double-clic : API (port 8000) + site (port 3000).
 rem  Votre numero de mobile ci-dessous devient administrateur a la 1re connexion.
 rem ---------------------------------------------------------------------------
 set "ADMIN_PHONE=0550000000"
+rem En ligne (DALIL-EN-LIGNE.bat) : personne ne devient administrateur en s'inscrivant avec ce numero
+if "%DALIL_EN_LIGNE%"=="1" set "ADMIN_PHONE="
 rem  Modele de langage affine : DESACTIVE par defaut (decision du 17/11/2026). Sur ce portable il prend ~1 min
 rem  par diagnostic (exigence : moins de 10 s) et ne gagne pas en precision (demo 88 -> 77 %, voir ml/README.md).
 rem  Pour les mesures du memoire, mettre USE_LLM=1 (serveur llama.cpp, ~5 Go de memoire en q8_0).

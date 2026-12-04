@@ -41,6 +41,7 @@ Cahier des charges complet : `docs/cahier-des-charges.md` (le relire pour toute 
 - Sons de moteurs : `python ml/audio/telecharger_sons.py` (rejouable, `data/raw/audio/`, hors git) puis `python ml/audio/assembler_sons.py` (`data/processed/sons/` : extraits de 5 s, manifeste, découpage par fichier d'origine) ; licences dans `data/SOURCES.md` (usage interne).
 - Modèle général des sons (facultatif, `ml/artifacts/sons/sons_onnx/`) : carnet Kaggle `06b_sons_A` (méthode A retenue) puis `backend/.venv/Scripts/python ml/audio/exporter_sons_onnx.py` (assemble l'ONNX et le contrôle contre Kaggle ; demande le paquet `onnx`).
 - Ajouter une source de données : skill de projet `ajouter-source-donnees` (`.claude/skills/`).
+- DALIL en ligne depuis le PC (tunnel Cloudflare gratuit, adresse https qui change à chaque lancement, données fictives) : `DALIL-EN-LIGNE.bat`.
 - Tout : `docker compose up --build`.
 
 ## Carte du code
