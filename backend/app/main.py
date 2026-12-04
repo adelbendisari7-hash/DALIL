@@ -5,24 +5,78 @@ import threading
 import time
 
 from fastapi import FastAPI, Request, Response
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import get_settings
 from .routers import account, admin, auth, holds, public, push, shops, sound, team
 from .services.translation import localize, wants_arabic
 
+# Documentation de l'API (/docs, /redoc, /openapi.json) : fermée en production, elle décrirait toute l'API à un attaquant
+_DOCS = get_settings().expose_docs and get_settings().env != "production"
 app = FastAPI(
     title="DALIL API",
     version="0.1.0",
     description="Diagnostic automobile assisté et localisation de pièces détachées à Oran.",
+    docs_url="/docs" if _DOCS else None,
+    redoc_url="/redoc" if _DOCS else None,
+    openapi_url="/openapi.json" if _DOCS else None,
 )
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[o.strip() for o in get_settings().cors_origins.split(",") if o.strip()],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=[o.strip() for o in get_settings().cors_origins.split(",") if o.strip() and o.strip() != "*"],
+    allow_credentials=False,   # le jeton voyage dans l'en-tête Authorization, jamais dans un cookie
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+    allow_headers=["Authorization", "Content-Type", "X-Lang", "Accept", "Accept-Language"],
+    max_age=600,
 )
+
+# En-têtes de sécurité de chaque réponse de l'API (le site a les siens dans next.config.mjs, le frontal dans Caddyfile)
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Cross-Origin-Resource-Policy": "same-site",
+    # Une réponse de l'API n'est jamais une page : aucun script, aucun cadre, même ouverte directement
+    "Content-Security-Policy": "default-src 'none'; img-src 'self'; frame-ancestors 'none'; base-uri 'none'",
+    "Permissions-Policy": "interest-cohort=()",
+}
+# Réponses propres à un compte : jamais gardées par un cache (navigateur, relais, téléphone partagé)
+PRIVATE_PREFIXES = ("/api/v1/me/", "/api/v1/auth", "/api/v1/admin", "/api/v1/part-requests", "/api/v1/diagnosis")
+
+
+@app.middleware("http")
+async def security_layer(request: Request, call_next):
+    """Taille maximale des requêtes, limite globale par adresse IP, en-têtes de sécurité, accès refusés journalisés."""
+    from .security import global_limiter, client_ip, security_event
+
+    path = request.url.path
+    s = get_settings()
+    length = request.headers.get("content-length")
+    if length and (not length.isdigit() or int(length) > getattr(s, "max_body_bytes", 6 * 1024 * 1024)):
+        return JSONResponse({"detail": "Requête trop lourde"}, status_code=413)
+    limited = getattr(s, "global_rate_per_minute", 0) and path not in ("/health", "/api/v1/health")
+    if limited and not global_limiter.hit(client_ip(request)):
+        security_event("rate_limited", request, detail=f"global {path}"[:300])
+        return JSONResponse({"detail": "Trop de demandes, réessayez dans une minute"}, status_code=429,
+                            headers={"Retry-After": "60"})
+    response = await call_next(request)
+    for k, v in SECURITY_HEADERS.items():
+        response.headers.setdefault(k, v)
+    # Pages d'un compte : jamais en cache. Autre réponse lue connecté : no-store sauf si elle a déjà sa règle (photos
+    # publiques, nom tiré au hasard et contenu figé : cache long)
+    if path == "/api/v1/me" or path.startswith(PRIVATE_PREFIXES) or (request.headers.get("authorization") and "cache-control" not in response.headers):
+        response.headers["Cache-Control"] = "no-store"
+    if response.status_code == 403:   # tentative d'accès à ce qui n'est pas à soi : gardée au journal de sécurité
+        security_event("forbidden", request, detail=f"{request.method} {path}"[:300])
+    return response
+
+
+@app.exception_handler(Exception)
+async def unexpected_error(request: Request, exc: Exception):
+    """Erreur imprévue : journalisée en entier sur le serveur, jamais montrée au client (ni trace, ni version)."""
+    logging.getLogger("dalil.api").exception("Erreur sur %s %s", request.method, request.url.path)
+    return JSONResponse({"detail": "Erreur interne : réessayez plus tard"}, status_code=500)
 
 
 

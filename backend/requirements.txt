@@ -14,3 +14,4 @@ pgvector>=0.3
 numpy>=1.26
 pytest>=8
 pywebpush>=2.0
+defusedxml>=0.7

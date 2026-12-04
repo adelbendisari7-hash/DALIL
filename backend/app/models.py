@@ -87,6 +87,36 @@ class User(Base):
     lang: Mapped[str] = mapped_column(String(5), default="fr")
     consent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    # Sécurité (04/12/2026, docs/securite.md). Numéro prouvé par un code SMS : seul un numéro prouvé revendique
+    # d'office la fiche d'un magasin ou reçoit le rôle d'administrateur en production.
+    phone_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Augmenté à chaque changement de mot de passe, « déconnecter tous les appareils » ou suppression du compte :
+    # les jetons émis avant ne valent plus rien.
+    token_version: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    # Double authentification (TOTP, application d'authentification) : secret chiffré, activée ou non, dernier pas
+    # utilisé (un même code ne sert pas deux fois).
+    totp_secret: Mapped[str | None] = mapped_column(String(300))
+    totp_enabled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    totp_last_step: Mapped[int | None] = mapped_column(Integer)
+
+
+class RevokedToken(Base):
+    """Jetons rendus invalides avant leur expiration (déconnexion) ; effacés une fois expirés."""
+    __tablename__ = "revoked_tokens"
+    jti: Mapped[str] = mapped_column(String(40), primary_key=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+
+
+class SecurityEvent(Base):
+    """Journal de sécurité : échecs de connexion, comptes bloqués, accès refusés, limites atteintes, changements de
+    rôle ou de double authentification. Jamais d'adresse IP en clair (empreinte), jamais de mot de passe."""
+    __tablename__ = "security_events"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    kind: Mapped[str] = mapped_column(String(40), index=True)
+    client_hash: Mapped[str | None] = mapped_column(String(16))
+    user_id: Mapped[int | None] = mapped_column(Integer)
+    detail: Mapped[str | None] = mapped_column(String(300))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
 
 
 class UserVehicle(Base):
@@ -603,6 +633,8 @@ class DiagnosisSession(Base):
     retrieved_chunk_ids: Mapped[list] = mapped_column(JSON, default=list)
     model_version: Mapped[str] = mapped_column(String(60))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    # Jeton remis à l'auteur du diagnostic : sans lui (ni le compte auteur), la session ne se lit ni ne se modifie
+    access_token: Mapped[str | None] = mapped_column(String(40))
 
 
 class PartRequest(Base):

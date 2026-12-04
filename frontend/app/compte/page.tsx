@@ -10,10 +10,11 @@ import Papers from "@/components/Papers";
 import PriceWatches from "@/components/PriceWatches";
 import PushToggle from "@/components/PushToggle";
 import InstallApp from "@/components/InstallApp";
+import Security from "@/components/Security";
 import Recalls from "@/components/Recalls";
 import { TakeOver, TransferPanel } from "@/components/Transfer";
 import VehiclePicker from "@/components/VehiclePicker";
-import { api, ApiError, lastDiagnosis, session, type User, type UserCar, type Vehicle } from "@/lib/api";
+import { api, ApiError, lastDiagnosis, logout, safeNext, session, type User, type UserCar, type Vehicle } from "@/lib/api";
 import { chooseLang, getLang, isLang, locale, t } from "@/lib/i18n";
 import Loading from "@/components/Logo";
 
@@ -116,7 +117,9 @@ function PasswordForm({ user, onSaved }: { user: User; onSaved: () => void }) {
     setBusy(true);
     setMsg(null);
     try {
-      await api("/auth/me/password", { method: "POST", json: { current, new: next } });
+      // Les autres appareils sont déconnectés ; celui-ci reçoit un nouveau jeton
+      const r = await api<{ token?: string }>("/auth/me/password", { method: "POST", json: { current, new: next } });
+      if (r?.token) session.save(r.token, { ...user, has_password: true });
       setMsg({ ok: true, text: t("account.password.changed") });
       setCurrent("");
       setNext("");
@@ -450,7 +453,8 @@ function Account() {
   const router = useRouter();
   const params = useSearchParams();
   const welcome = params.get("bienvenue") === "1";
-  const next = params.get("next");
+  const nextRaw = params.get("next");
+  const next = nextRaw ? safeNext(nextRaw, "") : null;   // jamais vers un autre site (redirection ouverte)
   const [user, setUser] = useState<User | null>(null);
   const [cars, setCars] = useState<UserCar[] | null>(null);
   const [ready, setReady] = useState(false);
@@ -526,6 +530,7 @@ function Account() {
           </summary>
           <PasswordForm user={user} onSaved={() => setUser({ ...user, has_password: true })} />
         </details>
+        <Security user={user} onChange={setUser} />
         <PushToggle />
         <InstallApp place="account" />
         <details className="acc-fold acc-fold-danger">
@@ -541,7 +546,7 @@ function Account() {
         </details>
       </div>
       <div className="actions">
-        <button className="btn btn-ghost btn-block" onClick={() => { session.clear(); setUser(null); }}>{t("nav.logout")}</button>
+        <button className="btn btn-ghost btn-block" onClick={async () => { await logout(); setUser(null); }}>{t("nav.logout")}</button>
       </div>
     </section>
   );

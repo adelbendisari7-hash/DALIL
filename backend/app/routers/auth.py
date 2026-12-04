@@ -2,9 +2,10 @@
 reviendra avec un fournisseur). Les routes /otp/* restent pour ce jour-là et pour le mode démonstration."""
 from __future__ import annotations
 
+import hmac
 from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -14,10 +15,20 @@ from ..db import get_db
 from ..models import (Commune, DiagnosisSession, NotificationSent, OtpCode, PartRequest, PlateReport, PriceWatch,
                       PushSubscription, Shop, ShopMember, User, UserVehicle)
 from ..services.media import storage
-from ..schemas import LoginIn, MePatch, OtpRequest, OtpVerify, PasswordChange, RegisterIn
+from ..schemas import (LoginIn, MePatch, OtpRequest, OtpVerify, PasswordChange, RegisterIn, TotpCode, TotpDisableIn,
+                       TotpSetupIn, password_without_phone)
 from ..security import (
+    check_totp,
     create_token,
+    current_claims,
     current_user,
+    encrypt_secret,
+    login_lock,
+    new_totp_secret,
+    otp_phone_limiter,
+    revoke,
+    security_event,
+    totp_uri,
     get_sms_sender,
     hash_code,
     hash_password,
@@ -38,23 +49,48 @@ def _user_out(u: User) -> dict:
             "first_name": u.first_name, "last_name": u.last_name, "email": u.email, "commune_id": u.commune_id,
             "birth_date": u.birth_date.isoformat() if u.birth_date else None,
             # compte client complet : prénom, nom (et téléphone, vérifié par SMS) ; le site le demande sinon
-            "complete": bool(u.first_name and u.last_name), "has_password": u.password_hash is not None}
+            "complete": bool(u.first_name and u.last_name), "has_password": u.password_hash is not None,
+            "totp": u.totp_enabled_at is not None, "phone_verified": u.phone_verified_at is not None}
 
 
-def _role_for(phone: str) -> str:
+def _role_for(phone: str, verified: bool) -> str:
+    """Rôle d'un nouveau compte. Un numéro de DALIL_ADMIN_PHONES ne devient administrateur que s'il est prouvé (code
+    SMS) : en production, une inscription par mot de passe ne prouve pas le numéro, sinon n'importe qui taperait le
+    numéro d'un administrateur. Sur le portable et dans les tests, il n'y a pas d'envoi de SMS : l'inscription suffit.
+    Autre voie en production : `python -m app.comptes_admin` sur le serveur."""
     admins = {normalize_phone(p) for p in get_settings().admin_phones.split(",") if p.strip()}
-    return "admin" if phone in admins else "driver"
+    if phone in admins and (verified or get_settings().env != "production"):
+        return "admin"
+    return "driver"
+
+
+def _second_factor(db: Session, request: Request, user: User, code: str | None) -> None:
+    """Compte avec double authentification : le code de l'application est exigé en plus du mot de passe (ou du SMS)."""
+    if not user.totp_enabled_at:
+        return
+    if not code:
+        raise HTTPException(401, {"code": "totp_required",
+                                  "message": "Code de votre application d'authentification"})
+    if not check_totp(db, user, code):
+        login_lock.fail(user.phone)
+        security_event("totp_failed", request, user.id)
+        raise HTTPException(401, {"code": "totp_invalid", "message": "Code d'authentification incorrect"})
 
 
 @router.post("/register", status_code=201, dependencies=[Depends(login_limiter)])
-def register(body: RegisterIn, db: Session = Depends(get_db)):
+def register(body: RegisterIn, request: Request, db: Session = Depends(get_db)):
     phone = normalize_phone(body.phone)
-    user = db.scalar(select(User).where(User.phone == phone))
-    if user is not None and user.password_hash:
+    try:
+        password_without_phone(body.password, phone)
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from None
+    # Un compte existant ne reçoit jamais de mot de passe par l'inscription, même s'il n'en a pas (compte créé par
+    # code SMS) : sinon n'importe qui prendrait ce compte en tapant son numéro. Il se connecte par code SMS, puis
+    # choisit son mot de passe dans « Mon compte ».
+    if db.scalar(select(User).where(User.phone == phone)) is not None:
         raise HTTPException(409, "Ce numéro a déjà un compte : connectez-vous avec votre mot de passe")
-    if user is None:   # un compte sans mot de passe (créé par code SMS en démonstration) reçoit le sien ici
-        user = User(phone=phone, role=_role_for(phone))
-        db.add(user)
+    user = User(phone=phone, role=_role_for(phone, verified=False))
+    db.add(user)
     user.first_name, user.last_name = body.first_name, body.last_name
     user.name = f"{body.first_name} {body.last_name}"
     user.email = body.email
@@ -65,34 +101,132 @@ def register(body: RegisterIn, db: Session = Depends(get_db)):
     except IntegrityError:   # deux inscriptions simultanées du même numéro : la base garde l'unicité
         db.rollback()
         raise HTTPException(409, "Ce numéro a déjà un compte : connectez-vous avec votre mot de passe") from None
+    if user.role == "admin":
+        security_event("role_admin_granted", request, user.id, "inscription", db=db)
+        db.commit()
     return {"token": create_token(user), "user": _user_out(user)}
 
 
+LOCKED = "Trop d'essais pour ce numéro : réessayez dans 15 minutes"
+
+
 @router.post("/login", dependencies=[Depends(login_limiter)])
-def login(body: LoginIn, db: Session = Depends(get_db)):
+def login(body: LoginIn, request: Request, db: Session = Depends(get_db)):
     try:
         phone = normalize_phone(body.phone)
     except HTTPException:
         phone = None
+    if phone and login_lock.locked(phone):
+        security_event("login_locked", request, detail=phone[-4:])
+        raise HTTPException(429, LOCKED)
     user = db.scalar(select(User).where(User.phone == phone)) if phone else None
     # Même message que le numéro soit inconnu ou le mot de passe faux : on ne dit pas qui a un compte
     if not verify_password(body.password, user.password_hash if user else None):
+        if phone:
+            login_lock.fail(phone)
+        security_event("login_failed", request, user.id if user else None)
         raise HTTPException(401, "Numéro ou mot de passe incorrect")
-    return {"token": create_token(user), "user": _user_out(user)}
+    _second_factor(db, request, user, body.totp)
+    login_lock.reset(phone)
+    db.commit()
+    return {"token": create_token(user, mfa=user.totp_enabled_at is not None), "user": _user_out(user)}
 
 
 @router.post("/me/password", dependencies=[Depends(login_limiter)])
-def change_password(body: PasswordChange, user: User = Depends(current_user), db: Session = Depends(get_db)):
+def change_password(body: PasswordChange, request: Request, user: User = Depends(current_user),
+                    db: Session = Depends(get_db), claims: dict = Depends(current_claims)):
+    """Nouveau mot de passe : tous les autres appareils sont déconnectés ; celui-ci reçoit un nouveau jeton."""
     if user.password_hash and not verify_password(body.current, user.password_hash):
+        login_lock.fail(user.phone)
+        security_event("password_change_failed", request, user.id)
         raise HTTPException(400, "Mot de passe actuel incorrect")
+    try:
+        password_without_phone(body.new, user.phone)
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from None
     user.password_hash = hash_password(body.new)
+    user.token_version = (user.token_version or 0) + 1
+    security_event("password_changed", request, user.id, db=db)
     db.commit()
-    return {"ok": True}
+    return {"ok": True, "token": create_token(user, mfa=bool(claims.get("mfa")))}
+
+
+@router.post("/logout", status_code=204)
+def logout(claims: dict | None = Depends(current_claims), db: Session = Depends(get_db)):
+    """Déconnexion : le jeton de cet appareil ne vaut plus rien, même copié avant."""
+    if claims:
+        revoke(db, claims)
+        db.commit()
+
+
+@router.post("/logout-all")
+def logout_all(request: Request, user: User = Depends(current_user), db: Session = Depends(get_db),
+               claims: dict = Depends(current_claims)):
+    """« Déconnecter tous mes appareils » (téléphone perdu, mot de passe partagé) : seul cet appareil reste connecté."""
+    user.token_version = (user.token_version or 0) + 1
+    security_event("logout_all", request, user.id, db=db)
+    db.commit()
+    return {"token": create_token(user, mfa=bool(claims.get("mfa")))}
+
+
+# --- Double authentification (application d'authentification : Google Authenticator, Aegis, Microsoft...) -------
+
+@router.post("/me/2fa/setup", dependencies=[Depends(login_limiter)])
+def totp_setup(body: TotpSetupIn, request: Request, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Étape 1 : un nouveau secret, à scanner (QR code) ou à taper dans l'application. Pas encore actif."""
+    if user.totp_enabled_at:
+        raise HTTPException(409, "La double authentification est déjà active")
+    if user.password_hash and not verify_password(body.password or "", user.password_hash):
+        login_lock.fail(user.phone)
+        security_event("totp_setup_failed", request, user.id)
+        raise HTTPException(400, "Mot de passe incorrect")
+    secret = new_totp_secret()
+    user.totp_secret, user.totp_last_step = encrypt_secret(secret), None
+    db.commit()
+    return {"secret": secret, "uri": totp_uri(secret, user.phone)}
+
+
+@router.post("/me/2fa/enable", dependencies=[Depends(login_limiter)])
+def totp_enable(body: TotpCode, request: Request, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Étape 2 : le premier code de l'application prouve qu'elle est bien réglée ; la double authentification
+    devient active et les autres appareils sont déconnectés."""
+    if user.totp_enabled_at:
+        raise HTTPException(409, "La double authentification est déjà active")
+    if not user.totp_secret or not check_totp(db, user, body.code):
+        security_event("totp_failed", request, user.id)
+        raise HTTPException(400, "Code incorrect : vérifiez l'heure du téléphone et réessayez")
+    user.totp_enabled_at = datetime.now(timezone.utc)
+    user.token_version = (user.token_version or 0) + 1
+    security_event("totp_enabled", request, user.id, db=db)
+    db.commit()
+    return {"token": create_token(user, mfa=True), "user": _user_out(user)}
+
+
+@router.post("/me/2fa/disable", dependencies=[Depends(login_limiter)])
+def totp_disable(body: TotpDisableIn, request: Request, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Désactivation : mot de passe et code de l'application exigés (un téléphone volé et déverrouillé ne suffit pas)."""
+    if not user.totp_enabled_at:
+        raise HTTPException(409, "La double authentification n'est pas active")
+    if user.password_hash and not verify_password(body.password or "", user.password_hash):
+        login_lock.fail(user.phone)
+        security_event("totp_disable_failed", request, user.id)
+        raise HTTPException(400, "Mot de passe incorrect")
+    if not check_totp(db, user, body.code):
+        security_event("totp_failed", request, user.id)
+        raise HTTPException(400, "Code d'authentification incorrect")
+    user.totp_secret = user.totp_enabled_at = user.totp_last_step = None
+    user.token_version = (user.token_version or 0) + 1
+    security_event("totp_disabled", request, user.id, db=db)
+    db.commit()
+    return {"token": create_token(user), "user": _user_out(user)}
 
 
 @router.post("/otp/request", dependencies=[Depends(otp_limiter)])
-def otp_request(body: OtpRequest, db: Session = Depends(get_db)):
+def otp_request(body: OtpRequest, request: Request, db: Session = Depends(get_db)):
     phone = normalize_phone(body.phone)
+    if not otp_phone_limiter.hit(phone):   # fraude aux SMS et harcèlement d'un numéro : 5 codes par heure au plus
+        security_event("otp_flood", request, detail=phone[-4:])
+        raise HTTPException(429, "Trop de codes demandés pour ce numéro : réessayez dans une heure")
     db.execute(update(OtpCode).where(OtpCode.phone == phone, OtpCode.used.is_(False)).values(used=True))
     code = new_otp()
     db.add(OtpCode(phone=phone, code_hash=hash_code(phone, code),
@@ -103,8 +237,8 @@ def otp_request(body: OtpRequest, db: Session = Depends(get_db)):
     return {"sent": True, "phone": phone, "delivery": "console" if get_settings().sms_provider == "console" else "sms"}
 
 
-@router.post("/otp/verify")
-def otp_verify(body: OtpVerify, db: Session = Depends(get_db)):
+@router.post("/otp/verify", dependencies=[Depends(otp_limiter)])
+def otp_verify(body: OtpVerify, request: Request, db: Session = Depends(get_db)):
     phone = normalize_phone(body.phone)
     otp = db.scalar(select(OtpCode).where(OtpCode.phone == phone, OtpCode.used.is_(False)).order_by(OtpCode.id.desc()))
     if otp is None:
@@ -114,17 +248,24 @@ def otp_verify(body: OtpVerify, db: Session = Depends(get_db)):
         otp.used = True
         db.commit()
         raise HTTPException(400, "Code expiré : demandez un nouveau code")
-    if otp.code_hash != hash_code(phone, body.code):
+    if not hmac.compare_digest(otp.code_hash, hash_code(phone, body.code)):
         otp.attempts += 1
         db.commit()
+        security_event("otp_failed", request)
         raise HTTPException(400, "Code incorrect")
     otp.used = True
     user = db.scalar(select(User).where(User.phone == phone))
     if user is None:
-        user = User(phone=phone, role=_role_for(phone))
+        user = User(phone=phone, role=_role_for(phone, verified=True))
         db.add(user)
+        if user.role == "admin":
+            security_event("role_admin_granted", request, None, f"code SMS {phone[-4:]}", db=db)
+    else:
+        db.commit()   # code consommé même si la double authentification échoue ensuite
+        _second_factor(db, request, user, body.totp)
+    user.phone_verified_at = datetime.now(timezone.utc)   # le code SMS prouve que ce numéro est le sien
     db.commit()
-    return {"token": create_token(user), "user": _user_out(user)}
+    return {"token": create_token(user, mfa=user.totp_enabled_at is not None), "user": _user_out(user)}
 
 
 @router.get("/me")
@@ -133,7 +274,8 @@ def me(user: User = Depends(current_user)):
 
 
 @router.patch("/me")
-def me_patch(body: MePatch, user: User = Depends(current_user), db: Session = Depends(get_db)):
+def me_patch(body: MePatch, request: Request, user: User = Depends(current_user), db: Session = Depends(get_db),
+             claims: dict = Depends(current_claims)):
     if body.name is not None:
         user.name = body.name
     if body.first_name is not None:
@@ -154,12 +296,13 @@ def me_patch(body: MePatch, user: User = Depends(current_user), db: Session = De
         user.lang = body.lang
     for field in body.clear:   # champs facultatifs effacés à la demande
         setattr(user, field, None)
-    if body.role and user.role != "admin":
+    if body.role and user.role != "admin" and body.role != user.role:   # jamais « admin » (schéma), jamais retiré à un admin
+        security_event("role_changed", request, user.id, f"{user.role} -> {body.role}", db=db)
         user.role = body.role
     if body.consent:
         user.consent_at = datetime.now(timezone.utc)
     db.commit()
-    return {"token": create_token(user), "user": _user_out(user)}
+    return {"token": create_token(user, mfa=bool(claims.get("mfa"))), "user": _user_out(user)}
 
 
 @router.delete("/me", status_code=204)
@@ -186,6 +329,8 @@ def me_delete(user: User = Depends(current_user), db: Session = Depends(get_db))
         r.reporter_user_id, r.message = None, None
     user.phone = f"supprime-{user.id}"
     user.name, user.role, user.consent_at, user.password_hash = None, "driver", None, None
+    user.totp_secret = user.totp_enabled_at = user.totp_last_step = user.phone_verified_at = None
+    user.token_version = (user.token_version or 0) + 1   # plus aucun jeton de ce compte ne vaut
     user.first_name = user.last_name = user.email = None
     user.commune_id, user.birth_date = None, None
     db.commit()

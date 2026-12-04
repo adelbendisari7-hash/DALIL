@@ -59,24 +59,71 @@ def _float(v) -> float | None:
     return float(str(v).replace(",", ".").replace(" ", ""))
 
 
+MAX_IMPORT_BYTES = 5 * 1024 * 1024        # fichier envoyé
+MAX_UNZIPPED_BYTES = 50 * 1024 * 1024     # contenu décompressé d'un .xlsx (bombe zip : 5 Mo qui en font 5 Go)
+MAX_ROWS = 20_000
+
+
+class ImportRefused(ValueError):
+    pass
+
+
+def _check_xlsx(content: bytes) -> None:
+    """Un .xlsx est une archive zip de fichiers XML : taille décompressée bornée avant toute lecture. Les entités XML
+    (« milliard de rires », XXE) sont neutralisées par defusedxml, qu'openpyxl utilise dès qu'il est installé."""
+    import zipfile
+    try:
+        with zipfile.ZipFile(io.BytesIO(content)) as z:
+            infos = z.infolist()
+    except zipfile.BadZipFile:
+        raise ImportRefused("Fichier Excel illisible") from None
+    if len(infos) > 500 or sum(i.file_size for i in infos) > MAX_UNZIPPED_BYTES:
+        raise ImportRefused("Fichier Excel trop volumineux une fois ouvert")
+
+
+async def read_upload(file, limit: int = MAX_IMPORT_BYTES) -> bytes:
+    """Lit un fichier envoyé sans jamais garder plus que `limit` octets en mémoire."""
+    content = await file.read(limit + 1)
+    if len(content) > limit:
+        raise ImportRefused(f"Fichier trop lourd ({limit // (1024 * 1024)} Mo maximum)")
+    return content
+
+
 def read_table(content: bytes, filename: str) -> list[dict]:
     """Lit un fichier .xlsx ou .csv (séparateur , ou ;) en liste de dictionnaires aux clés normalisées."""
     rows: list[dict] = []
+    if len(content) > MAX_IMPORT_BYTES:
+        raise ImportRefused("Fichier trop lourd (5 Mo maximum)")
     if filename.lower().endswith((".xlsx", ".xlsm")):
-        wb = load_workbook(io.BytesIO(content), read_only=True, data_only=True)
+        _check_xlsx(content)
+        wb = load_workbook(io.BytesIO(content), read_only=True, data_only=True, keep_vba=False)
         ws = wb.active
         it = ws.iter_rows(values_only=True)
         header = [normalize(str(h or "")).replace(" ", "_") for h in next(it, [])]
         for r in it:
             if any(c not in (None, "") for c in r):
                 rows.append({header[i]: r[i] for i in range(min(len(header), len(r)))})
+                if len(rows) > MAX_ROWS:
+                    raise ImportRefused(f"Trop de lignes ({MAX_ROWS} au plus)")
         return rows
     text = content.decode("utf-8-sig", errors="replace")
     dialect = csv.Sniffer().sniff(text.splitlines()[0] if text else ",", delimiters=",;\t")
     reader = csv.DictReader(io.StringIO(text), dialect=dialect)
     for r in reader:
         rows.append({normalize(k or "").replace(" ", "_"): v for k, v in r.items()})
+        if len(rows) > MAX_ROWS:
+            raise ImportRefused(f"Trop de lignes ({MAX_ROWS} au plus)")
     return rows
+
+
+FORMULA_START = ("=", "+", "-", "@", chr(9), chr(13))   # = + - @, tabulation, retour chariot
+
+def safe_cell(v):
+    """Texte écrit dans un fichier Excel ou CSV : une valeur venue d'un utilisateur ou d'OpenStreetMap qui commence
+    par = + - @ deviendrait une formule à l'ouverture (injection de formules) ; elle est préfixée d'une apostrophe."""
+    if isinstance(v, str) and v.startswith(FORMULA_START):
+        return "'" + v
+    return v
 
 
 def import_shops(db: Session, rows: list[dict], default_source: str = "terrain") -> ImportReport:

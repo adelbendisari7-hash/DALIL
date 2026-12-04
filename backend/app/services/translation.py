@@ -37,7 +37,7 @@ def table() -> dict[str, str]:
         out.update(section)
     # Nom français entre parenthèses à la fin (« … (Plaquettes avant) ») : isolé de gauche à droite (FSI … PDI), pour
     # que les parenthèses ne se croisent pas quand la ligne arabe se coupe au milieu.
-    return {fr: re.sub(r"\s\(([^()]*[A-Za-z][^()]*)\)$", " ⁨(\\1)⁩", ar) for fr, ar in out.items()}
+    return {fr: re.sub(r"\s\(([^()]*[A-Za-z][^()]*)\)$", " \u2068(\\1)\u2069", ar) for fr, ar in out.items()}
 
 
 @lru_cache

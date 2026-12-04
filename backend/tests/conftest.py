@@ -7,7 +7,10 @@ os.environ["DALIL_DATABASE_URL"] = f"sqlite:///{_tmp.as_posix()}"
 os.environ["DALIL_ADMIN_PHONES"] = "0550000099"
 os.environ["DALIL_DIAGNOSIS_RATE_PER_MINUTE"] = "1000"
 os.environ["DALIL_OTP_RATE_PER_MINUTE"] = "1000"
+os.environ["DALIL_OTP_PER_PHONE_PER_HOUR"] = "1000"   # les tests se reconnectent souvent avec le même numéro
 os.environ["DALIL_LOGIN_RATE_PER_MINUTE"] = "1000"
+os.environ["DALIL_FEEDBACK_RATE_PER_MINUTE"] = "1000"   # retours, contacts et demandes de pièce : limite testée à part
+os.environ["DALIL_GLOBAL_RATE_PER_MINUTE"] = "0"   # limite globale par adresse : testée à part (test_securite.py)
 # Les tests tournent sur une base à eux : ni les vecteurs ni les modèles de ml/artifacts ne leur correspondent.
 os.environ["DALIL_RETRIEVAL_MODE"] = "keyword"
 os.environ["DALIL_LLM_PROVIDER"] = "none"

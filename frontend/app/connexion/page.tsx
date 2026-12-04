@@ -1,7 +1,7 @@
 "use client";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
-import { api, ApiError, session, type User } from "@/lib/api";
+import { api, ApiError, safeNext, session, type User } from "@/lib/api";
 import { t } from "@/lib/i18n";
 
 type Saved = { token: string; user: User };
@@ -24,12 +24,14 @@ function PasswordInput({ id, value, onChange, autoComplete }: { id: string; valu
 function Login() {
   const router = useRouter();
   const params = useSearchParams();
-  const next = params.get("next") || "/";
+  const next = safeNext(params.get("next"));   // jamais vers un autre site (redirection ouverte)
   const [mode, setMode] = useState<"login" | "register">(params.get("inscription") === "1" ? "register" : "login");
   const [f, setF] = useState({ first_name: "", last_name: "", phone: "", password: "", email: "" });
   const [consent, setConsent] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  // Double authentification : code de l'application demandé après un mot de passe juste
+  const [totp, setTotp] = useState<string | null>(null);
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
 
   function go(user: User, registered: boolean) {
@@ -49,12 +51,17 @@ function Login() {
     setError("");
     try {
       const r = mode === "login"
-        ? await api<Saved>("/auth/login", { method: "POST", json: { phone: f.phone, password: f.password } })
+        ? await api<Saved>("/auth/login", { method: "POST", json: { phone: f.phone, password: f.password, totp: totp || null } })
         : await api<Saved>("/auth/register", { method: "POST", json: { ...f, email: f.email || null, consent } });
       session.save(r.token, r.user);
       go(r.user, mode === "register");
     } catch (err) {
-      setError(err instanceof ApiError && err.message ? err.message : t("common.error"));
+      if (err instanceof ApiError && (err.code === "totp_required" || err.code === "totp_invalid")) {
+        setTotp("");
+        setError(err.code === "totp_invalid" ? t("login.totp.invalid") : "");
+      } else {
+        setError(err instanceof ApiError && err.message ? err.message : t("common.error"));
+      }
       setBusy(false);
     }
   }
@@ -87,6 +94,14 @@ function Login() {
         <label htmlFor="password">{mode === "login" ? t("login.password") : t("login.password.new")}</label>
         <PasswordInput id="password" value={f.password} onChange={(v) => setF({ ...f, password: v })}
           autoComplete={mode === "login" ? "current-password" : "new-password"} />
+        {mode === "login" && totp !== null && (
+          <>
+            <label htmlFor="totp">{t("login.totp")}</label>
+            <input id="totp" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]*" maxLength={6} required autoFocus
+              value={totp} onChange={(e) => setTotp(e.target.value.replace(/[^0-9]/g, ""))} />
+            <p className="help">{t("login.totp.help")}</p>
+          </>
+        )}
         {mode === "register" && (
           <>
             <label htmlFor="email">{t("account.email")} <span className="meta">({t("account.optional")})</span></label>

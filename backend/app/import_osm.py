@@ -30,7 +30,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .models import Commune, Shop
-from .services.imports import import_shops
+from .services.imports import import_shops, safe_cell
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CSV = ROOT / "data" / "raw" / "osm_oran.csv"
@@ -106,9 +106,10 @@ def write_visit_list(db: Session, rows: list[dict], path: Path, notes: list[dict
             cell.fill = fill
         ws.column_dimensions[cell.column_letter].width = width
     for r in rows:
-        ws.append([r["commune"] or "", TYPE_FR.get(r["shop_type"], r["shop_type"]), r["name"],
+        # Noms et adresses venus d'OpenStreetMap (saisis par n'importe qui) : jamais de formule (safe_cell)
+        ws.append([safe_cell(v) for v in [r["commune"] or "", TYPE_FR.get(r["shop_type"], r["shop_type"]), r["name"],
                    r.get("address") or "", r.get("phone") or "", "Ouvrir", r["osm_id"]] + [""] * (len(TO_FILL) - 1)
-                  + [remarks.get(r["osm_id"], "")])
+                  + [remarks.get(r["osm_id"], "")]])
         link = ws.cell(row=ws.max_row, column=6)
         link.hyperlink = f"https://www.openstreetmap.org/{r['osm_id']}"
         link.font = Font(color="0563C1", underline="single")

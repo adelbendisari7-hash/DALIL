@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -23,6 +23,13 @@ class Keys(BaseModel):
 class SubscriptionIn(BaseModel):
     endpoint: str = Field(..., max_length=600, pattern="^https://")
     keys: Keys
+
+    @field_validator("endpoint")
+    @classmethod
+    def _known_service(cls, v: str) -> str:
+        if not push.push_host_ok(v):
+            raise ValueError("Service de notifications inconnu")
+        return v
 
 
 @router.get("/push/config")

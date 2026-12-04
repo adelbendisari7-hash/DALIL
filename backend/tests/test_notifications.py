@@ -15,7 +15,7 @@ API = "/api/v1"
 
 
 def _sub(client, h, n):
-    body = {"endpoint": f"https://push.example.test/abonnement-{n}", "keys": {"p256dh": "cle-publique-test", "auth": "secret-test"}}
+    body = {"endpoint": f"https://fcm.googleapis.com/fcm/send/abonnement-test-{n}", "keys": {"p256dh": "cle-publique-test", "auth": "secret-test"}}
     assert client.post(f"{API}/me/push", headers=h, json=body).status_code == 201
     return body["endpoint"]
 

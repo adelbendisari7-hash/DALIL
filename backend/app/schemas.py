@@ -177,12 +177,13 @@ class FeedbackIn(BaseModel):
 
 
 class OtpRequest(BaseModel):
-    phone: str
+    phone: str = Field(..., max_length=24)
 
 
 class OtpVerify(BaseModel):
-    phone: str
+    phone: str = Field(..., max_length=24)
     code: str = Field(min_length=6, max_length=6)
+    totp: str | None = Field(None, max_length=8)   # code de l'application d'authentification, si activée
 
 
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}$")
@@ -250,12 +251,38 @@ class MePatch(BaseModel):
         return v
 
 
+# Mots de passe parmi les plus essayés par les attaquants (listes publiques de fuites), plus des variantes
+# courantes en Algérie et autour de DALIL : refusés, quelle que soit leur longueur.
+COMMON_PASSWORDS = {
+    "12345678", "123456789", "1234567890", "12345678910", "123123123", "11111111", "00000000", "87654321",
+    "password", "password1", "password123", "passw0rd", "motdepasse", "motdepasse1", "azertyuiop", "azerty123",
+    "azerty12", "qwertyuiop", "qwerty123", "qwerty12", "iloveyou", "sunshine", "princess", "football",
+    "baseball", "welcome1", "admin123", "administrateur", "administrator", "letmein1", "abc12345", "abcd1234",
+    "1q2w3e4r", "1qaz2wsx", "zaq12wsx", "q1w2e3r4", "aaaaaaaa", "computer", "superman", "trustno1",
+    "dragon12", "monkey12", "master12", "starwars", "bienvenue", "soleil123", "doudou123", "chouchou",
+    "algerie", "algerie1", "algerie123", "algerie213", "dzalgerie", "oran1234", "oran31000", "wahran31",
+    "mouloudia", "mcoran31", "bismillah", "allahakbar", "dalil123", "dalildalil", "dalil2026", "mecanique",
+    "voiture1", "voiture123", "123456dz", "dz213213", "05050505", "06060606", "07070707", "0123456789",
+}
+
+
 def check_password(v: str) -> str:
     if len(v) < 8:
         raise ValueError("Mot de passe trop court : 8 caractères au moins")
     if v.strip() != v or not v.strip():
         raise ValueError("Mot de passe : pas d'espace au début ni à la fin")
+    low = v.lower()
+    sequences = ("0123456789012345678901234567890", "abcdefghijklmnopqrstuvwxyz", "azertyuiopqsdfghjklmwxcvbn")
+    if low in COMMON_PASSWORDS or len(set(low)) <= 2 or any(low in seq for seq in sequences):
+        raise ValueError("Mot de passe trop facile à deviner : choisissez-en un autre")
     return v
+
+
+def password_without_phone(password: str, phone: str) -> None:
+    """Le mot de passe ne contient pas le numéro de téléphone (première chose qu'un attaquant essaie)."""
+    digits = re.sub(r"\D", "", phone or "")[-9:]
+    if len(digits) >= 8 and digits[-8:] in re.sub(r"\D", "", password):
+        raise ValueError("Mot de passe : n'utilisez pas votre numéro de téléphone")
 
 
 class RegisterIn(BaseModel):
@@ -286,6 +313,20 @@ class RegisterIn(BaseModel):
 class LoginIn(BaseModel):
     phone: str = Field(..., max_length=24)
     password: str = Field(..., max_length=128)
+    totp: str | None = Field(None, max_length=8)   # code de l'application d'authentification, si activée
+
+
+class TotpCode(BaseModel):
+    code: str = Field(..., min_length=6, max_length=8)
+
+
+class TotpSetupIn(BaseModel):
+    password: str | None = Field(None, max_length=128)   # exigé si le compte a un mot de passe
+
+
+class TotpDisableIn(BaseModel):
+    password: str | None = Field(None, max_length=128)
+    code: str = Field(..., min_length=6, max_length=8)
 
 
 class PasswordChange(BaseModel):

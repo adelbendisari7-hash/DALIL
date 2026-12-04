@@ -112,7 +112,7 @@ def test_diagnostic_et_session(client, db):
     assert r["causes"][0]["part"]["slug"] in ("plaquettes-avant", "disques-frein")
     assert r["safety"]["do_not_drive"] is True  # freinage
     assert "pas un diagnostic certifié" in r["disclaimer"]
-    got = client.get(f"{API}/diagnosis/{r['session_id']}").json()
+    got = client.get(f"{API}/diagnosis/{r['session_id']}", params={"token": r["access_token"]}).json()
     assert got["model_version"]
 
 
@@ -131,7 +131,7 @@ def test_questions_de_precision(client):
     if r["status"] == "clarify":
         assert 1 <= len(r["questions"]) <= 3
         q = r["questions"][0]
-        r2 = client.post(f"{API}/diagnosis/{r['session_id']}/answers", json={"answers": {q["id"]: 0}}).json()
+        r2 = client.post(f"{API}/diagnosis/{r['session_id']}/answers", params={"token": r["access_token"]}, json={"answers": {q["id"]: 0}}).json()
         assert r2["session_id"] == r["session_id"]
         assert q["id"] not in [x["id"] for x in r2["questions"]]
 

@@ -21,7 +21,9 @@ type PlateReport = {
   id: number; plate: string; message: string | null; created_at: string;
   reporter: { name: string | null; phone: string } | null; holder: { name: string | null; phone: string; since: string } | null;
 };
-type Tab = "verify" | "pending" | "verified" | "metrics" | "import" | "plates";
+type Tab = "verify" | "pending" | "verified" | "metrics" | "import" | "plates" | "security";
+type SecEvent = { id: number; kind: string; label: string; client: string | null; user_id: number | null; detail: string | null; created_at: string };
+type SecReport = { last_24h: { kind: string; label: string; count: number }[]; alerts: { kind: string; label: string; count: number }[]; events: SecEvent[] };
 
 const pct = (x: number | null) => (x == null ? "–" : `${Math.round(x * 100)} %`);
 
@@ -36,8 +38,17 @@ export default function Admin() {
   const [resetMsg, setResetMsg] = useState("");
   const [msg, setMsg] = useState("");
   const [source, setSource] = useState("terrain");
+  const [sec, setSec] = useState<SecReport | null>(null);
+  // Administration sans double authentification (exigée en production) : on dit quoi faire au lieu d'une page vide
+  const [mfa, setMfa] = useState("");
 
   useEffect(() => setAllowed(session.user()?.role === "admin"), []);
+  useEffect(() => {
+    if (!allowed) return;
+    api("/admin/security", { background: true }).catch((e) => {
+      if (e instanceof ApiError && (e.code === "2fa_setup_required" || e.code === "2fa_required")) setMfa(e.message);
+    });
+  }, [allowed]);
 
   const load = useCallback(async () => {
     if (tab === "pending" || tab === "verified") {
@@ -47,6 +58,7 @@ export default function Admin() {
     }
     if (tab === "metrics") setMetrics(await api<Metrics>("/admin/metrics").catch(() => null));
     if (tab === "plates") setPlates(await api<PlateReport[]>("/admin/plate-reports").catch(() => []));
+    if (tab === "security") setSec(await api<SecReport>("/admin/security").catch(() => null));
   }, [tab]);
 
   async function resetPassword(e: React.FormEvent) {
@@ -89,12 +101,14 @@ export default function Admin() {
   if (allowed === null) return null;
   if (!allowed) return <p>{t("admin.forbidden")} <Link href="/connexion?next=/admin">{t("nav.login")}</Link></p>;
 
+  if (mfa) return <section><h1>{t("admin.title")}</h1><p className="notice">{mfa}</p><Link className="btn" href="/compte">{t("nav.account")}</Link></section>;
+
   return (
     <section>
       <h1>{t("admin.title")}</h1>
       <Link className="btn btn-primary" href="/admin/terrain">{t("admin.field")}</Link>
       <div className="tabs" role="tablist">
-        {(["verify", "pending", "verified", "metrics", "import", "plates"] as Tab[]).map((k) => (
+        {(["verify", "pending", "verified", "metrics", "import", "plates", "security"] as Tab[]).map((k) => (
           <button key={k} role="tab" aria-selected={tab === k} onClick={() => { setTab(k); setMsg(""); }}>{t(`admin.tab.${k}`)}</button>
         ))}
       </div>
@@ -162,6 +176,30 @@ export default function Admin() {
       )}
 
       {tab === "verify" && <VerificationQueue />}
+
+      {tab === "security" && sec && (
+        <>
+          <p className="help">{t("admin.security.help")}</p>
+          {sec.alerts.length > 0 && (
+            <ul className="list">
+              {sec.alerts.map((a) => <li key={a.kind} className="err" role="alert"><strong>{a.label}</strong> : {a.count}</li>)}
+            </ul>
+          )}
+          <h2>{t("admin.security.day")}</h2>
+          {sec.last_24h.length === 0 ? <p className="meta">{t("admin.security.none")}</p> : (
+            <ul className="list">{sec.last_24h.map((k) => <li key={k.kind}>{k.label} : <strong>{k.count}</strong></li>)}</ul>
+          )}
+          <h2>{t("admin.security.events")}</h2>
+          <ul className="list">
+            {sec.events.map((e) => (
+              <li key={e.id}>
+                <strong>{e.label}</strong> <span className="meta">{new Date(e.created_at).toLocaleString("fr-DZ")}</span>
+                <span className="meta">{[e.user_id ? `#${e.user_id}` : null, e.client, e.detail].filter(Boolean).join(" · ")}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
 
       {tab === "plates" && (
         <>

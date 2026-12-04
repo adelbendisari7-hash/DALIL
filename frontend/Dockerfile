@@ -16,5 +16,8 @@ ENV NODE_ENV=production
 COPY --from=build /app/.next/standalone ./
 COPY --from=build /app/.next/static ./.next/static
 COPY --from=build /app/public ./public
+# Jamais lancé en root : l'image node fournit l'utilisateur « node »
+RUN mkdir -p /app/.next/cache && chown -R node /app/.next/cache
+USER node
 EXPOSE 3000
 CMD ["node", "server.js"]

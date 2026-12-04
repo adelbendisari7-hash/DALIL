@@ -13,6 +13,7 @@ supprimé. Les envois réels partent dans un fil à part : une réponse de l'API
 from __future__ import annotations
 
 import json
+from urllib.parse import urlsplit
 import logging
 import threading
 from datetime import datetime, timezone
@@ -54,6 +55,22 @@ MESSAGES: dict[str, dict[str, tuple[str, str]]] = {
 class ConsolePush:
     """Messages gardés en mémoire à la place d'un envoi (tests et développement)."""
     sent: list[dict] = []
+
+
+# Services d'envoi des navigateurs. Le serveur envoie des requêtes à l'adresse d'abonnement : n'importe quelle adresse
+# permettrait de lui faire appeler une machine interne (SSRF). Seuls ces services sont acceptés.
+PUSH_HOSTS = ("fcm.googleapis.com", "android.googleapis.com", "updates.push.services.mozilla.com", "push.apple.com",
+              "notify.windows.com")
+
+
+def push_host_ok(endpoint: str) -> bool:
+    try:
+        u = urlsplit(endpoint)
+        port = u.port
+    except ValueError:
+        return False
+    host = (u.hostname or "").lower()
+    return u.scheme == "https" and port in (None, 443) and any(host == h or host.endswith("." + h) for h in PUSH_HOSTS)
 
 
 def enabled() -> bool:
@@ -121,6 +138,9 @@ def deliver_now(jobs: list[tuple]) -> None:
     s = get_settings()
     gone, ok = [], []
     for sub_id, endpoint, p256dh, auth, data in jobs:
+        if not push_host_ok(endpoint):   # abonnement enregistré avant la liste des services : jamais appelé
+            gone.append(sub_id)
+            continue
         try:
             webpush({"endpoint": endpoint, "keys": {"p256dh": p256dh, "auth": auth}}, data,
                     vapid_private_key=s.push_vapid_private_key, vapid_claims={"sub": s.push_subject}, ttl=24 * 3600,

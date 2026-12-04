@@ -59,3 +59,29 @@ jobs:
       - name: Composition de production valide
         working-directory: deploy
         run: DALIL_DOMAIN=dalil.example.dz POSTGRES_PASSWORD=x DALIL_JWT_SECRET=y docker compose -f docker-compose.prod.yml config -q
+      - name: Les conteneurs ne tournent pas en root
+        run: |
+          test "$(docker run --rm dalil-api id -u)" != "0"
+          test "$(docker run --rm dalil-web id -u)" != "0"
+
+  securite:
+    # Contrôles de sécurité (docs/securite.md) : failles connues des dépendances, analyse du code, secrets dans git.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }   # tout l'historique, pour y chercher des secrets
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - name: Failles connues des dépendances Python
+        run: pip install pip-audit && pip-audit -r backend/requirements.txt
+      - name: Analyse du code Python (bandit, gravité moyenne et plus)
+        run: pip install bandit && bandit -q -r backend/app -ll
+      - name: Failles connues des dépendances du site et de l'application
+        run: |
+          cd frontend && npm audit --omit=dev --audit-level=moderate
+          cd ../mobile && npm audit --omit=dev --audit-level=moderate
+      - name: Aucun secret dans l'historique git (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }

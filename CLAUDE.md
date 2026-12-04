@@ -44,9 +44,11 @@ Cahier des charges complet : `docs/cahier-des-charges.md` (le relire pour toute 
 - Ajouter une source de données : skill de projet `ajouter-source-donnees` (`.claude/skills/`).
 - DALIL en ligne depuis le PC (tunnel Cloudflare gratuit, adresse https qui change à chaque lancement, données fictives) : `DALIL-EN-LIGNE.bat`.
 - Application Android (Capacitor, `mobile/`, notice `mobile/README.md`) : `cd mobile && npm run apk` -> `DALIL-essai.apk` (adresse demandée au premier lancement) ; version à adresse fixe : `DALIL_APP_URL=https://... npm run apk`. Java 21 et SDK Android dans `%USERPROFILE%\Android` ; icônes : `node scripts/icones-android.mjs`.
+- Sécurité (`docs/securite.md`) : tests `cd backend && .venv/Scripts/python -m pytest -q tests/test_securite.py` ; dépendances `python -m pip_audit -r requirements.txt` et `npm audit --omit=dev` ; code `python -m bandit -q -r app -ll` ; administrateurs `python -m app.comptes_admin --liste | --phone 05... --admin | --retirer | --reset-2fa | --deconnecter`.
 - Tout : `docker compose up --build`.
 
 ## Carte du code
+- `backend/app/security.py` : jetons (version, révocation, `mfa`), double authentification TOTP, limiteurs (par adresse, global, blocage par numéro), journal `security_event` ; couche de sécurité de l'API dans `main.py` (en-têtes, taille, limite globale) ; en-têtes et CSP du site dans `frontend/next.config.mjs`. Règles et plan de réponse : `docs/securite.md`.
 - `backend/app/services/shop_onboarding.py` : inscription des magasins (horaires et « ouvert maintenant », recherche d'adresse Nominatim, fiches proches à revendiquer, doublons) ; plan du côté magasin : `docs/plan-espace-magasin.md`.
 - `backend/app/services/media.py` : photos des produits et des devantures (JPEG seulement, métadonnées et position GPS retirées, `data/uploads/` hors git).
 - `backend/app/services/shop_stats.py` : statistiques du magasin (apparitions et vues une fois par client et par jour, contacts, demandes et délai, recherches à moins de 10 km), badge « Répond vite ».

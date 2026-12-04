@@ -7,6 +7,7 @@ export type User = {
   // Compte client : prénom, nom obligatoires (`complete`) ; le reste facultatif
   first_name?: string | null; last_name?: string | null; email?: string | null; commune_id?: number | null;
   birth_date?: string | null; lang?: string; complete?: boolean; has_password?: boolean;
+  totp?: boolean; phone_verified?: boolean;   // double authentification active ; numéro prouvé par un code SMS
 };
 
 /** Voiture du compte client (GET /me/vehicles). */
@@ -66,6 +67,26 @@ export const session = {
 
 export const store = { read, write };
 
+/** Adresse de retour après la connexion (`?next=`) : seulement une page de DALIL. « //site.com », « https://... »
+ * ou « javascript:... » renverraient ailleurs (redirection ouverte, hameçonnage) : on retombe sur l'accueil. */
+export function safeNext(raw: string | null | undefined, fallback = "/"): string {
+  if (!raw || !raw.startsWith("/") || raw.startsWith("//") || raw.startsWith("/\\") || /[\u0000-\u001f]/.test(raw)) {
+    return fallback;
+  }
+  return raw;
+}
+
+/** Déconnexion : le jeton est annulé côté serveur (une copie volée ne sert plus), puis tout ce qui est propre au
+ * compte quitte l'appareil (session, jetons des diagnostics, listes gardées hors ligne). */
+export async function logout(): Promise<void> {
+  if (session.token()) await api("/auth/logout", { method: "POST" }).catch(() => undefined);
+  session.clear();
+  write("dalil.diag-tokens", null);
+  try {
+    for (const k of await caches.keys()) if (k.startsWith("dalil-data")) await caches.delete(k);
+  } catch { /* pas de cache (navigateur ancien) */ }
+}
+
 export class ApiError extends Error {
   /** `code` : erreur métier nommée par l'API (exemple : « plate_taken », matricule déjà enregistré). */
   constructor(public status: number, message: string, public code?: string, public data?: Record<string, unknown>) {
@@ -91,7 +112,29 @@ export async function api<T = unknown>(path: string, init: RequestInit & { json?
   }
 }
 
+/** Jeton d'accès de chaque diagnostic (remis par POST /diagnosis) : sans lui, l'API ne montre ni ne modifie le
+ * diagnostic à quelqu'un d'autre que le compte qui l'a fait (les numéros se suivent). Gardé sur ce téléphone. */
+const DIAG_TOKENS = "dalil.diag-tokens";
+function diagTokens(): Record<string, string> {
+  try { return JSON.parse(read(DIAG_TOKENS) || "{}") as Record<string, string>; } catch { return {}; }
+}
+function withDiagToken(path: string): string {
+  const m = /^\/diagnosis\/(\d+)(\/|$|\?)/.exec(path);
+  const tok = m ? diagTokens()[m[1]] : undefined;
+  return tok ? `${path}${path.includes("?") ? "&" : "?"}token=${encodeURIComponent(tok)}` : path;
+}
+function keepDiagToken(data: unknown) {
+  const d = data as { session_id?: number; access_token?: string };
+  if (!d?.session_id || !d.access_token) return;
+  const all = diagTokens();
+  all[String(d.session_id)] = d.access_token;
+  const keys = Object.keys(all);
+  for (const k of keys.slice(0, Math.max(0, keys.length - 50))) delete all[k];   // les 50 derniers diagnostics
+  write(DIAG_TOKENS, JSON.stringify(all));
+}
+
 async function request<T>(path: string, init: RequestInit & { json?: unknown; background?: boolean }): Promise<T> {
+  path = withDiagToken(path);
   const headers = new Headers(init.headers);
   const token = session.token();
   if (token) headers.set("Authorization", `Bearer ${token}`);
@@ -111,6 +154,9 @@ async function request<T>(path: string, init: RequestInit & { json?: unknown; ba
   }
   if (res.status === 204) return undefined as T;
   const data = await res.json().catch(() => ({}));
+  // Jeton refusé (session terminée : mot de passe changé, déconnexion de tous les appareils, compte supprimé) :
+  // l'appareil n'est plus connecté.
+  if (res.status === 401 && token && !/^\/auth\/(login|register|otp)/.test(path)) session.clear();
   if (!res.ok) {
     const d = (data as { detail?: unknown }).detail;
     // Erreurs de validation (FastAPI/pydantic) : on garde le message en français, sans le préfixe technique « Value error, ».
@@ -122,6 +168,7 @@ async function request<T>(path: string, init: RequestInit & { json?: unknown; ba
       ? d.map((x: { msg?: string }) => (x.msg ?? "").replace(/^Value error,\s*/i, "")).join(" ; ") : "";
     throw new ApiError(res.status, msg);
   }
+  if (path.startsWith("/diagnosis")) keepDiagToken(data);
   return data as T;
 }
 

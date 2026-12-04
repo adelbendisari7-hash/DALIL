@@ -39,7 +39,7 @@ from ..schemas import (
     shop_out,
 )
 from ..security import client_hash, current_user, current_user_optional, feedback_limiter, normalize_phone, require_role
-from ..services.imports import import_products, product_template, read_table
+from ..services.imports import ImportRefused, import_products, product_template, read_table, read_upload
 from ..services import shop_onboarding as onboarding
 from ..services import garages, part_holds, price_history, push, shop_reviews, shop_stats
 from ..services import shop_team as team
@@ -47,7 +47,6 @@ from ..services.media import InvalidImage, storage
 from ..services.recommendation import RECOMMENDABLE_STATUSES, category_lineage, offers, recommend, sells_condition
 
 router = APIRouter()
-MAX_IMPORT_BYTES = 5 * 1024 * 1024
 
 
 def _mark_observed(db: Session, shop_id: int, category_id: int | None, variant_id: int | None) -> None:
@@ -396,7 +395,9 @@ def shop_claim(shop_id: int, db: Session = Depends(get_db), user: User = Depends
         raise HTTPException(409, "Fiche déjà revendiquée")
     if user.role == "driver":
         user.role = "shop_owner"
-    if shop.phone != user.phone:
+    # Revendication immédiate seulement si le numéro du compte est prouvé par un code SMS : une inscription par mot de
+    # passe ne prouve pas le numéro (n'importe qui pourrait taper celui du magasin). Sinon, l'administrateur appelle.
+    if shop.phone != user.phone or not user.phone_verified_at:
         pending = db.scalar(select(ShopClaim).where(ShopClaim.shop_id == shop.id, ShopClaim.user_id == user.id,
                                                     ShopClaim.status == "pending"))
         if pending is None:
@@ -565,10 +566,10 @@ async def product_import(shop_id: int, file: UploadFile = File(...), dry_run: bo
     """Import Excel ou CSV. `dry_run=true` : aperçu (produits ajoutés, mis à jour, erreurs ligne par ligne) sans rien
     enregistrer ; le magasin confirme ensuite."""
     shop = _owned_shop(db, shop_id, user, "products")
-    content = await file.read()
-    if len(content) > MAX_IMPORT_BYTES:
-        raise HTTPException(413, "Fichier trop lourd (5 Mo maximum)")
-    rows = read_table(content, file.filename or "import.csv")
+    try:
+        rows = read_table(await read_upload(file), file.filename or "import.csv")
+    except ImportRefused as e:
+        raise HTTPException(413, str(e)) from None
     rep = import_products(db, shop, rows)
     if dry_run:
         db.rollback()
@@ -580,7 +581,7 @@ async def product_import(shop_id: int, file: UploadFile = File(...), dry_run: bo
 
 # --- Demandes diffusées (F16) ---------------------------------------------
 
-@router.post("/part-requests", status_code=201)
+@router.post("/part-requests", status_code=201, dependencies=[Depends(feedback_limiter)])
 def part_request_create(body: PartRequestIn, db: Session = Depends(get_db), user: User | None = Depends(current_user_optional)):
     if not db.get(PartCategory, body.category_id):
         raise HTTPException(404, "Famille de pièces inconnue")

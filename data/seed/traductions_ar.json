@@ -597,7 +597,24 @@
       "Empreinte complète : recommencez-la pour en enregistrer une nouvelle": "البصمة مكتملة: أعد إنشاءها لتسجيل بصمة جديدة",
       "Enregistrez d'abord votre moteur quand il va bien (2 prises au moins)": "سجّل أولًا صوت محركك وهو سليم (تسجيلان على الأقل)",
       "On entend surtout autre chose que le moteur (rue, vent, paroles) : recommencez plus près du moteur, au calme": "نسمع أساسًا شيئًا غير المحرك (الشارع، الريح، الكلام): أعد التسجيل قرب المحرك وفي هدوء",
-      "Avis général indisponible pour le moment : enregistrez l'empreinte de votre moteur": "الرأي العام غير متاح حاليًا: سجّل بصمة محركك"
+      "Avis général indisponible pour le moment : enregistrez l'empreinte de votre moteur": "الرأي العام غير متاح حاليًا: سجّل بصمة محركك",
+      "Activez la double authentification dans « Mon compte » pour accéder à l'administration": "فعّل المصادقة الثنائية في « حسابي » للدخول إلى الإدارة",
+      "Code d'authentification incorrect": "رمز المصادقة غير صحيح",
+      "Code de votre application d'authentification": "رمز تطبيق المصادقة",
+      "Code incorrect : vérifiez l'heure du téléphone et réessayez": "رمز غير صحيح: تحقق من ساعة الهاتف وأعد المحاولة",
+      "La double authentification est déjà active": "المصادقة الثنائية مفعّلة من قبل",
+      "La double authentification n'est pas active": "المصادقة الثنائية غير مفعّلة",
+      "Mot de passe : n'utilisez pas votre numéro de téléphone": "كلمة السر: لا تستعمل رقم هاتفك",
+      "Mot de passe trop facile à deviner : choisissez-en un autre": "كلمة السر سهلة التخمين: اختر كلمة أخرى",
+      "Reconnectez-vous avec le code de votre application d'authentification": "أعد الدخول برمز تطبيق المصادقة",
+      "Service de notifications inconnu": "خدمة إشعارات غير معروفة",
+      "Session terminée : reconnectez-vous": "انتهت الجلسة: أعد الدخول",
+      "Trop de codes demandés pour ce numéro : réessayez dans une heure": "طُلبت رموز كثيرة لهذا الرقم: أعد المحاولة بعد ساعة",
+      "Trop d'essais pour ce numéro : réessayez dans 15 minutes": "محاولات كثيرة لهذا الرقم: أعد المحاولة بعد 15 دقيقة",
+      "Requête trop lourde": "الطلب ثقيل جدًا",
+      "Erreur interne : réessayez plus tard": "خطأ داخلي: أعد المحاولة لاحقًا",
+      "Fichier Excel illisible": "ملف Excel غير مقروء",
+      "Fichier Excel trop volumineux une fois ouvert": "ملف Excel كبير جدًا بعد فتحه"
     }
   }
 }

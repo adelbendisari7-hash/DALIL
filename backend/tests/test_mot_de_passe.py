@@ -9,7 +9,7 @@ from app.security import hash_password, verify_password
 API = "/api/v1"
 
 
-def _register(client, phone, password="motdepasse1", **extra):
+def _register(client, phone, password="Oran-Piece-2026", **extra):
     return client.post(f"{API}/auth/register", json={"first_name": "Nadia", "last_name": "Bouzid", "phone": phone,
                                                       "password": password, "consent": True, **extra})
 
@@ -33,9 +33,9 @@ def test_inscription_puis_connexion(client, db):
     assert u["complete"] and u["has_password"] and u["consent"] and u["phone"] == "+213661203040"
     assert u["email"] == "nadia@exemple.dz"
     stored = db.scalar(select(User).where(User.phone == "+213661203040")).password_hash
-    assert "motdepasse1" not in stored
+    assert "Oran-Piece-2026" not in stored
     # Connexion avec le numéro écrit autrement
-    ok = client.post(f"{API}/auth/login", json={"phone": "+213661203040", "password": "motdepasse1"})
+    ok = client.post(f"{API}/auth/login", json={"phone": "+213661203040", "password": "Oran-Piece-2026"})
     assert ok.status_code == 200 and client.get(f"{API}/auth/me", headers=_h(ok)).json()["first_name"] == "Nadia"
     # Mauvais mot de passe et numéro inconnu : même réponse, rien ne dit qui a un compte
     bad = client.post(f"{API}/auth/login", json={"phone": "0661203040", "password": "faux-faux"})
@@ -48,7 +48,7 @@ def test_inscription_refusee(client):
     assert _register(client, "0661200001", password="court").status_code == 422
     assert "8 caractères" in _register(client, "0661200001", password="court").text
     assert client.post(f"{API}/auth/register", json={"first_name": "A", "last_name": "B", "phone": "0661200001",
-                                                      "password": "motdepasse1"}).status_code == 422   # sans consentement
+                                                      "password": "Oran-Piece-2026"}).status_code == 422   # sans consentement
     assert _register(client, "0661200001", first_name="").status_code == 422
     assert _register(client, "12345").status_code == 422
 
@@ -90,15 +90,21 @@ def test_matricule_unique_dans_la_base_et_entre_ses_propres_voitures(client, db)
 def test_changer_son_mot_de_passe_et_reinitialisation_par_l_administrateur(client, admin_headers):
     h = _h(_register(client, "0663000001"))
     assert client.post(f"{API}/auth/me/password", headers=h, json={"current": "mauvais", "new": "nouveau-mdp"}).status_code == 400
-    assert client.post(f"{API}/auth/me/password", headers=h, json={"current": "motdepasse1", "new": "court"}).status_code == 422
-    assert client.post(f"{API}/auth/me/password", headers=h, json={"current": "motdepasse1", "new": "nouveau-mdp"}).status_code == 200
+    assert client.post(f"{API}/auth/me/password", headers=h, json={"current": "Oran-Piece-2026", "new": "court"}).status_code == 422
+    changed = client.post(f"{API}/auth/me/password", headers=h, json={"current": "Oran-Piece-2026", "new": "nouveau-mdp"})
+    assert changed.status_code == 200
+    # Les jetons d'avant le changement ne valent plus rien ; l'appareil qui a changé reçoit le sien
+    assert client.get(f"{API}/auth/me", headers=h).status_code == 401
+    h = _h(changed)
+    assert client.get(f"{API}/auth/me", headers=h).status_code == 200
     assert client.post(f"{API}/auth/login", json={"phone": "0663000001", "password": "nouveau-mdp"}).status_code == 200
     # Mot de passe oublié : l'administrateur donne un mot de passe provisoire
     r = client.post(f"{API}/admin/users/reset-password", headers=admin_headers, json={"phone": "0663 00 00 01"})
     temp = r.json()["temporary_password"]
     assert len(temp) == 10
     assert client.post(f"{API}/auth/login", json={"phone": "0663000001", "password": "nouveau-mdp"}).status_code == 401
-    assert client.post(f"{API}/auth/login", json={"phone": "0663000001", "password": temp}).status_code == 200
+    assert client.get(f"{API}/auth/me", headers=h).status_code == 401   # réinitialisé : ses appareils sont déconnectés
+    h = _h(client.post(f"{API}/auth/login", json={"phone": "0663000001", "password": temp}))
     assert client.post(f"{API}/admin/users/reset-password", headers=h, json={"phone": "0663000001"}).status_code == 403
     assert client.post(f"{API}/admin/users/reset-password", headers=admin_headers, json={"phone": "0663999999"}).status_code == 404
 
@@ -106,5 +112,5 @@ def test_changer_son_mot_de_passe_et_reinitialisation_par_l_administrateur(clien
 def test_compte_supprime_libere_le_numero(client):
     h = _h(_register(client, "0664000001"))
     assert client.delete(f"{API}/auth/me", headers=h).status_code == 204
-    assert client.post(f"{API}/auth/login", json={"phone": "0664000001", "password": "motdepasse1"}).status_code == 401
+    assert client.post(f"{API}/auth/login", json={"phone": "0664000001", "password": "Oran-Piece-2026"}).status_code == 401
     assert _register(client, "0664000001", password="un-autre-mdp").status_code == 201

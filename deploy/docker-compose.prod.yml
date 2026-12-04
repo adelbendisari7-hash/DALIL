@@ -6,6 +6,7 @@ services:
   db:
     build: ../db
     restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
     environment:
       POSTGRES_DB: dalil
       POSTGRES_USER: dalil
@@ -35,6 +36,12 @@ services:
       DALIL_MEDIA_DIR: /app/uploads
       DALIL_INDEX_CACHE_DIR: /app/cache/index
       DALIL_CORS_ORIGINS: https://${DALIL_DOMAIN}
+      # Sécurité (docs/securite.md) : double authentification des administrateurs, pas de /docs
+      DALIL_ADMIN_REQUIRE_2FA: "true"
+      DALIL_EXPOSE_DOCS: "false"
+      # Système de fichiers en lecture seule : caches des bibliothèques dans /tmp
+      HF_HOME: /tmp/hf
+      XDG_CACHE_HOME: /tmp/cache
     volumes:
       - ../data:/app/data:ro
       - ../ml/artifacts:/app/ml/artifacts:ro
@@ -42,6 +49,11 @@ services:
       - cache:/app/cache
     depends_on:
       db: { condition: service_healthy }
+    # Système de fichiers en lecture seule, sauf les volumes et /tmp ; aucun privilège supplémentaire
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
       interval: 30s
@@ -53,6 +65,10 @@ services:
       context: ../frontend
       args: { NEXT_PUBLIC_API_URL: "", DALIL_API_INTERNAL: "http://api:8000" }
     restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp, /app/.next/cache]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
     depends_on: [api]
 
   caddy:

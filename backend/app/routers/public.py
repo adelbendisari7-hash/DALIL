@@ -1,6 +1,8 @@
 """Points d'entrée publics : véhicules, pièces, codes OBD, diagnostic."""
 from __future__ import annotations
 
+import secrets
+
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -204,20 +206,30 @@ def diagnosis(body: DiagnosisRequest, background: BackgroundTasks, db: Session =
         from .account import vehicle_label
         result["vehicle"] = vehicle_label(uv)
     sess = DiagnosisSession(user_id=user.id if user else None, variant_id=variant_id, input_text=body.text,
+                            access_token=secrets.token_urlsafe(16),
                             user_vehicle_id=body.user_vehicle_id,
                             lang=result["lang"], dtc_codes=body.dtc_codes, answers={}, warning_lights=lights, engine_sound=sound,
                             model_version=get_settings().model_version)
     saved = _save(db, sess, result, chunks)
     if defer and result["llm"] == "pending":
         background.add_task(_refine, sess.id)
-    return saved
+    return {**saved, "access_token": sess.access_token}
+
+
+def _own_session(db: Session, session_id: int, token: str | None, user: User | None) -> DiagnosisSession:
+    """Un diagnostic ne se lit et ne se modifie qu'avec son jeton (remis à la création) ou par le compte qui l'a fait :
+    les numéros se suivent, sans cette règle n'importe qui lirait le texte des autres. Même 404 sinon."""
+    sess = db.get(DiagnosisSession, session_id)
+    owner = sess is not None and user is not None and sess.user_id == user.id
+    if not sess or not (owner or (token and sess.access_token and secrets.compare_digest(token, sess.access_token))):
+        raise HTTPException(404, "Session inconnue")
+    return sess
 
 
 @router.post("/diagnosis/{session_id}/answers", dependencies=[Depends(diagnosis_limiter)])
-def diagnosis_answers(session_id: int, body: AnswersRequest, background: BackgroundTasks, db: Session = Depends(get_db)):
-    sess = db.get(DiagnosisSession, session_id)
-    if not sess:
-        raise HTTPException(404, "Session inconnue")
+def diagnosis_answers(session_id: int, body: AnswersRequest, background: BackgroundTasks, db: Session = Depends(get_db),
+                      token: str | None = Query(None, max_length=64), user: User | None = Depends(current_user_optional)):
+    sess = _own_session(db, session_id, token, user)
     answers = {**(sess.answers or {}), **body.answers}
     inp = DiagnosisInput(text=sess.input_text, variant_id=sess.variant_id, dtc_codes=sess.dtc_codes or [], answers=answers,
                          lights=sess.warning_lights or [], sound=sess.engine_sound or [])
@@ -228,12 +240,11 @@ def diagnosis_answers(session_id: int, body: AnswersRequest, background: Backgro
     saved = _save(db, sess, result, chunks)
     if defer and result["llm"] == "pending":
         background.add_task(_refine, sess.id)
-    return saved
+    return {**saved, "access_token": sess.access_token}
 
 
 @router.get("/diagnosis/{session_id}")
-def diagnosis_get(session_id: int, db: Session = Depends(get_db)):
-    sess = db.get(DiagnosisSession, session_id)
-    if not sess:
-        raise HTTPException(404, "Session inconnue")
+def diagnosis_get(session_id: int, db: Session = Depends(get_db), token: str | None = Query(None, max_length=64),
+                  user: User | None = Depends(current_user_optional)):
+    sess = _own_session(db, session_id, token, user)
     return {"session_id": sess.id, "input_text": sess.input_text, "variant_id": sess.variant_id, **(sess.result_json or {})}

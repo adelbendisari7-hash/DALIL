@@ -61,7 +61,7 @@ def _load() -> dict | None:
                 from transformers import ASTFeatureExtractor
                 labels = json.loads((folder / "labels.json").read_text(encoding="utf-8"))
                 model = {"session": ort.InferenceSession(str(folder / "model.onnx"), providers=["CPUExecutionProvider"]),
-                         "fe": ASTFeatureExtractor.from_pretrained(str(folder)), "types": labels["types"],
+                         "fe": ASTFeatureExtractor.from_pretrained(str(folder), local_files_only=True), "types": labels["types"],  # nosec B615
                          "version": labels.get("version")}
             except Exception as e:   # dépendance absente ou modèle illisible : l'empreinte seule sert
                 log.warning("modèle des sons indisponible : %s", e)

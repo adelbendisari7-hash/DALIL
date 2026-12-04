@@ -73,7 +73,7 @@ def test_voyants_gardes_quand_on_repond_aux_questions(client):
     sid = first["session_id"]
     q = (first.get("questions") or [None])[0]
     answers = {q["id"]: 0} if q else {}
-    again = client.post(f"/api/v1/diagnosis/{sid}/answers", json={"answers": answers}).json()
+    again = client.post(f"/api/v1/diagnosis/{sid}/answers", params={"token": first["access_token"]}, json={"answers": answers}).json()
     assert again["lights"] == [{"id": "plaquettes", "state": "fixe"}]
     assert again["causes"][0]["fault"] == "plaquettes-usees"
 

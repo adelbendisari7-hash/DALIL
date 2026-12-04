@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from ..db import get_db
 from ..models import (
+    SecurityEvent,
     AdminAction,
     Brand,
     Model,
@@ -32,7 +33,7 @@ from ..models import (
 from ..schemas import PasswordResetIn, ShopIn, ShopRejectIn, ShopVerifyIn, format_plate, shop_out
 from ..security import hash_password, log_admin, normalize_phone, require_admin, temporary_password
 from ..services.catalog import resolve_category, resolve_variants
-from ..services.imports import import_shops, read_table
+from ..services.imports import ImportRefused, import_shops, read_table, read_upload
 from ..services.recommendation import STALE_DAYS
 from ..services.shop_onboarding import hours_text, nearest_commune, possible_duplicates
 
@@ -192,8 +193,10 @@ def admin_merge(shop_id: int, into: int, db: Session = Depends(get_db), admin: U
 
 @router.post("/shops/import")
 async def admin_import(file: UploadFile = File(...), source: str = "terrain", db: Session = Depends(get_db), admin: User = Depends(require_admin)):
-    content = await file.read()
-    rows = read_table(content, file.filename or "import.csv")
+    try:
+        rows = read_table(await read_upload(file), file.filename or "import.csv")
+    except ImportRefused as e:
+        raise HTTPException(413, str(e)) from None
     rep = import_shops(db, rows, default_source=source)
     log_admin(db, admin, "shop.import", file.filename, {"created": rep.created, "updated": rep.updated, "errors": len(rep.errors)})
     db.commit()
@@ -203,7 +206,10 @@ async def admin_import(file: UploadFile = File(...), source: str = "terrain", db
 @router.post("/part-references/import")
 async def admin_refs_import(file: UploadFile = File(...), db: Session = Depends(get_db), admin: User = Depends(require_admin)):
     """Références du pilote (F14) saisies avec les magasins : colonnes famille, vehicule, reference, marque_piece, source."""
-    rows = read_table(await file.read(), file.filename or "refs.csv")
+    try:
+        rows = read_table(await read_upload(file), file.filename or "refs.csv")
+    except ImportRefused as e:
+        raise HTTPException(413, str(e)) from None
     created, errors = 0, []
     for line, r in enumerate(rows, start=2):
         cat = resolve_category(db, str(r.get("famille") or ""))
@@ -328,6 +334,36 @@ def admin_reset_password(body: PasswordResetIn, db: Session = Depends(get_db), a
         raise HTTPException(404, "Aucun compte avec ce numéro")
     temp = temporary_password()
     user.password_hash = hash_password(temp)
+    user.token_version = (user.token_version or 0) + 1   # les appareils connectés avec l'ancien mot de passe sortent
     log_admin(db, admin, "user.reset_password", str(user.id))
     db.commit()
     return {"phone": phone, "name": user.name, "temporary_password": temp}
+
+
+# Seuils d'alerte de la page Sécurité (sur la dernière heure)
+ALERTS = {"login_failed": 30, "login_locked": 3, "forbidden": 30, "rate_limited": 50, "otp_flood": 3, "totp_failed": 10,
+          "otp_failed": 20}
+LABELS = {"login_failed": "Mots de passe faux", "login_locked": "Numéros bloqués 15 min", "forbidden": "Accès refusés",
+          "rate_limited": "Limites de débit atteintes", "otp_flood": "Trop de SMS pour un numéro",
+          "otp_failed": "Codes SMS faux", "totp_failed": "Codes d'authentification faux",
+          "role_admin_granted": "Nouvel administrateur", "role_changed": "Rôle changé", "password_changed": "Mot de passe changé",
+          "totp_enabled": "Double authentification activée", "totp_disabled": "Double authentification désactivée",
+          "logout_all": "Tous les appareils déconnectés"}
+
+
+@router.get("/security")
+def admin_security(db: Session = Depends(get_db)):
+    """Journal de sécurité : comptes par type sur 24 h, alertes de la dernière heure, 200 derniers événements.
+    Un nouvel administrateur ou une double authentification désactivée est toujours signalé."""
+    now = datetime.now(timezone.utc)
+    day = dict(db.execute(select(SecurityEvent.kind, func.count()).where(SecurityEvent.created_at >= now - timedelta(days=1))
+                          .group_by(SecurityEvent.kind)).all())
+    hour = dict(db.execute(select(SecurityEvent.kind, func.count()).where(SecurityEvent.created_at >= now - timedelta(hours=1))
+                           .group_by(SecurityEvent.kind)).all())
+    alerts = [{"kind": k, "label": LABELS.get(k, k), "count": hour[k]} for k, limit in ALERTS.items() if hour.get(k, 0) >= limit]
+    alerts += [{"kind": k, "label": LABELS[k], "count": day[k]} for k in ("role_admin_granted", "totp_disabled") if day.get(k)]
+    rows = db.scalars(select(SecurityEvent).order_by(SecurityEvent.id.desc()).limit(200))
+    return {"last_24h": [{"kind": k, "label": LABELS.get(k, k), "count": n} for k, n in sorted(day.items(), key=lambda x: -x[1])],
+            "alerts": alerts,
+            "events": [{"id": e.id, "kind": e.kind, "label": LABELS.get(e.kind, e.kind), "client": e.client_hash,
+                        "user_id": e.user_id, "detail": e.detail, "created_at": e.created_at.isoformat()} for e in rows]}

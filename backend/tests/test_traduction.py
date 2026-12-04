@@ -87,7 +87,7 @@ def test_diagnostic_en_arabe_avec_l_en_tete(client):
     assert ARABIC.search(ar["causes"][0]["name"]) and ARABIC.search(ar["causes"][0]["description"])
     assert ARABIC.search(ar["causes"][0]["part"]["name"]) and ARABIC.search(ar["disclaimer"])
     # Relu plus tard dans la même langue (GET /diagnosis/{id})
-    again = client.get(f"/api/v1/diagnosis/{ar['session_id']}", headers={"X-Lang": "ar"}).json()
+    again = client.get(f"/api/v1/diagnosis/{ar['session_id']}", params={"token": ar["access_token"]}, headers={"X-Lang": "ar"}).json()
     assert again["causes"][0]["name"] == ar["causes"][0]["name"]
 
 

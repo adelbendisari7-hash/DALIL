@@ -121,7 +121,7 @@ def test_mode_differe_reponse_immediate_puis_affinage(client, fake):
     r = client.post(f"{API}/diagnosis", json={"text": TEXT, "defer_llm": True}).json()
     assert r["llm"] == "pending" and r["causes"], "le résultat du classifieur est rendu tout de suite"
     # Le client de test exécute la tâche d'arrière-plan avant de rendre la main : le résultat est déjà affiné.
-    again = client.get(f"{API}/diagnosis/{r['session_id']}").json()
+    again = client.get(f"{API}/diagnosis/{r['session_id']}", params={"token": r["access_token"]}).json()
     assert again["llm"] == "used" and f.calls == 1
     assert again["causes"][0]["fault"] != r["causes"][0]["fault"]  # l'ordre inverse du faux modèle a été appliqué
 
@@ -134,7 +134,7 @@ def test_mode_differe_sans_modele_repond_normalement(client):
 def test_mode_differe_le_modele_en_panne_ne_laisse_pas_pending(client, fake):
     fake("timeout")
     r = client.post(f"{API}/diagnosis", json={"text": TEXT, "defer_llm": True}).json()
-    assert client.get(f"{API}/diagnosis/{r['session_id']}").json()["llm"] == "fallback"
+    assert client.get(f"{API}/diagnosis/{r['session_id']}", params={"token": r["access_token"]}).json()["llm"] == "fallback"
 
 
 @pytest.mark.parametrize("case", CASES, ids=[c["text"][:40] or ",".join(c.get("dtc", [])) for c in CASES])

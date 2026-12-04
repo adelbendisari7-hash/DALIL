@@ -30,8 +30,8 @@ class Embedder:
         from transformers import AutoModel, AutoTokenizer
 
         self.torch = torch
-        self.tok = AutoTokenizer.from_pretrained(str(folder), padding_side="left")
-        self.model = AutoModel.from_pretrained(str(folder), dtype=torch.float32).eval()
+        self.tok = AutoTokenizer.from_pretrained(str(folder), padding_side="left", local_files_only=True)  # nosec B615
+        self.model = AutoModel.from_pretrained(str(folder), dtype=torch.float32, local_files_only=True).eval()  # nosec B615
         if get_settings().embed_int8:  # couches linéaires en int8, comme le reclassement
             self.model = torch.quantization.quantize_dynamic(self.model, {torch.nn.Linear}, dtype=torch.qint8)
 
@@ -57,8 +57,8 @@ class Reranker:
         from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
         self.torch = torch
-        self.tok = AutoTokenizer.from_pretrained(str(folder))
-        self.model = AutoModelForSequenceClassification.from_pretrained(str(folder), dtype=torch.float32).eval()
+        self.tok = AutoTokenizer.from_pretrained(str(folder), local_files_only=True)  # nosec B615
+        self.model = AutoModelForSequenceClassification.from_pretrained(str(folder), dtype=torch.float32, local_files_only=True).eval()  # nosec B615
         if get_settings().rerank_int8:  # couches linéaires en int8 : ~2 à 3 fois plus rapide sur processeur
             self.model = torch.quantization.quantize_dynamic(self.model, {torch.nn.Linear}, dtype=torch.qint8)
 

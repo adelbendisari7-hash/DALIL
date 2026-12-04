@@ -72,6 +72,18 @@ class Settings(BaseSettings):
     otp_rate_per_minute: int = 5
     login_rate_per_minute: int = 10   # connexions et inscriptions par adresse IP
     feedback_rate_per_minute: int = 30  # retours et contacts, par adresse IP
+    # Toutes les requêtes d'une même adresse IP, par minute (épuisement du serveur) ; 0 = sans limite
+    global_rate_per_minute: int = 600
+    # Échecs de mot de passe sur un même numéro avant blocage de 15 minutes (essais répartis sur plusieurs adresses)
+    login_max_failures: int = 10
+    # Codes SMS envoyés à un même numéro, par heure (fraude aux SMS surtaxés, harcèlement d'un numéro)
+    otp_per_phone_per_hour: int = 5
+    # Administration réservée aux comptes avec double authentification (obligatoire en production)
+    admin_require_2fa: bool = False
+    # Pages /docs, /redoc et /openapi.json : jamais en production (elles décrivent toute l'API à un attaquant)
+    expose_docs: bool = True
+    # Taille maximale d'une requête (octets) : import Excel de 5 Mo et un peu de marge
+    max_body_bytes: int = 6 * 1024 * 1024
     # Charge les modèles de diagnostic au démarrage (en arrière-plan) : le premier diagnostic ne paie pas
     # ~1 min de chargement de la recherche hybride.
     warmup: bool = True
@@ -110,6 +122,15 @@ def production_problems(s: "Settings") -> list[str]:
         problems.append("DALIL_DATABASE_URL : mot de passe de base de développement")
     if s.database_url.startswith("sqlite"):
         problems.append("DALIL_DATABASE_URL : SQLite est réservé au portable et aux tests ; PostgreSQL en production")
+    if not s.admin_require_2fa:
+        problems.append("DALIL_ADMIN_REQUIRE_2FA : la double authentification des administrateurs est obligatoire")
+    origins = [o.strip() for o in s.cors_origins.split(",") if o.strip()]
+    if any(o == "*" or "localhost" in o or "127.0.0.1" in o or o.startswith("http://") for o in origins):
+        problems.append("DALIL_CORS_ORIGINS : seulement l'adresse https du site (ni *, ni localhost, ni http://)")
+    if s.jwt_ttl_hours > 24 * 30:
+        problems.append("DALIL_JWT_TTL_HOURS : 30 jours au plus")
+    if s.push_provider == "webpush" and not s.push_vapid_private_key:
+        problems.append("DALIL_PUSH_VAPID_PRIVATE_KEY : clé absente (python -m app.push_keys)")
     return problems
 
 

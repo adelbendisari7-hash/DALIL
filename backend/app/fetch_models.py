@@ -24,8 +24,13 @@ def main() -> None:
     from huggingface_hub import snapshot_download
     target = REPO_ROOT / "ml" / "artifacts"
     target.mkdir(parents=True, exist_ok=True)
+    # Version figée (DALIL_MODELS_REVISION : identifiant de commit du dépôt) : un dépôt modifié ou compromis ne change
+    # pas en silence les modèles chargés par l'API (chaîne d'approvisionnement). Vide = dernière version, signalée.
+    revision = os.environ.get("DALIL_MODELS_REVISION", "").strip() or None
+    if revision is None:
+        print("ATTENTION : DALIL_MODELS_REVISION absent, dernière version du dépôt téléchargée (à figer en production)")
     snapshot_download(repo_id=repo, repo_type="model", token=os.environ.get("HF_TOKEN") or None,
-                      local_dir=str(target), allow_patterns=FILES)
+                      local_dir=str(target), allow_patterns=FILES, revision=revision)
     print(f"modèles prêts dans {target} : " + ", ".join(sorted(p.name for p in Path(target).iterdir())))
 
 
