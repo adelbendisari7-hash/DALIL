@@ -31,6 +31,7 @@ OUTPUTS = HERE / "_outputs"
 KAGGLE = [sys.executable, "-m", "kaggle"]
 DATASET_SLUG = "dalil-pipeline"
 CAMEMBERT_SLUG = "dalil-camembert"
+SONS_SLUG = "dalil-sons"   # extraits de 5 s et manifeste (ml/audio/assembler_sons.py), privé
 # Jeu réduit pour CamemBERT : jeux d'entraînement construits (ml/kaggle/build_camembert_sets.py), amorçage et jeux de
 # test publics. Ni data/test_prive/, ni les messages complets des forums.
 # Demande de l'utilisateur (27/11/2026, accord déclaré des deux forums) : aussi les données complètes anonymisées.
@@ -49,6 +50,8 @@ NOTEBOOKS = {
     "03_lora_llm": {"slug": "dalil-03-lora-llm", "outputs": ["*.gguf", "*-evaluation.json"]},
     "04_fusion_gguf": {"slug": "dalil-04-fusion-gguf", "outputs": ["*.gguf", "*-evaluation.json"],
                        "datasets": [ADAPTER_SLUG]},
+    "06_sons": {"slug": "dalil-06-sons", "outputs": ["sons_onnx.zip", "sons-resultats.json"], "base": SONS_SLUG,
+                "datasets": ["dalil-sons-manifeste"]},
     "05_vecteurs": {"slug": "dalil-05-vecteurs", "outputs": ["chunk_vectors.npy", "chunk_ids.json", "check_queries.json", "*.zip"]},
 }
 # Ce qui part sur Kaggle : le code et les données traitées, jamais les données brutes ni les environnements.
@@ -144,6 +147,37 @@ def cmd_dataset_camembert() -> None:
     print(kaggle("datasets", "status", f"{user}/{CAMEMBERT_SLUG}", check=False))
 
 
+def cmd_dataset_sons() -> None:
+    """Envoie data/processed/sons (extraits WAV + manifeste) comme jeu privé « dalil-sons »."""
+    user = username()
+    src = ROOT / "data" / "processed" / "sons"
+    if not (src / "manifeste.csv").exists():
+        raise SystemExit("lancer d'abord : python ml/audio/assembler_sons.py")
+    folder = STAGING.with_name("staging-sons")
+    if folder.exists():
+        shutil.rmtree(folder, onexc=_force_remove)
+    folder.mkdir(parents=True)
+    import csv
+    rows = list(csv.DictReader(open(src / "manifeste.csv", encoding="utf-8")))
+    rows = [r for r in rows if r["source"] != "dcase_toycar" or r["split"] == "test"]   # le carnet n'utilise que ceux-là
+    with open(folder / "manifeste.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+    (folder / "clips").mkdir()
+    for r in rows:
+        shutil.copy2(src / "clips" / f"{r['clip_id']}.wav", folder / "clips" / f"{r['clip_id']}.wav")
+    print(f"{len(rows)} extraits préparés")
+    (folder / "dataset-metadata.json").write_text(json.dumps({
+        "title": SONS_SLUG, "id": f"{user}/{SONS_SLUG}", "licenses": [{"name": "other"}],
+        "subtitle": "Sons de moteurs de DALIL (privé, usage interne)"}, ensure_ascii=False, indent=2), encoding="utf-8")
+    if SONS_SLUG in kaggle("datasets", "list", "--mine", "-s", SONS_SLUG, check=False):
+        print(kaggle("datasets", "version", "-p", str(folder), "-m", "mise à jour", "-r", "zip"))
+    else:
+        print(kaggle("datasets", "create", "-p", str(folder), "-r", "zip"))
+    print(kaggle("datasets", "status", f"{user}/{SONS_SLUG}", check=False))
+
+
 def cmd_adapter() -> None:
     """Envoie l'adaptateur LoRA entraîné par le carnet 03 (ml/artifacts/lora_adapter) comme jeu de données privé,
     pour que le carnet 04 fasse évaluation, fusion et GGUF sans réentraîner."""
@@ -211,6 +245,8 @@ def main() -> None:
         cmd_dataset()
     elif cmd == "dataset-camembert":
         cmd_dataset_camembert()
+    elif cmd == "dataset-sons":
+        cmd_dataset_sons()
     elif cmd == "adapter":
         cmd_adapter()
     elif cmd in ("push", "status", "output"):

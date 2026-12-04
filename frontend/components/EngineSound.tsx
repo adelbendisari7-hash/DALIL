@@ -10,8 +10,10 @@ import Loading from "@/components/Logo";
 type Hint = { zone: string; text: string; parts: string[] };
 type Check = { id: number; score: number; verdict: "normal" | "a_surveiller" | "different"; details: { hints: Hint[] }; created_at: string };
 type StateInfo = { takes: number; ready: boolean; max_takes: number; checks: Check[] };
-type Status = { states: Record<"ralenti" | "accelere", StateInfo> };
-type Result = { verdict: Check["verdict"]; score: number; hints: Hint[] };
+type Status = { states: Record<"ralenti" | "accelere", StateInfo>; general_model?: boolean };
+type Like = { type: string; p: number; text: string };
+type Listen = { verdict: "normal" | "inhabituel" | "pas_moteur"; ressemble: Like[] };
+type Result = { verdict: Check["verdict"]; score: number; hints: Hint[]; ressemble?: Like[] };
 const STATES = ["ralenti", "accelere"] as const;
 const SECONDS = 15;
 
@@ -22,14 +24,15 @@ export default function EngineSound({ car }: { car: UserCar }) {
   const [left, setLeft] = useState(0);
   const [level, setLevel] = useState(0);
   const [result, setResult] = useState<Result | null>(null);
+  const [listen, setListen] = useState<Listen | null>(null);
   const rec = useRef<Recording | null>(null);
   const base = `/me/vehicles/${car.id}/sound`;
 
   const load = useCallback(() => api<Status>(base).then(setData).catch(() => setMsg(t("sound.loadError"))), [base]);
   useEffect(() => { void load(); return () => rec.current?.cancel(); }, [load]);
 
-  async function record(kind: "reference" | "check") {
-    setMsg(""); setResult(null);
+  async function record(kind: "reference" | "check" | "listen") {
+    setMsg(""); setResult(null); setListen(null);
     if (!window.isSecureContext) return setMsg(t("sound.insecure"));
     if (!recordingSupported()) return setMsg(t("sound.unsupported"));
     try {
@@ -50,7 +53,9 @@ export default function EngineSound({ car }: { car: UserCar }) {
     const body = new FormData();
     body.append("file", wav, "moteur.wav");
     try {
-      if (kind === "reference") {
+      if (kind === "listen") {
+        setListen(await api<Listen>(`${base}/listen`, { method: "POST", body }));
+      } else if (kind === "reference") {
         setData(await api<Status>(`${base}/reference?state=${st}`, { method: "POST", body }));
       } else {
         setResult(await api<Result>(`${base}/check?state=${st}`, { method: "POST", body }));
@@ -103,6 +108,9 @@ export default function EngineSound({ car }: { car: UserCar }) {
           <button type="button" className="btn" onClick={() => record("reference")}>
             {info.takes === 0 ? t("sound.ref.first") : t("sound.ref.next")}
           </button>
+          {data.general_model && (
+            <button type="button" className="link-btn" onClick={() => record("listen")}>{t("sound.listen")}</button>
+          )}
         </div>
       ) : (
         <div className="sound-ready">
@@ -121,7 +129,18 @@ export default function EngineSound({ car }: { car: UserCar }) {
           {shown.hints.length > 0 && (
             <ul>{shown.hints.map((h) => <li key={h.zone}>{h.text}</li>)}</ul>
           )}
+          {shown.ressemble && shown.ressemble.length > 0 && (
+            <p>{t("sound.like", { what: shown.ressemble.map((r) => r.text).join(t("sound.like.or")) })}</p>
+          )}
           {shown.verdict !== "normal" && <p className="help">{t("sound.advice")}</p>}
+        </div>
+      )}
+
+      {listen && !recording && (
+        <div className={`sound-result is-${listen.verdict === "inhabituel" ? "different" : listen.verdict === "normal" ? "normal" : "a_surveiller"}`} role="status">
+          <p className="sound-verdict">{t(`sound.listen.${listen.verdict}`)}</p>
+          {listen.ressemble.length > 0 && <p>{t("sound.like", { what: listen.ressemble.map((r) => r.text).join(t("sound.like.or")) })}</p>}
+          <p className="help">{t("sound.listen.help")}</p>
         </div>
       )}
 

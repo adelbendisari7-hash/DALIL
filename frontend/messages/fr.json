@@ -981,5 +981,12 @@
   "sound.unsupported": "Ce navigateur ne permet pas d'enregistrer le son.",
   "sound.denied": "Accès au micro refusé : autorisez-le dans les réglages du navigateur.",
   "sound.error": "L'enregistrement n'a pas pu être analysé. Réessayez.",
-  "sound.loadError": "Impossible de charger le son du moteur."
+  "sound.loadError": "Impossible de charger le son du moteur.",
+  "sound.listen": "Avis général sans empreinte (15 s)",
+  "sound.listen.normal": "Le moteur semble sonner normalement.",
+  "sound.listen.inhabituel": "Le moteur sonne de façon inhabituelle.",
+  "sound.listen.pas_moteur": "On entend surtout autre chose que le moteur : recommencez plus près, au calme.",
+  "sound.listen.help": "Avis général, moins sûr que la comparaison avec votre propre voiture : enregistrez son empreinte quand elle va bien.",
+  "sound.like": "Ça ressemble à : {what}.",
+  "sound.like.or": ", ou "
 }

@@ -4,6 +4,7 @@
     POST   /me/vehicles/{id}/sound/reference?state=...   ajoute une prise de référence (WAV, 2 à 5 prises)
     DELETE /me/vehicles/{id}/sound/reference?state=...   recommence l'empreinte
     POST   /me/vehicles/{id}/sound/check?state=...       compare une nouvelle prise à l'empreinte
+    POST   /me/vehicles/{id}/sound/listen                avis général du modèle, sans empreinte (si le modèle est là)
 
 Les enregistrements ne sont jamais gardés : seule leur empreinte chiffrée l'est (services/engine_sound.py).
 """
@@ -16,7 +17,9 @@ from sqlalchemy.orm import Session
 from ..db import get_db
 from ..models import User, UserVehicle, VehicleSoundCheck, VehicleSoundProfile, utcnow
 from ..security import current_user
+from ..config import get_settings
 from ..services import engine_sound as es
+from ..services import engine_sound_model as esm
 
 router = APIRouter(prefix="/me")
 MAX_BYTES = 3_000_000      # 40 s de WAV 16 bits mono à 16 kHz = 1,3 Mo ; marge pour 44,1 kHz
@@ -36,14 +39,19 @@ def _state(state: str) -> str:
     return state
 
 
-async def _features(file: UploadFile) -> dict:
+async def _analyse(file: UploadFile, need_engine: bool = True) -> tuple[dict, dict | None]:
+    """Empreinte de la prise et, si le modèle général est là, son avis (moteur, anomalie, type de bruit)."""
     data = await file.read(MAX_BYTES + 1)
     if len(data) > MAX_BYTES:
         raise HTTPException(413, "Enregistrement trop long : 40 secondes au plus")
     try:
-        return es.features(data)
+        x = es.signal(data)
     except es.SoundError as e:
         raise HTTPException(422, str(e)) from None
+    general = esm.analyse(x)
+    if need_engine and general is not None and general["moteur"] < get_settings().sound_engine_min:
+        raise HTTPException(422, esm.NOT_ENGINE)
+    return es.features_of(x), general
 
 
 def _profile(db: Session, car: UserVehicle, state: str) -> VehicleSoundProfile | None:
@@ -62,7 +70,7 @@ def _status(db: Session, car: UserVehicle) -> dict:
                    "updated_at": p.updated_at.isoformat() if p else None,
                    "checks": [{"id": c.id, "score": c.score, "verdict": c.verdict, "details": c.details,
                                "created_at": c.created_at.isoformat()} for c in checks]}
-    return {"vehicle_id": car.id, "states": out}
+    return {"vehicle_id": car.id, "states": out, "general_model": esm.available()}
 
 
 @router.get("/vehicles/{vehicle_id}/sound")
@@ -74,7 +82,7 @@ def sound_status(vehicle_id: int, user: User = Depends(current_user), db: Sessio
 async def sound_reference(vehicle_id: int, state: str = Query(...), file: UploadFile = File(...),
                           user: User = Depends(current_user), db: Session = Depends(get_db)):
     car, st = _car(db, user, vehicle_id), _state(state)
-    feat = await _features(file)
+    feat, _ = await _analyse(file)
     p = _profile(db, car, st)
     if p is None:
         p = VehicleSoundProfile(user_vehicle_id=car.id, state=st, takes=[])
@@ -105,9 +113,28 @@ async def sound_check(vehicle_id: int, state: str = Query(...), file: UploadFile
     p = _profile(db, car, st)
     if not p or not p.profile:
         raise HTTPException(409, "Enregistrez d'abord votre moteur quand il va bien (2 prises au moins)")
-    feat = await _features(file)
+    feat, general = await _analyse(file)
     res = es.compare(p.profile, feat)
+    if general is not None:
+        res["general"] = general
+        # Le son a changé et le modèle reconnaît un bruit anormal : il dit à quoi il ressemble
+        if res["verdict"] != "normal" and general["anomalie"] >= get_settings().sound_anomaly_threshold:
+            res["ressemble"] = general["types"][:2]
     c = VehicleSoundCheck(user_vehicle_id=car.id, state=st, score=res["score"], verdict=res["verdict"], details=res)
     db.add(c)
     db.commit()
     return {**res, "id": c.id, "state": st}
+
+
+@router.post("/vehicles/{vehicle_id}/sound/listen", status_code=201)
+async def sound_listen(vehicle_id: int, file: UploadFile = File(...), user: User = Depends(current_user),
+                       db: Session = Depends(get_db)):
+    """Avis général sans empreinte : moteur normal ou inhabituel, et à quoi ressemble le bruit. Moins sûr que la
+    comparaison avec la voiture elle-même (chaque moteur a son propre son)."""
+    _car(db, user, vehicle_id)
+    if not esm.available():
+        raise HTTPException(503, "Avis général indisponible pour le moment : enregistrez l'empreinte de votre moteur")
+    _, g = await _analyse(file, need_engine=False)
+    s = get_settings()
+    verdict = "pas_moteur" if g["moteur"] < s.sound_engine_min else         "inhabituel" if g["anomalie"] >= s.sound_anomaly_threshold else "normal"
+    return {**g, "verdict": verdict, "ressemble": g["types"][:2] if verdict == "inhabituel" else []}

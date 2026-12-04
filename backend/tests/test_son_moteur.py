@@ -104,3 +104,37 @@ def test_son_par_l_api(client, db):
     assert client.get(base, headers=h).json()["states"]["ralenti"]["takes"] == 0
     assert client.delete(f"{API}/me/vehicles/{cid}", headers=h).status_code == 204
     assert db.scalar(select(VehicleSoundCheck).where(VehicleSoundCheck.user_vehicle_id == cid)) is None
+
+
+def test_modele_general_par_l_api(client, db, monkeypatch):
+    """Avec le modèle général (remplacé ici par un faux) : prise refusée si on n'entend pas le moteur, « ça ressemble
+    à » quand le son a changé, avis général sans empreinte. Sans modèle, /listen répond 503."""
+    from app.services import engine_sound_model as esm
+    h = login(client, "0697250003")
+    vid = db.scalar(select(VehicleVariant).order_by(VehicleVariant.id)).id
+    cid = client.post(f"{API}/me/vehicles", headers=h, json={"plate": "41078-115-31", "variant_id": vid}).json()["id"]
+    base = f"{API}/me/vehicles/{cid}/sound"
+
+    def up(path, data, state="ralenti"):
+        q = f"?state={state}" if path != "listen" else ""
+        return client.post(f"{base}/{path}{q}", headers=h, files={"file": ("son.wav", data, "audio/wav")})
+
+    monkeypatch.setattr(esm, "_load", lambda: None)
+    assert up("listen", moteur(1)).status_code == 503
+    avis = {"moteur": 0.9, "anomalie": 0.1, "anomalie_max": 0.2, "version": "faux", "extraits": 2,
+            "types": [{"type": "courroie", "p": 0.7, "text": esm.TYPE_TEXT["courroie"], "parts": ["courroie-accessoires"]},
+                      {"type": "autre", "p": 0.2, "text": esm.TYPE_TEXT["autre"], "parts": []}]}
+    monkeypatch.setattr(esm, "_load", lambda: {"faux": True})
+    monkeypatch.setattr(esm, "analyse", lambda x: dict(avis))
+    assert up("listen", moteur(1)).json()["verdict"] == "normal"
+    avis["moteur"] = 0.1
+    r = up("reference", moteur(1))
+    assert r.status_code == 422 and "autre chose que le moteur" in r.json()["detail"]
+    assert up("listen", moteur(1)).json()["verdict"] == "pas_moteur"
+    avis["moteur"] = 0.9
+    assert up("reference", moteur(1)).status_code == 201 and up("reference", moteur(2)).status_code == 201
+    avis["anomalie"] = 0.8
+    r = up("check", moteur(9, sifflement=0.15)).json()
+    assert r["verdict"] != "normal" and r["ressemble"][0]["type"] == "courroie" and r["general"]["anomalie"] == 0.8
+    assert "ressemble" not in up("check", moteur(9)).json()          # son inchangé : pas d'avis de ressemblance
+    assert up("listen", moteur(1)).json()["verdict"] == "inhabituel"

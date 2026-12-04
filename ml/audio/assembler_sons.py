@@ -4,7 +4,8 @@
 
 Règles :
 - tout est converti par ffmpeg en extraits de 5 s, mono, 16 kHz (le format de l'application) ; au plus 6 extraits par
-  fichier d'origine pour qu'un long enregistrement ne pèse pas plus que les autres ; un fichier de 2 à 5 s est bouclé ;
+  fichier d'origine pour qu'un long enregistrement ne pèse pas plus que les autres ; un fichier de 1 à 5 s est bouclé
+  (Car Diagnostics : extraits de 1,5 s) ;
 - étiquettes communes : `etat` (normal, anormal, moteur_inconnu, fond), `type` de panne, `contexte`
   (ralenti, demarrage, freinage, roulage, moteur, fond, banc_miniature) ;
 - découpage par **fichier d'origine** (`groupe`) : aucun morceau d'un même enregistrement dans deux parties ;
@@ -34,7 +35,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "data" / "raw" / "audio"
 OUT = ROOT / "data" / "processed" / "sons"
-SR, CLIP_S, MAX_CLIPS, MIN_S = 16000, 5.0, 6, 2.0
+SR, CLIP_S, MAX_CLIPS, MIN_S = 16000, 5.0, 6, 1.0
 AUDIO_EXT = {".wav", ".mp3", ".m4a", ".flac", ".ogg", ".mp4", ".aac", ".webm"}
 
 
@@ -204,7 +205,7 @@ def clips_of(x: np.ndarray) -> list[np.ndarray]:
     n = int(SR * CLIP_S)
     if len(x) < SR * MIN_S:
         return []
-    if len(x) < n:                       # 2 à 5 s : bouclé jusqu'à 5 s
+    if len(x) < n:                       # 1 à 5 s : bouclé jusqu'à 5 s
         x = np.tile(x, int(np.ceil(n / len(x))))[:n]
     starts = list(range(0, len(x) - n + 1, n))
     if len(starts) > MAX_CLIPS:          # long enregistrement : extraits répartis sur toute la durée

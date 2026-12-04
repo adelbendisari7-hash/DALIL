@@ -512,6 +512,222 @@ os.chdir(REPO)
 print(DATA_IN, sorted(os.listdir("data")))'''
 
 
+NB_SONS = [
+    ("md", "# DALIL : sons de moteurs (04/12/2026)\n\n"
+           "Jeu privé `dalil-sons` (`python ml/kaggle/kaggle_run.py dataset-sons`) : extraits de 5 s et manifeste de "
+           "`ml/audio/assembler_sons.py`. Trois questions : **moteur** (bruit de moteur ou non), **anomalie** (normal ou "
+           "anormal), **type** (cliquetis, ratés, courroie…). Deux méthodes comparées sur `val` : (A) AST figé + régression "
+           "logistique, (B) AST affiné à trois têtes. `test` (vrais enregistrements) n'est regardé qu'à la fin. "
+           "Sorties : `sons_onnx.zip` (modèle retenu, ONNX) et `sons-resultats.json`."),
+    ("code", '!pip install -q -U "transformers>=4.48" onnx onnxruntime onnxscript scikit-learn'),
+    ("code", '''import csv, json, os, time, wave, zipfile, shutil
+from collections import Counter
+import numpy as np, torch
+SMOKE = int(os.environ.get("DALIL_SMOKE", "0"))     # essai local rapide sur quelques extraits
+# Extraits (jeu « dalil-sons ») et manifeste (jeu « dalil-sons-manifeste », petit, renvoyé à part si besoin)
+BASE = os.environ.get("DALIL_SONS") or next(r for r, d, f in os.walk("/kaggle/input") if "clips" in d)
+MANIF = os.environ.get("DALIL_SONS") and f"{BASE}/manifeste.csv" or next(
+    os.path.join(r, "manifeste.csv") for r, d, f in os.walk("/kaggle/input") if "manifeste.csv" in f)
+OUT = os.environ.get("DALIL_OUT", "/kaggle/working")
+MODEL_ID = "MIT/ast-finetuned-audioset-10-10-0.4593"
+dev = "cuda" if torch.cuda.is_available() else "cpu"
+rows = list(csv.DictReader(open(MANIF, encoding="utf-8")))
+rows = [r for r in rows if r["source"] != "dcase_toycar" or r["split"] == "test"]
+if SMOKE:   # quelques extraits de chaque (partie, état, type) : toutes les branches du code sont parcourues
+    seen = Counter()
+    keep = []
+    for r in rows:
+        k = (r["split"], r["etat"], r["type"])
+        if seen[k] < SMOKE:
+            seen[k] += 1
+            keep.append(r)
+    rows = keep
+print(BASE, len(rows), dev, Counter(r["split"] for r in rows))
+
+def read(cid):
+    with wave.open(f"{BASE}/clips/{cid}.wav") as w:
+        return np.frombuffer(w.readframes(w.getnframes()), dtype="<i2").astype(np.float32) / 32768.0'''),
+    ("code", '''from transformers import ASTFeatureExtractor, ASTModel
+fe = ASTFeatureExtractor.from_pretrained(MODEL_ID)
+t0 = time.time()
+FEAT = np.zeros((len(rows), 1024, 128), dtype=np.float16)   # spectrogrammes calculés une fois (≈ 256 Ko par extrait)
+for i in range(0, len(rows), 64):
+    b = rows[i:i + 64]
+    FEAT[i:i + len(b)] = fe([read(r["clip_id"]) for r in b], sampling_rate=16000, return_tensors="np")["input_values"]
+print("spectrogrammes", FEAT.shape, round(time.time() - t0), "s")
+IDX = {s: np.array([i for i, r in enumerate(rows) if r["split"] == s]) for s in ("train", "val", "test")}
+real = np.array([r["source"] != "dcase_toycar" for r in rows])
+moteur = np.array([int(r["etat"] != "fond") for r in rows])
+known = np.array([r["etat"] in ("normal", "anormal") for r in rows])
+anom = np.array([int(r["etat"] == "anormal") for r in rows])
+tr_types = Counter(r["type"] for r, s in zip(rows, [r["split"] for r in rows]) if r["etat"] == "anormal" and s == "train"
+                   and r["type"] != "multiple")
+TYPES = sorted([t for t, n in tr_types.items() if n >= (30 if not SMOKE else 1)]) + ["autre"]
+typ = np.array([(TYPES.index(r["type"]) if r["type"] in TYPES else TYPES.index("autre"))
+                if r["etat"] == "anormal" and r["type"] != "multiple" else -1 for r in rows])
+print("types", TYPES, tr_types)'''),
+    ("code", '''from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import balanced_accuracy_score, roc_auc_score
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+def metrics(p_mot, p_anom, p_typ, idx):
+    """Mêmes mesures pour les deux méthodes. idx : indices de la partie mesurée (extraits réels)."""
+    i = idx[real[idx]]
+    out = {"moteur_bal_acc": round(float(balanced_accuracy_score(moteur[i], p_mot[i] > 0.5)), 3)}
+    k = i[known[i]]
+    if len(set(anom[k])) > 1:
+        out["anomalie_auc"] = round(float(roc_auc_score(anom[k], p_anom[k])), 3)
+        out["anomalie_bal_acc"] = round(float(balanced_accuracy_score(anom[k], p_anom[k] > 0.5)), 3)
+        out["anomalie_par_source"] = {}
+        for src in sorted({rows[j]["source"] for j in k}):
+            kk = np.array([j for j in k if rows[j]["source"] == src])
+            out["anomalie_par_source"][src] = {"n": int(len(kk)), "justes": round(float(np.mean((p_anom[kk] > 0.5) == anom[kk])), 3),
+                "auc": round(float(roc_auc_score(anom[kk], p_anom[kk])), 3) if len(set(anom[kk])) > 1 else None}
+    t = i[typ[i] >= 0]
+    if len(t):
+        order = np.argsort(-p_typ[t], axis=1)
+        out["type_top1"] = round(float(np.mean(order[:, 0] == typ[t])), 3)
+        out["type_top3"] = round(float(np.mean([typ[j] in o[:3] for j, o in zip(t, order)])), 3)
+        out["type_bal_acc"] = round(float(balanced_accuracy_score(typ[t], order[:, 0])), 3)
+        out["type_top1_par_type"] = {TYPES[c]: round(float(np.mean(order[typ[t] == c, 0] == c)), 2) for c in sorted(set(typ[t]))}
+        out["type_n"] = {TYPES[c]: int(np.sum(typ[t] == c)) for c in sorted(set(typ[t]))}
+    toy = idx[~real[idx]]
+    if len(toy) and len(set(anom[toy])) > 1:
+        out["dcase_miniature_auc"] = round(float(roc_auc_score(anom[toy], p_anom[toy])), 3)
+    out["score"] = round(float(np.mean([out["moteur_bal_acc"], out.get("anomalie_auc", 0), out.get("type_bal_acc", 0)])), 3)
+    return out
+
+# --- Méthode A : AST figé + régression logistique
+enc = ASTModel.from_pretrained(MODEL_ID).to(dev).eval()
+EMB = np.zeros((len(rows), 768), dtype=np.float32)
+with torch.no_grad(), torch.autocast(dev, enabled=dev == "cuda"):
+    for i in range(0, len(rows), 32):
+        x = torch.from_numpy(FEAT[i:i + 32].astype(np.float32)).to(dev)
+        EMB[i:i + 32] = enc(input_values=x).last_hidden_state.mean(1).float().cpu().numpy()
+
+def fit(mask_tr, y, mask_va, scorer):
+    best = None
+    for C in (0.01, 0.03, 0.1, 0.3, 1.0):
+        m = make_pipeline(StandardScaler(), LogisticRegression(C=C, max_iter=3000, class_weight="balanced"))
+        m.fit(EMB[mask_tr], y[mask_tr])
+        s = scorer(m, mask_va)
+        if best is None or s > best[0]:
+            best = (s, C, m)
+    return best[2]
+
+tr, va = IDX["train"][real[IDX["train"]]], IDX["val"][real[IDX["val"]]]
+mA_mot = fit(tr, moteur, va, lambda m, v: balanced_accuracy_score(moteur[v], m.predict(EMB[v])))
+trk, vak = tr[known[tr]], va[known[va]]
+mA_anom = fit(trk, anom, vak, lambda m, v: roc_auc_score(anom[v], m.predict_proba(EMB[v])[:, 1]))
+trt, vat = tr[typ[tr] >= 0], va[typ[va] >= 0]
+mA_typ = fit(trt, typ, vat, lambda m, v: balanced_accuracy_score(typ[v], m.predict(EMB[v])))
+
+def proba_A(idx):
+    pm, pa = np.zeros(len(rows)), np.zeros(len(rows))
+    pt = np.zeros((len(rows), len(TYPES)))
+    pm[idx] = mA_mot.predict_proba(EMB[idx])[:, 1]
+    pa[idx] = mA_anom.predict_proba(EMB[idx])[:, 1]
+    full = np.zeros((len(idx), len(TYPES)))
+    full[:, mA_typ.classes_] = mA_typ.predict_proba(EMB[idx])
+    pt[idx] = full
+    return pm, pa, pt
+
+resA_val = metrics(*proba_A(IDX["val"]), IDX["val"])
+print("A val", json.dumps(resA_val, ensure_ascii=False))'''),
+    ("code", '''# --- Méthode B : AST affiné, trois têtes (moteur, anomalie, type), pertes masquées
+import torch.nn as nn
+class Heads(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.enc = ASTModel.from_pretrained(MODEL_ID)
+        self.mot, self.anom, self.typ = nn.Linear(768, 1), nn.Linear(768, 1), nn.Linear(768, len(TYPES))
+    def forward(self, input_values):
+        h = self.enc(input_values=input_values).last_hidden_state.mean(1)
+        return torch.sigmoid(self.mot(h)).squeeze(-1), torch.sigmoid(self.anom(h)).squeeze(-1), torch.softmax(self.typ(h), -1)
+
+net = Heads().to(dev)
+EPOCHS, BATCH = (5, 16) if not SMOKE else (1, 4)
+opt = torch.optim.AdamW([{"params": net.enc.parameters(), "lr": 2e-5},
+                         {"params": [*net.mot.parameters(), *net.anom.parameters(), *net.typ.parameters()], "lr": 1e-3}],
+                        weight_decay=0.01)
+train_idx = IDX["train"][real[IDX["train"]]]
+w_anom = torch.tensor(np.sum(anom[train_idx][known[train_idx]] == 0) / max(1, np.sum(anom[train_idx][known[train_idx]] == 1)), device=dev)
+tc = np.bincount(typ[train_idx][typ[train_idx] >= 0], minlength=len(TYPES)).astype(float)
+w_typ = torch.tensor(tc.sum() / np.maximum(tc, 1) / len(TYPES), dtype=torch.float32, device=dev)
+scaler = torch.amp.GradScaler(enabled=dev == "cuda")
+
+def spec_augment(x):
+    """Masques de temps et de fréquence (SpecAugment) : le modèle n'apprend pas un enregistrement par cœur."""
+    x = x.clone()
+    for b in range(x.shape[0]):
+        t0 = np.random.randint(0, 1024 - 100); x[b, t0:t0 + np.random.randint(0, 100), :] = 0
+        f0 = np.random.randint(0, 128 - 24); x[b, :, f0:f0 + np.random.randint(0, 24)] = 0
+    return x
+
+def predict_B(idx):
+    net.eval()
+    pm, pa = np.zeros(len(rows)), np.zeros(len(rows))
+    pt = np.zeros((len(rows), len(TYPES)))
+    with torch.no_grad(), torch.autocast(dev, enabled=dev == "cuda"):
+        for i in range(0, len(idx), 32):
+            j = idx[i:i + 32]
+            m, a, t = net(torch.from_numpy(FEAT[j].astype(np.float32)).to(dev))
+            pm[j], pa[j], pt[j] = m.float().cpu().numpy(), a.float().cpu().numpy(), t.float().cpu().numpy()
+    return pm, pa, pt
+
+bce = nn.BCELoss(reduction="none")
+best = (-1, None, None)
+for ep in range(EPOCHS):
+    net.train(); np.random.shuffle(train_idx); t0 = time.time()
+    for i in range(0, len(train_idx), BATCH):
+        j = train_idx[i:i + BATCH]
+        x = spec_augment(torch.from_numpy(FEAT[j].astype(np.float32)).to(dev))
+        ym = torch.tensor(moteur[j], dtype=torch.float32, device=dev)
+        ya = torch.tensor(anom[j], dtype=torch.float32, device=dev)
+        ka = torch.tensor(known[j], dtype=torch.float32, device=dev)
+        yt = torch.tensor(typ[j], device=dev)
+        with torch.autocast(dev, enabled=dev == "cuda"):
+            m, a, t = net(x)
+        m, a, t = m.float().clamp(1e-6, 1 - 1e-6), a.float().clamp(1e-6, 1 - 1e-6), t.float()
+        loss = bce(m, ym).mean()
+        wa = torch.where(ya > 0, w_anom, torch.ones_like(ya)) * ka
+        loss = loss + (bce(a, ya) * wa).sum() / ka.sum().clamp(min=1)
+        mt = yt >= 0
+        if mt.any():
+            loss = loss + nn.functional.nll_loss(torch.log(t[mt] + 1e-8), yt[mt], weight=w_typ)
+        opt.zero_grad(); scaler.scale(loss).backward(); scaler.step(opt); scaler.update()
+    r = metrics(*predict_B(IDX["val"]), IDX["val"])
+    print(f"époque {ep}: {round(time.time() - t0)} s", json.dumps(r, ensure_ascii=False), flush=True)
+    if r["score"] > best[0]:
+        best = (r["score"], ep, {k: v.detach().cpu().clone() for k, v in net.state_dict().items()}, r)
+net.load_state_dict(best[2])
+resB_val = best[3]
+print("B meilleure époque", best[1], json.dumps(resB_val, ensure_ascii=False))'''),
+    ("code", '''# --- Choix sur val, mesure sur test (une seule fois), export ONNX
+winner = "B_affine" if resB_val["score"] > resA_val["score"] else "A_fige"
+res = {"types": TYPES, "extraits": len(rows), "A_fige": {"val": resA_val, "test": metrics(*proba_A(IDX["test"]), IDX["test"])},
+       "B_affine": {"val": resB_val, "test": metrics(*predict_B(IDX["test"]), IDX["test"]), "meilleure_epoque": best[1]},
+       "retenu": winner}
+json.dump(res, open(f"{OUT}/sons-resultats.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+print(json.dumps(res, ensure_ascii=False, indent=1))
+
+exp = f"{OUT}/sons_onnx"
+os.makedirs(exp, exist_ok=True)
+net.eval().float().cpu()
+torch.onnx.export(net, (torch.zeros(1, 1024, 128),), f"{exp}/model.onnx", input_names=["input_values"],
+                  output_names=["moteur", "anomalie", "type"], dynamic_axes={"input_values": {0: "b"}}, opset_version=17,
+                  dynamo=False)
+fe.save_pretrained(exp)
+json.dump({"types": TYPES, "model_id": MODEL_ID, "methode": "B_affine", "retenu_sur_val": winner,
+           "version": "sons-ast-3tetes-" + time.strftime("%Y%m%d")}, open(f"{exp}/labels.json", "w", encoding="utf-8"), ensure_ascii=False)
+import joblib
+joblib.dump({"moteur": mA_mot, "anomalie": mA_anom, "type": mA_typ, "types": TYPES}, f"{exp}/methode_A_fige.joblib")
+shutil.make_archive(f"{OUT}/sons_onnx", "zip", exp)
+print("export", os.listdir(exp))'''),
+]
+
+
 NOTEBOOKS = {
     "01_traduction": NB_TRANSLATE,
     "02_encodeur_fr": encoder("fr"),          # variante B sur textes traduits (après le carnet 01)
@@ -526,6 +742,7 @@ NOTEBOOKS = {
     "03_lora_llm": NB_LLM,
     "04_fusion_gguf": NB_FUSION,   # reprise après le 03 : évaluation, fusion, GGUF
     "05_vecteurs": NB_VECTEURS,    # étape 8 : vecteurs de recherche + modèle de reclassement
+    "06_sons": NB_SONS,            # 04/12/2026 : sons de moteurs (jeu « dalil-sons »)
 }
 
 

@@ -46,6 +46,10 @@ class Settings(BaseSettings):
     clarify_margin: float = 0.12  # écart top1/top2 sous lequel on pose des questions
     classifier_path: str = str(REPO_ROOT / "ml" / "artifacts" / "baseline_tfidf_lr.joblib")
     model_version: str = "baseline-tfidf-lr-v0"
+    # Son du moteur : modèle général facultatif (carnet Kaggle 06_sons) ; absent -> empreinte seule
+    sound_model_path: str = str(REPO_ROOT / "ml" / "artifacts" / "sons" / "sons_onnx")
+    sound_engine_min: float = 0.3        # sous ce seuil, la prise est refusée : on n'entend pas assez le moteur
+    sound_anomaly_threshold: float = 0.5
 
     # Recherche : "keyword" (TF-IDF, sans modèle à charger) ou "hybrid" (mots-clés + vecteurs Qwen3-Embedding,
     # reclassés par bge-reranker-v2-m3). Les modèles et vecteurs viennent du carnet Kaggle 05_vecteurs

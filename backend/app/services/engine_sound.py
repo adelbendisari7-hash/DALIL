@@ -108,9 +108,18 @@ def frames_db(x: np.ndarray) -> np.ndarray:
 def features(data: bytes) -> dict:
     """Empreinte d'une prise : forme du spectre (niveau global retiré : la distance au moteur ne compte pas) et
     régularité (variation d'une trame à l'autre, par bande)."""
+    return features_of(signal(data))
+
+
+def signal(data: bytes) -> np.ndarray:
+    """WAV -> signal mono à 16 kHz, contrôlé (durée, silence, saturation)."""
     x, sr = decode_wav(data)
     x = resample(x, sr)
     check_quality(x)
+    return x
+
+
+def features_of(x: np.ndarray) -> dict:
     db = frames_db(x)
     shape = db - db.mean(axis=1, keepdims=True)
     flux = np.abs(np.diff(db, axis=0))

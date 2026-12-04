@@ -254,7 +254,18 @@
       "Bruit sourd ou cognement plus marqué dans le moteur : à faire écouter par un mécanicien.": "صوت مكتوم أو طرق أوضح في المحرك: اعرضه على ميكانيكي ليستمع إليه.",
       "Claquements ou cliquetis plus marqués : poussoirs, injecteurs, cliquetis d'allumage.": "طقطقة أو قرقعة أوضح: الدافعات، البخاخات، طرق الاشتعال.",
       "Son aigu nouveau (sifflement, couinement) : courroie d'accessoires, galet tendeur, turbo.": "صوت حاد جديد (صفير أو صرير): سير الملحقات، البكرة الشادة، التوربو.",
-      "Moteur moins régulier qu'à l'habitude (à-coups, ratés) : allumage, injection ou prise d'air.": "المحرك أقل انتظامًا من المعتاد (ارتجاج أو تقطع): الاشتعال، الحقن أو دخول هواء."
+      "Moteur moins régulier qu'à l'habitude (à-coups, ratés) : allumage, injection ou prise d'air.": "المحرك أقل انتظامًا من المعتاد (ارتجاج أو تقطع): الاشتعال، الحقن أو دخول هواء.",
+      "un cliquetis ou un cognement du moteur": "طرق أو قرقعة في المحرك",
+      "des ratés d'allumage (moteur qui tourne irrégulièrement)": "تقطع في الاشتعال (المحرك يدور بشكل غير منتظم)",
+      "une courroie qui patine ou siffle": "سير ينزلق أو يصفر",
+      "des poussoirs ou culbuteurs qui claquent": "دافعات أو أذرع صمامات تطقطق",
+      "des freins usés qui frottent ou grincent": "فرامل مستهلكة تحتك أو تصر",
+      "un moteur qui manque d'huile": "محرك ينقصه الزيت",
+      "une pompe de direction assistée qui gémit": "مضخة توجيه معزز تئن",
+      "une batterie faible au démarrage": "بطارية ضعيفة عند التشغيل",
+      "un défaut d'allumage au démarrage": "خلل في الاشتعال عند التشغيل",
+      "une prise d'air": "دخول هواء",
+      "un autre bruit anormal": "صوت غير عادي آخر"
     },
     "entretien": {
       "Vidange et filtre à huile": "تغيير الزيت ومصفاته (Vidange)",
@@ -583,7 +594,9 @@
       "Il faut au moins 2 enregistrements de référence": "يلزم تسجيلان مرجعيان على الأقل",
       "État du moteur inconnu": "حالة المحرك غير معروفة",
       "Empreinte complète : recommencez-la pour en enregistrer une nouvelle": "البصمة مكتملة: أعد إنشاءها لتسجيل بصمة جديدة",
-      "Enregistrez d'abord votre moteur quand il va bien (2 prises au moins)": "سجّل أولًا صوت محركك وهو سليم (تسجيلان على الأقل)"
+      "Enregistrez d'abord votre moteur quand il va bien (2 prises au moins)": "سجّل أولًا صوت محركك وهو سليم (تسجيلان على الأقل)",
+      "On entend surtout autre chose que le moteur (rue, vent, paroles) : recommencez plus près du moteur, au calme": "نسمع أساسًا شيئًا غير المحرك (الشارع، الريح، الكلام): أعد التسجيل قرب المحرك وفي هدوء",
+      "Avis général indisponible pour le moment : enregistrez l'empreinte de votre moteur": "الرأي العام غير متاح حاليًا: سجّل بصمة محركك"
     }
   }
 }
