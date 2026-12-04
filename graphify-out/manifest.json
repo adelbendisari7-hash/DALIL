@@ -396,9 +396,9 @@
     "semantic_hash": ""
   },
   "frontend/app/page.tsx": {
-    "mtime": 1796388166.683545,
-    "seen": 1796390927.4410765,
-    "ast_hash": "6bd55fff8a7162eef44cd55df897c4c6",
+    "mtime": 1796392461.2312906,
+    "seen": 1796393044.406251,
+    "ast_hash": "19edb55014f1e90c8d0faf6ae0f469eb",
     "semantic_hash": ""
   },
   "frontend/app/pieces/page.tsx": {
@@ -444,9 +444,9 @@
     "semantic_hash": ""
   },
   "frontend/e2e/parcours.spec.ts": {
-    "mtime": 1796390016.7074935,
-    "seen": 1796390927.4410765,
-    "ast_hash": "026a5f399a34b4c4c440755e7f19688b",
+    "mtime": 1796392828.9514823,
+    "seen": 1796393044.406251,
+    "ast_hash": "1f0d34807168fe0ae9ff96273188db61",
     "semantic_hash": ""
   },
   "frontend/lib/api.ts": {
@@ -462,15 +462,15 @@
     "semantic_hash": ""
   },
   "frontend/messages/ar.json": {
-    "mtime": 1796388202.5344255,
-    "seen": 1796390927.4410765,
-    "ast_hash": "55c52f6dffd4098c09bfb4f656b07714",
+    "mtime": 1796392455.0995443,
+    "seen": 1796393044.406251,
+    "ast_hash": "13e5b2a32b3913ece18beccee4331ddc",
     "semantic_hash": ""
   },
   "frontend/messages/fr.json": {
-    "mtime": 1796388202.509294,
-    "seen": 1796390927.4410765,
-    "ast_hash": "87e2ef397abe16a43dad35425737e009",
+    "mtime": 1796392455.0975337,
+    "seen": 1796393044.406251,
+    "ast_hash": "59de1cbd77d40363b53a541c2d675c51",
     "semantic_hash": ""
   },
   "frontend/next.config.mjs": {
@@ -492,9 +492,9 @@
     "semantic_hash": ""
   },
   "frontend/public/sw.js": {
-    "mtime": 1796319105.698004,
-    "seen": 1796319301.382554,
-    "ast_hash": "73a768eb0ba1e4036cafc037b8e79538",
+    "mtime": 1796392455.1447928,
+    "seen": 1796393044.406251,
+    "ast_hash": "33f0c5d9467d10ee9f066a6edbbde0d3",
     "semantic_hash": ""
   },
   "frontend/tsconfig.json": {
@@ -888,9 +888,9 @@
     "semantic_hash": ""
   },
   "docs/SUIVI.md": {
-    "mtime": 1796390910.4752326,
-    "seen": 1796390927.4422066,
-    "ast_hash": "6daa4090f7da2ef89893af45a9de7911",
+    "mtime": 1796393028.8996594,
+    "seen": 1796393044.406251,
+    "ast_hash": "b9505474f60e677b31f98a6fa1f9fb43",
     "semantic_hash": ""
   },
   "ml/results/20261115-2244-lora-q8.md": {
@@ -1026,9 +1026,9 @@
     "semantic_hash": ""
   },
   "frontend/app/compte/page.tsx": {
-    "mtime": 1796388528.598919,
-    "seen": 1796390927.4410765,
-    "ast_hash": "d97ce05bb09d483586280111ce51ffe6",
+    "mtime": 1796392461.2312906,
+    "seen": 1796393044.406251,
+    "ast_hash": "70530407c95b27543ac81411d7b1f30b",
     "semantic_hash": ""
   },
   "frontend/e2e/compte.spec.ts": {
@@ -2709,6 +2709,12 @@
     "mtime": 1796387833.1620572,
     "seen": 1796390927.4410765,
     "ast_hash": "e003d4b968813f43c51cdb269298903a",
+    "semantic_hash": ""
+  },
+  "frontend/components/InstallApp.tsx": {
+    "mtime": 1796392454.8482778,
+    "seen": 1796393044.406251,
+    "ast_hash": "8022a0b16781ef52b312f30856eb0d4c",
     "semantic_hash": ""
   },
   "frontend/package-lock.json": {

@@ -1032,5 +1032,10 @@
   "geo.what.garages": "mécaniciens",
   "maint.checkAll": "{n} entretiens jamais notés ont dépassé leur intervalle habituel : vérifiez votre carnet, ou notez ceux qui sont faits.",
   "car.status.maint.check": "{n} à vérifier",
-  "home.dtc.open": "J'ai un code défaut (OBD)"
+  "home.dtc.open": "J'ai un code défaut (OBD)",
+  "install.title": "Installer DALIL sur le téléphone",
+  "install.help": "Une icône sur l'écran d'accueil, ouverture en plein écran.",
+  "install.ios": "Touchez Partager, puis « Sur l'écran d'accueil ».",
+  "install.button": "Installer",
+  "install.later": "Plus tard"
 }

@@ -1,7 +1,7 @@
 // Service worker DALIL : application installable (F15) et listes consultables hors ligne.
-const SHELL = "dalil-shell-v3";
+const SHELL = "dalil-shell-v4";
 const DATA = "dalil-data-v1";
-const SHELL_URLS = ["/", "/pieces", "/manifest.webmanifest", "/icon.svg", "/logo-symbole-blanc.svg", "/logo-symbole.svg"];
+const SHELL_URLS = ["/", "/pieces", "/panne", "/manifest.webmanifest", "/icon.svg", "/logo-symbole-blanc.svg", "/logo-symbole.svg"];
 // Listes de référence gardées pour la consultation hors ligne après un premier chargement.
 const CACHEABLE_API = ["/vehicles/", "/parts/categories", "/shops/recommend", "/shops?", "/geo/communes"];
 

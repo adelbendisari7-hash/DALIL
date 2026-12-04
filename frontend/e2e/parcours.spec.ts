@@ -106,6 +106,51 @@ test("le site est installable", async ({ page, request }) => {
   await expect(page.locator('link[rel="manifest"]')).toHaveCount(1);
 });
 
+test("installer DALIL : bouton sur Android, raccourcis, « Plus tard » retenu", async ({ page, request }) => {
+  const manifest = await request.get("/manifest.webmanifest").then((r) => r.json());
+  expect(manifest.id).toBe("/");
+  expect(manifest.shortcuts.map((s: { url: string }) => s.url)).toContain("/panne");
+  await page.goto("/");
+  const card = page.getByRole("region", { name: "Installer DALIL sur le téléphone" });
+  await expect(card).toHaveCount(0);
+  // Le navigateur propose l'installation (Chrome sur Android) : on simule son invite, renvoyée jusqu'à ce que la page l'écoute
+  await expect(async () => {
+    await page.evaluate(() => {
+      const e = new Event("beforeinstallprompt", { cancelable: true }) as Event & Record<string, unknown>;
+      e.prompt = async () => { (window as unknown as { asked: boolean }).asked = true; };
+      e.userChoice = Promise.resolve({ outcome: "dismissed" });
+      window.dispatchEvent(e);
+    });
+    await expect(card).toBeVisible({ timeout: 500 });
+  }).toPass();
+  await card.getByRole("button", { name: "Installer" }).click();
+  expect(await page.evaluate(() => (window as unknown as { asked?: boolean }).asked)).toBe(true);
+  // Invite refusée : le navigateur ne la repropose pas tout de suite, l'encart s'efface
+  await expect(card).toHaveCount(0);
+  // Invite reproposée plus tard : « Plus tard » la cache pour de bon, même après rechargement
+  await page.evaluate(() => {
+    const e = new Event("beforeinstallprompt") as Event & Record<string, unknown>;
+    e.prompt = async () => undefined;
+    e.userChoice = Promise.resolve({ outcome: "dismissed" });
+    window.dispatchEvent(e);
+  });
+  await card.getByRole("button", { name: "Plus tard" }).click();
+  await expect(card).toHaveCount(0);
+  await page.reload();
+  await page.evaluate(() => window.dispatchEvent(new Event("beforeinstallprompt")));
+  await expect(card).toHaveCount(0);
+});
+
+test.describe("installer DALIL sur iPhone", () => {
+  test.use({ userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1" });
+  test("la marche à suivre remplace le bouton", async ({ page }) => {
+    await page.goto("/");
+    const card = page.getByRole("region", { name: "Installer DALIL sur le téléphone" });
+    await expect(card.getByText("Touchez Partager, puis « Sur l'écran d'accueil ».")).toBeVisible();
+    await expect(card.getByRole("button", { name: "Installer" })).toHaveCount(0);
+  });
+});
+
 test("écran de 360 px : aucune page ne déborde en largeur (section 10)", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   const noOverflow = async (what: string) => {

@@ -13,6 +13,7 @@ import WarningLights, { type Light, type LightState, type LitLight } from "@/com
 import { api, ApiError, lastDiagnosis, session, store, type LastDiagnosis, type UserCar, type Vehicle } from "@/lib/api";
 import { t, locale } from "@/lib/i18n";
 import Loading, { LogoMark } from "@/components/Logo";
+import InstallApp from "@/components/InstallApp";
 
 type Due = NonNullable<UserCar["maintenance_items"]>[number];
 function upkeepWhen(x: Due): string {
@@ -358,6 +359,7 @@ export default function Home() {
         <p>{t("home.mechanic")}</p>
         <Link href="/pieces">{t("home.mechanic.link")}</Link>
       </div>
+      <InstallApp />
     </form>
   );
 }

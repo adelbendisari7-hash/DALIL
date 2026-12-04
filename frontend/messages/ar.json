@@ -986,5 +986,10 @@
   "geo.what.garages": "الميكانيكيين",
   "maint.checkAll": "{n} صيانات لم تُسجَّل وتجاوزت مدتها المعتادة: راجع دفتر الصيانة، أو سجّل ما تم منها.",
   "car.status.maint.check": "{n} للتحقق",
-  "home.dtc.open": "لدي رمز عطل (OBD)"
+  "home.dtc.open": "لدي رمز عطل (OBD)",
+  "install.title": "ثبّت DALIL على هاتفك",
+  "install.help": "أيقونة على الشاشة الرئيسية، ويفتح بملء الشاشة.",
+  "install.ios": "اضغط على «مشاركة»، ثم «إضافة إلى الشاشة الرئيسية».",
+  "install.button": "تثبيت",
+  "install.later": "لاحقًا"
 }
