@@ -1137,17 +1137,17 @@ html[lang="ar"] .card-title { font-weight: 700; }
 .cost-table td { font-variant-numeric: tabular-nums; }
 
 /* En panne sur la route : accès depuis l'accueil, numéros d'urgence en gros, étapes de sécurité */
-/* Accès « En panne sur la route » : une ligne comme celles du compte (icône, texte, flèche), sans bande de couleur */
-.roadside-entry { display: flex; align-items: center; gap: 0.75rem; min-height: 64px; padding: 0.75rem 1rem; margin: 0 0 1rem;
-  border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--surface); color: var(--ink);
-  text-decoration: none; box-shadow: var(--shadow-1); transition: background var(--fast) var(--ease); }
-.roadside-entry:hover { background: var(--surface-2); }
-.roadside-entry:active { background: var(--surface-2); }
-.roadside-entry-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px;
-  background: var(--red-bg); color: var(--red); }
-.roadside-entry-text { display: flex; flex-direction: column; gap: 0.125rem; min-width: 0; flex: 1; }
-.roadside-entry-title { font-weight: 600; }
-.roadside-entry-help { font-size: 0.85rem; color: var(--steel); }
+/* Accès « En panne sur la route » : bouton d'urgence plein, rouge, pleine largeur */
+.roadside-entry { display: flex; align-items: center; gap: 0.75rem; min-height: 56px; padding: 0.75rem 1rem; margin: 0 0 1rem;
+  border-radius: var(--radius-m); background: var(--red); color: #fff; text-decoration: none; font-weight: 600;
+  font-size: 1.05rem; box-shadow: var(--shadow-1); transition: background var(--fast) var(--ease), transform var(--fast) var(--ease); }
+.roadside-entry:hover { background: #a82219; }
+.roadside-entry:active { background: #a82219; transform: scale(0.98); }
+.roadside-entry:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.roadside-entry-icon { flex: none; }
+.roadside-entry-title { flex: 1; min-width: 0; }
+.roadside-entry .chev { border-color: #fff; }
+@media (prefers-reduced-motion: reduce) { .roadside-entry:active { transform: none; } }
 .roadside-numbers h2 { margin-top: 0; }
 .roadside-calls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
 .roadside-call { display: flex; flex-direction: column; align-items: center; gap: 0.125rem; min-height: 72px; padding: 0.5rem 0.25rem;

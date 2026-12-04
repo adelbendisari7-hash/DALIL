@@ -859,7 +859,7 @@
   "costs.unpriced": "{n} ligne(s) notée(s) sans prix ne sont pas comptées : ajoutez le prix dans le carnet, les papiers ou les pleins.",
   "costs.empty": "Rien à compter pour l'instant. Notez le prix payé dans le carnet d'entretien, les papiers et les pleins : DALIL fait le bilan de ce que coûte la voiture.",
   "costs.how": "Calculé sur ce que vous avez noté. Entretien : opérations du carnet ; réparations : passages avec une opération libre (pneus, amortisseurs...).",
-  "roadside.entry": "En panne sur la route ?",
+  "roadside.entry": "En panne sur la route",
   "roadside.entry.help": "Mise en sécurité, numéros d'urgence, dépanneurs proches",
   "roadside.title": "En panne sur la route",
   "roadside.lead": "D'abord votre sécurité et celle des passagers, ensuite la voiture.",

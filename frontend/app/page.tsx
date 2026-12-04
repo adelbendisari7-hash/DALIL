@@ -145,18 +145,14 @@ export default function Home() {
     <form className="hero" onSubmit={submit} noValidate>
       <h1>{t("home.title")}</h1>
       <p className="lead">{t("home.lead")}</p>
-      <Link className="roadside-entry" href="/panne">
-        {/* Triangle de présignalisation : le signe que tout conducteur reconnaît pour « en panne sur la route » */}
-        <span className="roadside-entry-icon" aria-hidden>
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
-            <path d="M12 3.5 21.5 20h-19z" />
-            <path d="M12 10v4.5M12 17.2v.3" strokeLinecap="round" />
-          </svg>
-        </span>
-        <span className="roadside-entry-text">
-          <span className="roadside-entry-title">{t("roadside.entry")}</span>
-          <span className="roadside-entry-help">{t("roadside.entry.help")}</span>
-        </span>
+      {/* Accès d'urgence : un vrai bouton rouge, pleine largeur (choix de l'utilisateur, 04/12/2026) */}
+      <Link className="roadside-entry" href="/panne" aria-label={`${t("roadside.entry")} : ${t("roadside.entry.help")}`}>
+        <svg className="roadside-entry-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
+          strokeWidth="2" strokeLinejoin="round" aria-hidden>
+          <path d="M12 3.5 21.5 20h-19z" />
+          <path d="M12 10v4.5M12 17.2v.3" strokeLinecap="round" />
+        </svg>
+        <span className="roadside-entry-title">{t("roadside.entry")}</span>
         <span className="chev" aria-hidden />
       </Link>
       {warming && <p className="notice notice-loading" role="status"><LogoMark spinning />{t("home.warming")}</p>}
