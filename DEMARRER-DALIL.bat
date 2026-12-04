@@ -120,9 +120,16 @@ ping -n 3 127.0.0.1 >nul
 goto wait
 
 :ready
-start "" http://localhost:3000
+rem En ligne (DALIL-EN-LIGNE.bat) : le navigateur ouvre l'adresse publique, rappelee ci-dessous
+if defined TUNNEL_URL (start "" %TUNNEL_URL%) else (start "" http://localhost:3000)
 echo.
 echo  ===== DALIL est lance =====
+if defined TUNNEL_URL (
+  echo.
+  echo   ADRESSE EN LIGNE ^(telephone, meme en 4G ; copiee^) : %TUNNEL_URL%
+  echo %TUNNEL_URL%| clip
+  echo.
+)
 echo   Site           : http://localhost:3000
 echo   API (doc)      : http://localhost:8000/docs
 echo   Administrateur : connectez-vous avec le %ADMIN_PHONE%
