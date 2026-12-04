@@ -31,7 +31,7 @@
 - [x] Script de durcissement du serveur prêt (`deploy/durcir-serveur.sh`, avec la programmation des sauvegardes).
 - [x] Version des modèles figée automatiquement (`preparer_space.py` -> `DALIL_MODELS_REVISION`).
 - [x] Double authentification exigée pour l'administration pendant le lancement en ligne (`DALIL-EN-LIGNE.bat`).
-- [x] Intégration continue vérifiée : tâches backend, site et images vertes ; tâche `securite` verte au dernier envoi.
+- [x] Intégration continue vérifiée : les quatre tâches (backend, site, images, sécurité) vertes sur GitHub à l'envoi `54e651a`, après ajout de `fakeredis` et passage de `.gitleaks.toml` à la syntaxe `[allowlist]`.
 
 ### Avant la mise en ligne (bloquant)
 
@@ -42,7 +42,7 @@
 - [ ] **Domaine derrière Cloudflare** (offre gratuite) pour absorber un DDoS. Régler ensuite `DALIL_PROXY_IP_HEADER=cf-connecting-ip`, sinon les limites par adresse comptent tous les clients comme un seul.
 - [ ] **SPF, DKIM et DMARC** (`v=DMARC1; p=reject`) à l'achat du domaine.
 - [ ] **GitHub, Settings > Code security** : cocher « Dependabot alerts » et « Dependabot security updates » (le fichier de configuration est prêt, mais ces deux cases ne se cochent qu'à la main).
-- [ ] **Alerte gitleaks du 04/12/2026** (envoi `2c2176c`, exécution 47365335202) : ouvrir le résumé de la tâche « securite » sur GitHub (Actions) et vérifier ce qui a été signalé. Ce sont très probablement les clés inventées des tests, désormais tolérées par `.gitleaks.toml`. Si c'est un vrai secret, le changer tout de suite. Le contrôle local n'a pas pu tourner : le lancement du programme gitleaks téléchargé a été refusé sur ce PC.
+- [ ] **Alerte gitleaks du 04/12/2026** (envoi `2c2176c`, exécution 47365335202) : ouvrir le résumé de la tâche « securite » sur GitHub (Actions) et vérifier ce qui a été signalé. Ce sont très probablement les clés inventées des tests, désormais tolérées par `.gitleaks.toml` (l'exécution verte suivante ne le prouve pas : elle ne relit que les nouveaux envois). Si c'est un vrai secret, le changer tout de suite. Le contrôle local n'a pas pu tourner : le lancement du programme gitleaks téléchargé a été refusé sur ce PC.
 - [ ] **Analyse dynamique OWASP ZAP** (mode « baseline ») contre une copie en ligne, puis correction de ce qu'elle trouve. Impossible depuis ce PC pour l'instant : ni Docker, ni autorisation de lancer un programme téléchargé.
 - [ ] **Test d'intrusion par une personne extérieure** à l'équipe, avant le vrai lancement.
 - [ ] **Déclaration à l'ANPDP** (loi 18-07), déjà dans `docs/plan-mise-en-ligne.md` : y décrire les mesures de ce document.
