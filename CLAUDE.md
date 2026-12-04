@@ -43,6 +43,7 @@ Cahier des charges complet : `docs/cahier-des-charges.md` (le relire pour toute 
 - Modèle général des sons (facultatif, `ml/artifacts/sons/sons_onnx/`) : carnet Kaggle `06b_sons_A` (méthode A retenue) puis `backend/.venv/Scripts/python ml/audio/exporter_sons_onnx.py` (assemble l'ONNX et le contrôle contre Kaggle ; demande le paquet `onnx`).
 - Ajouter une source de données : skill de projet `ajouter-source-donnees` (`.claude/skills/`).
 - DALIL en ligne depuis le PC (tunnel Cloudflare gratuit, adresse https qui change à chaque lancement, données fictives) : `DALIL-EN-LIGNE.bat`.
+- Application Android (Capacitor, `mobile/`, notice `mobile/README.md`) : `cd mobile && npm run apk` -> `DALIL-essai.apk` (adresse demandée au premier lancement) ; version à adresse fixe : `DALIL_APP_URL=https://... npm run apk`. Java 21 et SDK Android dans `%USERPROFILE%\Android` ; icônes : `node scripts/icones-android.mjs`.
 - Tout : `docker compose up --build`.
 
 ## Carte du code

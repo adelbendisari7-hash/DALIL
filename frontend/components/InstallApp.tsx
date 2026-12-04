@@ -7,9 +7,10 @@ type InstallPrompt = Event & { prompt: () => Promise<void>; userChoice: Promise<
 
 const LATER = "dalil-install-later";
 
-/** Déjà ouvert comme une application (écran d'accueil) : rien à proposer. */
+/** Déjà ouvert comme une application (écran d'accueil, ou application DALIL des stores) : rien à proposer. */
 function installed(): boolean {
-  return window.matchMedia("(display-mode: standalone)").matches
+  return /DALIL-App/.test(navigator.userAgent)
+    || window.matchMedia("(display-mode: standalone)").matches
     || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 }
 

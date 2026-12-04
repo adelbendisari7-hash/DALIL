@@ -141,6 +141,15 @@ test("installer DALIL : bouton sur Android, raccourcis, « Plus tard » retenu",
   await expect(card).toHaveCount(0);
 });
 
+test.describe("dans l'application DALIL (Play Store, App Store)", () => {
+  test.use({ userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 DALIL-App" });
+  test("rien à installer : l'encart n'apparaît pas", async ({ page }) => {
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    await expect(page.getByRole("region", { name: "Installer DALIL sur le téléphone" })).toHaveCount(0);
+  });
+});
+
 test.describe("installer DALIL sur iPhone", () => {
   test.use({ userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1" });
   test("la marche à suivre remplace le bouton", async ({ page }) => {

@@ -1,0 +1,19 @@
+{
+  "name": "dalil-mobile",
+  "private": true,
+  "type": "module",
+  "description": "Application Android et iPhone de DALIL : le site emballé avec Capacitor (adresse du serveur dans capacitor.config.ts)",
+  "scripts": {
+    "sync": "cap sync",
+    "apk": "node scripts/apk.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.0.0",
+    "typescript": "^7.0.2"
+  }
+}
