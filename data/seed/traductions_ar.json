@@ -249,7 +249,12 @@
       "Voyant moteur qui clignote : le moteur a des ratés. Réduisez l'allure et faites vérifier sans attendre : continuer à rouler peut détruire le catalyseur.": "ضوء المحرك يومض: المحرك به خلل في الاشتعال. خفّف السرعة وافحصه دون انتظار: مواصلة السير قد تتلف المحفّز.",
       "Huile : arrêtez-vous dès que possible et coupez le moteur. Rouler sans pression d'huile peut casser le moteur en quelques minutes.": "الزيت: توقف في أقرب وقت وأطفئ المحرك. السير دون ضغط زيت قد يكسر المحرك في بضع دقائق.",
       "Température : arrêtez-vous et coupez le moteur. N'ouvrez pas le bouchon du radiateur moteur chaud.": "الحرارة: توقف وأطفئ المحرك. لا تفتح غطاء المبرّد والمحرك ساخن.",
-      "Freins : ne roulez pas, le freinage peut lâcher. Vérifiez que le frein à main est bien desserré, sinon faites remorquer.": "الفرامل: لا تسر، قد تتعطل الفرملة. تأكد أن فرامل اليد محررة جيدًا، وإلا فاطلب سيارة جر."
+      "Freins : ne roulez pas, le freinage peut lâcher. Vérifiez que le frein à main est bien desserré, sinon faites remorquer.": "الفرامل: لا تسر، قد تتعطل الفرملة. تأكد أن فرامل اليد محررة جيدًا، وإلا فاطلب سيارة جر.",
+      "Grondement ou vibrations plus forts : échappement, supports moteur, roulement.": "هدير أو اهتزازات أقوى: العادم، حوامل المحرك، المحامل.",
+      "Bruit sourd ou cognement plus marqué dans le moteur : à faire écouter par un mécanicien.": "صوت مكتوم أو طرق أوضح في المحرك: اعرضه على ميكانيكي ليستمع إليه.",
+      "Claquements ou cliquetis plus marqués : poussoirs, injecteurs, cliquetis d'allumage.": "طقطقة أو قرقعة أوضح: الدافعات، البخاخات، طرق الاشتعال.",
+      "Son aigu nouveau (sifflement, couinement) : courroie d'accessoires, galet tendeur, turbo.": "صوت حاد جديد (صفير أو صرير): سير الملحقات، البكرة الشادة، التوربو.",
+      "Moteur moins régulier qu'à l'habitude (à-coups, ratés) : allumage, injection ou prise d'air.": "المحرك أقل انتظامًا من المعتاد (ارتجاج أو تقطع): الاشتعال، الحقن أو دخول هواء."
     },
     "entretien": {
       "Vidange et filtre à huile": "تغيير الزيت ومصفاته (Vidange)",
@@ -569,7 +574,16 @@
       "Durée de 1 à 48 heures": "مدة من 1 إلى 48 ساعة",
       "Vous avez déjà demandé de mettre cette pièce de côté": "سبق أن طلبت حجز هذه القطعة",
       "Aucun téléphone abonné aux notifications sur ce compte": "لا يوجد هاتف مشترك في الإشعارات على هذا الحساب",
-      "Les notifications ne sont pas encore disponibles": "الإشعارات غير متاحة بعد"
+      "Les notifications ne sont pas encore disponibles": "الإشعارات غير متاحة بعد",
+      "Enregistrement illisible (format WAV attendu)": "تسجيل غير مقروء (يُنتظر ملف بصيغة WAV)",
+      "Enregistrement trop court : au moins 8 secondes": "التسجيل قصير جدًا: 8 ثوانٍ على الأقل",
+      "Enregistrement trop long : 40 secondes au plus": "التسجيل طويل جدًا: 40 ثانية كحد أقصى",
+      "Enregistrement trop silencieux : rapprochez le téléphone du moteur": "التسجيل هادئ جدًا: قرّب الهاتف من المحرك",
+      "Son saturé : éloignez un peu le téléphone du moteur": "الصوت مشبع: أبعد الهاتف قليلًا عن المحرك",
+      "Il faut au moins 2 enregistrements de référence": "يلزم تسجيلان مرجعيان على الأقل",
+      "État du moteur inconnu": "حالة المحرك غير معروفة",
+      "Empreinte complète : recommencez-la pour en enregistrer une nouvelle": "البصمة مكتملة: أعد إنشاءها لتسجيل بصمة جديدة",
+      "Enregistrez d'abord votre moteur quand il va bien (2 prises au moins)": "سجّل أولًا صوت محركك وهو سليم (تسجيلان على الأقل)"
     }
   }
 }

@@ -1200,3 +1200,24 @@ html[lang="ar"] .card-title { font-weight: 700; }
 .notice-loading { display: flex; align-items: center; gap: 0.75rem; }
 .notice-loading .logo-mark { width: 18px; height: 24px; flex: none; }
 .submit-zone .loading { padding: 1rem 0 0; }
+
+/* Son du moteur (components/EngineSound.tsx) */
+.engine-sound h4 { margin: 0 0 0.25rem; }
+.sound-steps { margin: 0.5rem 0 1rem; padding-inline-start: 1.25rem; color: var(--ink-2); font-size: var(--step--1); }
+.sound-steps li + li { margin-top: 0.25rem; }
+.sound-rec { display: flex; align-items: center; gap: 0.75rem; font-weight: 600; padding: 0.75rem 0; }
+.rec-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--red); animation: rec-blink 1s infinite; }
+@keyframes rec-blink { 50% { opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) { .rec-dot { animation: none; } }
+.rec-level { flex: 1; height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.rec-level span { display: block; height: 100%; background: var(--green); transition: width 0.2s; }
+.sound-ready { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.sound-ready .ok { flex-basis: 100%; margin: 0; }
+.sound-result { margin: 1rem 0; padding: 0.75rem 1rem; border-radius: var(--radius-m); border: 1px solid var(--line); }
+.sound-result.is-normal { background: var(--green-bg); border-color: transparent; }
+.sound-result.is-a_surveiller, .sound-result.is-different { background: var(--red-bg); border-color: transparent; }
+.sound-verdict { font-weight: 700; margin: 0 0 0.25rem; }
+.sound-result.is-normal .sound-verdict { color: var(--green); }
+.sound-result.is-different .sound-verdict { color: var(--red); }
+.sound-result ul { margin: 0.25rem 0; padding-inline-start: 1.25rem; }
+.sound-history { margin: 0.5rem 0; font-size: var(--step--1); }

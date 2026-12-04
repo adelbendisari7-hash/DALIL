@@ -171,6 +171,32 @@ class FuelFill(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
+class VehicleSoundProfile(Base):
+    """Empreinte sonore d'une voiture quand elle va bien (migration 0025), par état (« ralenti » ou « accelere ») :
+    empreintes des prises de référence et empreinte moyenne. Aucun enregistrement n'est gardé (services/engine_sound.py)."""
+    __tablename__ = "vehicle_sound_profiles"
+    __table_args__ = (UniqueConstraint("user_vehicle_id", "state", name="uq_sound_profile_vehicle_state"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_vehicle_id: Mapped[int] = mapped_column(ForeignKey("user_vehicles.id", ondelete="CASCADE"), index=True)
+    state: Mapped[str] = mapped_column(String(12))
+    takes: Mapped[list] = mapped_column(JSON, default=list)
+    profile: Mapped[dict | None] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class VehicleSoundCheck(Base):
+    """Comparaison d'une nouvelle prise à l'empreinte de référence : score, verdict et zones qui ont changé."""
+    __tablename__ = "vehicle_sound_checks"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_vehicle_id: Mapped[int] = mapped_column(ForeignKey("user_vehicles.id", ondelete="CASCADE"), index=True)
+    state: Mapped[str] = mapped_column(String(12))
+    score: Mapped[float] = mapped_column(Float)
+    verdict: Mapped[str] = mapped_column(String(16))
+    details: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
 class MaintenanceRecord(Base):
     """Opération d'entretien notée par le client pour une de ses voitures (« vidange faite à 85 000 km le
     12/11/2026 »). Date et kilométrage recopiés du passage, pour le calcul des échéances."""

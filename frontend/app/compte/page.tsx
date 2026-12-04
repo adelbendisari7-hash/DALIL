@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import Expenses from "@/components/Expenses";
 import Fuel, { lPer100 } from "@/components/Fuel";
+import EngineSound from "@/components/EngineSound";
 import Maintenance from "@/components/Maintenance";
 import Papers from "@/components/Papers";
 import PriceWatches from "@/components/PriceWatches";
@@ -257,7 +258,7 @@ function CarForm({ car, onDone, onCancel }: { car: UserCar | null; onDone: () =>
   );
 }
 
-type Panel = "maint" | "papers" | "recalls" | "fuel" | "costs" | "sell";
+type Panel = "maint" | "papers" | "recalls" | "fuel" | "costs" | "sound" | "sell";
 type Level = "alert" | "warn" | "ok" | "none";
 
 /** État de chaque témoin d'une voiture, lu dans les données déjà renvoyées par /me/vehicles. */
@@ -331,6 +332,7 @@ function CarDash({ c, open, setOpen, onEdit, onRemove, reload }: {
           {open === "recalls" && <Recalls car={c} />}
           {open === "fuel" && <Fuel car={c} onChange={reload} />}
           {open === "costs" && <Expenses car={c} />}
+          {open === "sound" && <EngineSound car={c} />}
           {open === "sell" && <TransferPanel car={c} />}
         </div>
       )}
@@ -338,6 +340,9 @@ function CarDash({ c, open, setOpen, onEdit, onRemove, reload }: {
         <button type="button" className="link-btn" onClick={onEdit}>{t("account.cars.edit")}</button>
         <button type="button" className="link-btn" aria-expanded={open === "costs"} aria-controls={panelId} onClick={() => toggle("costs")}>
           {t("costs.button")}
+        </button>
+        <button type="button" className="link-btn" aria-expanded={open === "sound"} aria-controls={panelId} onClick={() => toggle("sound")}>
+          {t("sound.button")}
         </button>
         <button type="button" className="link-btn" aria-expanded={open === "sell"} aria-controls={panelId} onClick={() => toggle("sell")}>
           {t("transfer.button")}

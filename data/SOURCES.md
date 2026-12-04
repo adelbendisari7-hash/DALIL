@@ -33,6 +33,29 @@ avec sa licence. `knowledge_chunks.license` est obligatoire en base.
 
 Pipeline complet, rejouable : `python data/pipeline/run.py all` (voir `data/processed/report.md`).
 
+## Sons de moteurs et de bruits (04/12/2026)
+
+Téléchargés par `python ml/audio/telecharger_sons.py` dans `data/raw/audio/` (hors git), rassemblés par
+`python ml/audio/assembler_sons.py` (`data/processed/sons/`, hors git). Téléchargement de toutes les sources décidé par
+l'utilisateur le 04/12/2026. **Usage interne** = entraînement et mesures seulement, jamais republié ni livré avec DALIL.
+
+| Source | Contenu | Licence | Usage |
+| --- | --- | --- | --- |
+| Revix Engine Knock (Kaggle `arindaemmanuel/revix-engine-knock-complete-dataset`) | 1 199 sons, moteurs sains et cliquetis **ajouté artificiellement** | Apache 2.0 | libre (entraînement seulement) |
+| AI Mechanic (Kaggle `eoinedge/...`) | Un moteur BMW : normal, prise d'air, bouchon d'huile ouvert, bruit de fond | Apache 2.0 | libre |
+| Car Diagnostics (Kaggle `malakragaie/car-diagnostics-dataset`) | ~1 400 sons : freins, ralenti (huile, direction, courroie), démarrage (allumage, batterie) | **inconnue** (YouTube, Pond5) | interne |
+| Moteurs au téléphone (Hugging Face `RashmiKarunarathne/MyDataSet`) | 321 sons : sain, ratés, courroie, poussoirs | **aucune** | interne |
+| Jeu « villes inclusives » (GitHub `amrrashed/...`) | ~30 pannes variées (un enregistrement chacune) et bruits de rue | **aucune** (YouTube) | interne (test seulement) |
+| FSD50K (Hugging Face `Fhrozen/FSD50k`, catégories utiles) | 4 475 extraits : moteur, ralenti, démarrage, voiture, vent, paroles, circulation | CC0 / CC BY / CC BY-NC selon le son | interne |
+| ESC-50 (GitHub `karolpiczak/ESC-50`) | 2 000 sons courants dont 40 « moteur » | CC BY-NC | interne |
+| UrbanSound8K (Zenodo 1203745), classes moteur au ralenti et bruits de rue | | CC BY-NC 4.0 | interne |
+| AudioSet (Google ; extraits YouTube de 10 s) | cliquetis moteur, ralenti, démarrage, accélération, couinement, cliquetis | étiquettes CC BY 4.0 ; son YouTube | interne |
+| DCASE 2020 tâche 2, voiture miniature (Zenodo 3678171) | normal / anormal sur banc | CC BY-NC-SA 4.0 | interne (méthode seulement) |
+| Roulements SUBF, roulements Ottawa (Kaggle) | défauts de roulements sur banc électrique | CC BY-NC-SA / CC0 | téléchargés, non utilisés (trop loin d'une voiture) |
+
+Non téléchargés : OtoMobile (Northwestern, accès sur demande, à envoyer par l'utilisateur), Freesound (clé d'accès
+à créer par l'utilisateur).
+
 ## Sources exclues
 
 - **Reddit** (r/AskAMechanic interdit l'usage pour l'IA).
