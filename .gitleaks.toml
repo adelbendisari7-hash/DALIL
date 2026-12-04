@@ -7,8 +7,8 @@ title = "DALIL"
 [extend]
 useDefault = true
 
-[[allowlists]]
-description = "Tests (valeurs inventées) et graphe généré"
+[allowlist]
+description = "Tests (valeurs inventées) et graphe généré (syntaxe [allowlist] : comprise par toutes les versions de gitleaks)"
 paths = [
   '''^backend/tests/''',
   '''^frontend/e2e/''',
