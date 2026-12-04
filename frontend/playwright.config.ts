@@ -24,7 +24,9 @@ export default defineConfig({
       cwd: "../backend",
       url: `http://localhost:${API_PORT}/health`,
       env: { DALIL_DATABASE_URL: E2E_DB, DALIL_ADMIN_PHONES: "0550000099", DALIL_OTP_RATE_PER_MINUTE: "100", DALIL_LOGIN_RATE_PER_MINUTE: "200", DALIL_GEOCODER_URL: "", DALIL_MEDIA_DIR: "e2e-media",
-             DALIL_OTP_TEST_CODE: OTP, DALIL_SMS_PROVIDER: "console" },
+             DALIL_OTP_TEST_CODE: OTP, DALIL_SMS_PROVIDER: "console",
+             // Micro simulé = un bip, pas un moteur : le modèle des sons le refuserait (il est testé côté serveur)
+             DALIL_SOUND_MODEL_PATH: "e2e-pas-de-modele-sons" },
       reuseExistingServer: false,
       timeout: 120_000,
     },

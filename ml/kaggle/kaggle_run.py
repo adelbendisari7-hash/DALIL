@@ -52,6 +52,8 @@ NOTEBOOKS = {
                        "datasets": [ADAPTER_SLUG]},
     "06_sons": {"slug": "dalil-06-sons", "outputs": ["sons_onnx.zip", "sons-resultats.json"], "base": SONS_SLUG,
                 "datasets": ["dalil-sons-manifeste"]},
+    "06b_sons_A": {"slug": "dalil-06b-sons-a", "outputs": ["sons_tetes_A.json", "sons-resultats-A.json"],
+                   "base": SONS_SLUG, "datasets": ["dalil-sons-manifeste"]},
     "05_vecteurs": {"slug": "dalil-05-vecteurs", "outputs": ["chunk_vectors.npy", "chunk_ids.json", "check_queries.json", "*.zip"]},
 }
 # Ce qui part sur Kaggle : le code et les données traitées, jamais les données brutes ni les environnements.

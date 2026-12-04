@@ -16,6 +16,7 @@ os.environ["DALIL_VECTORS_PATH"] = str(_tmp.parent / "vecteurs")
 os.environ["DALIL_WARMUP"] = "false"
 os.environ["DALIL_MEDIA_DIR"] = str(_tmp.parent / "media")   # photos des tests, jamais dans data/uploads
 os.environ["DALIL_GEOCODER_URL"] = ""   # jamais de requête vers Nominatim pendant les tests
+os.environ["DALIL_SOUND_MODEL_PATH"] = str(_tmp.parent / "pas_de_modele_sons")   # modèle des sons : seulement dans son test
 # Cache de l'index des mots-clés : dans le dossier temporaire des tests, jamais dans data/processed.
 os.environ["DALIL_INDEX_CACHE_DIR"] = str(_tmp.parent / "index_cache")
 

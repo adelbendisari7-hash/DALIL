@@ -728,6 +728,43 @@ print("export", os.listdir(exp))'''),
 ]
 
 
+# 04/12/2026 : le carnet 06 a retenu la méthode A (AST figé) mais son export ONNX a échoué (GELU remplacé par un noyau
+# CUDA du Hub, introuvable sur CPU). 06b refait la méthode A seule, plus vite (spectrogrammes sur 4 processus), et sort
+# les têtes (normalisation + régressions) en JSON : `python ml/audio/exporter_sons_onnx.py` assemble l'ONNX ici.
+_SPECTRO_PARALLELE = NB_SONS[3][1].replace(
+    '''for i in range(0, len(rows), 64):
+    b = rows[i:i + 64]
+    FEAT[i:i + len(b)] = fe([read(r["clip_id"]) for r in b], sampling_rate=16000, return_tensors="np")["input_values"]''',
+    '''from multiprocessing import Pool
+def _spectro(i):
+    b = rows[i:i + 64]
+    return i, fe([read(r["clip_id"]) for r in b], sampling_rate=16000, return_tensors="np")["input_values"].astype(np.float16)
+with Pool(os.cpu_count() or 2) as pool:
+    for i, f in pool.imap_unordered(_spectro, range(0, len(rows), 64)):
+        FEAT[i:i + len(f)] = f''')
+assert _SPECTRO_PARALLELE != NB_SONS[3][1]
+NB_SONS_A = [
+    ("md", "# DALIL : sons de moteurs, méthode A seule (04/12/2026)\n\nMêmes données, mêmes mesures que `06_sons` ; la "
+           "méthode A (AST figé + régressions logistiques) y a été retenue sur `val`. Sorties : `sons_tetes_A.json` "
+           "(normalisation et coefficients des trois régressions) et `sons-resultats-A.json`."),
+    NB_SONS[1], NB_SONS[2], ("code", _SPECTRO_PARALLELE), NB_SONS[4],
+    ("code", '''def tete(m):
+    sc, lr = m.named_steps["standardscaler"], m.named_steps["logisticregression"]
+    return {"mean": sc.mean_.tolist(), "scale": sc.scale_.tolist(), "coef": lr.coef_.tolist(),
+            "intercept": lr.intercept_.tolist(), "classes": [int(c) for c in lr.classes_], "C": float(lr.C)}
+res = {"types": TYPES, "extraits": len(rows), "val": resA_val, "test": metrics(*proba_A(IDX["test"]), IDX["test"])}
+json.dump(res, open(f"{OUT}/sons-resultats-A.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+# Contrôle de l'export : 8 extraits de test et leurs probabilités, que l'ONNX assemblé doit retrouver
+chk = IDX["test"][real[IDX["test"]]][:8]
+pm, pa, pt = proba_A(chk)
+json.dump({"types": TYPES, "model_id": MODEL_ID, "pooling": "mean_last_hidden_state",
+           "moteur": tete(mA_mot), "anomalie": tete(mA_anom), "type": tete(mA_typ),
+           "controle": {"clip_id": [rows[i]["clip_id"] for i in chk], "moteur": pm[chk].tolist(),
+                        "anomalie": pa[chk].tolist(), "type": pt[chk].tolist()}},
+          open(f"{OUT}/sons_tetes_A.json", "w", encoding="utf-8"))
+print(json.dumps(res, ensure_ascii=False, indent=1))'''),
+]
+
 NOTEBOOKS = {
     "01_traduction": NB_TRANSLATE,
     "02_encodeur_fr": encoder("fr"),          # variante B sur textes traduits (après le carnet 01)
@@ -743,6 +780,7 @@ NOTEBOOKS = {
     "04_fusion_gguf": NB_FUSION,   # reprise après le 03 : évaluation, fusion, GGUF
     "05_vecteurs": NB_VECTEURS,    # étape 8 : vecteurs de recherche + modèle de reclassement
     "06_sons": NB_SONS,            # 04/12/2026 : sons de moteurs (jeu « dalil-sons »)
+    "06b_sons_A": NB_SONS_A,       # méthode A seule, têtes en JSON (ONNX assemblé par ml/audio/exporter_sons_onnx.py)
 }
 
 

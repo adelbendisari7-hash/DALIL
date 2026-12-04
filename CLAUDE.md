@@ -39,6 +39,7 @@ Cahier des charges complet : `docs/cahier-des-charges.md` (le relire pour toute 
 - Logo décliné (icônes, favicon, icônes masquables Android, iPhone, badge des notifications, aperçu des liens `og.png`) : `cd frontend && node scripts/icones.mjs` (à relancer si les SVG de `public/` changent) ; logo animé des chargements : `components/Logo.tsx`.
 - Pipeline de données (étape 6) : `python data/pipeline/run.py all` (collecte, chargement, rapport ; `--sources`, `--limit`, `--refresh`) ; traduction : `run.py translate` sur Kaggle (`ml/kaggle/README.md`) ; tests : `cd backend && .venv/Scripts/python -m pytest -q ../data/pipeline/tests`.
 - Sons de moteurs : `python ml/audio/telecharger_sons.py` (rejouable, `data/raw/audio/`, hors git) puis `python ml/audio/assembler_sons.py` (`data/processed/sons/` : extraits de 5 s, manifeste, découpage par fichier d'origine) ; licences dans `data/SOURCES.md` (usage interne).
+- Modèle général des sons (facultatif, `ml/artifacts/sons/sons_onnx/`) : carnet Kaggle `06b_sons_A` (méthode A retenue) puis `backend/.venv/Scripts/python ml/audio/exporter_sons_onnx.py` (assemble l'ONNX et le contrôle contre Kaggle ; demande le paquet `onnx`).
 - Ajouter une source de données : skill de projet `ajouter-source-donnees` (`.claude/skills/`).
 - Tout : `docker compose up --build`.
 

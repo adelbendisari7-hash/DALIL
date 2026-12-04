@@ -138,3 +138,27 @@ def test_modele_general_par_l_api(client, db, monkeypatch):
     assert r["verdict"] != "normal" and r["ressemble"][0]["type"] == "courroie" and r["general"]["anomalie"] == 0.8
     assert "ressemble" not in up("check", moteur(9)).json()          # son inchangé : pas d'avis de ressemblance
     assert up("listen", moteur(1)).json()["verdict"] == "inhabituel"
+
+
+def test_vrai_modele_general_si_installe(monkeypatch):
+    """Le vrai modèle (ml/artifacts/sons/sons_onnx, hors git) : se charge et répond sur une prise de 15 s.
+    Sauté là où il n'est pas installé (les autres tests ne le chargent jamais : DALIL_SOUND_MODEL_PATH dans conftest)."""
+    import types
+    from pathlib import Path
+
+    import pytest
+
+    from app.services import engine_sound_model as esm
+
+    folder = Path(__file__).resolve().parents[2] / "ml" / "artifacts" / "sons" / "sons_onnx"
+    if not (folder / "model.onnx").exists():
+        pytest.skip("modèle des sons non installé")
+    pytest.importorskip("onnxruntime")
+    pytest.importorskip("transformers")
+    monkeypatch.setattr(esm, "get_settings", lambda: types.SimpleNamespace(sound_model_path=str(folder)))
+    monkeypatch.setattr(esm, "_STATE", {})
+    assert esm.available()
+    g = esm.analyse(es.signal(moteur(7, dur=15)))
+    assert g["extraits"] == 3 and g["version"]
+    assert 0 <= g["moteur"] <= 1 and 0 <= g["anomalie"] <= g["anomalie_max"] <= 1
+    assert len(g["types"]) == 3 and abs(sum(t["p"] for t in g["types"])) <= 1.01

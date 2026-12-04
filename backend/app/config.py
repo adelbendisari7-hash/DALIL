@@ -48,7 +48,7 @@ class Settings(BaseSettings):
     model_version: str = "baseline-tfidf-lr-v0"
     # Son du moteur : modèle général facultatif (carnet Kaggle 06_sons) ; absent -> empreinte seule
     sound_model_path: str = str(REPO_ROOT / "ml" / "artifacts" / "sons" / "sons_onnx")
-    sound_engine_min: float = 0.3        # sous ce seuil, la prise est refusée : on n'entend pas assez le moteur
+    sound_engine_min: float = 0.15       # sous ce seuil, la prise est refusée (vrais extraits : 2 % des moteurs en panne refusés à 0,15, 6 % à 0,3)
     sound_anomaly_threshold: float = 0.5
 
     # Recherche : "keyword" (TF-IDF, sans modèle à charger) ou "hybrid" (mots-clés + vecteurs Qwen3-Embedding,
