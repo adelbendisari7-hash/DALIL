@@ -5,7 +5,7 @@ jobs:
   backend:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - name: Base PostgreSQL + PostGIS + pgvector
@@ -28,7 +28,7 @@ jobs:
   frontend:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - uses: actions/setup-node@v4
@@ -45,7 +45,7 @@ jobs:
     # valide : sans ce contrôle, une erreur ne se verrait que le jour de la mise en ligne.
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Image de l'API (avec torch CPU et transformers)
         run: docker build --build-arg WITH_ML=1 -t dalil-api backend
       - name: Les modèles s'importent dans l'image
@@ -68,7 +68,7 @@ jobs:
     # Contrôles de sécurité (docs/securite.md) : failles connues des dépendances, analyse du code, secrets dans git.
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { fetch-depth: 0 }   # tout l'historique, pour y chercher des secrets
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
