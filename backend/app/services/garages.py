@@ -95,9 +95,7 @@ def recommend(db: Session, category_id: int | None, lat: float | None, lng: floa
         reasons = []
         if why:
             reasons.append(f"spécialité : {why.lower()}")
-        if dist is not None:
-            reasons.append(f"à {dist:.1f} km".replace(".", ","))
-        if opened:
+        if opened:     # la distance est affichée à part, en gras (audit du texte du 04/12/2026)
             reasons.append("ouvert maintenant")
         out.append({**shop_out(g, full=False), "score": round(score, 3), "reasons": reasons,
                     "distance_km": round(dist, 2) if dist is not None else None,

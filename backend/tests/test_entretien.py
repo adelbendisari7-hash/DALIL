@@ -38,6 +38,9 @@ def test_carburant_et_sans_historique(client, db):
     plan = _plan(client, h, cid)
     assert "filtre-carburant" in plan and "bougies" not in plan          # diesel : pas de bougies d'allumage
     assert plan["distribution"]["status"] == "check"                      # 95 000 km, rien de noté : à vérifier
+    # Le témoin de la liste des voitures compte ces entretiens « à vérifier » (il disait « rien à prévoir »)
+    car = client.get(f"{API}/me/vehicles", headers=h).json()[0]
+    assert car["maintenance_check"] == sum(1 for x in plan.values() if x["status"] == "check") > 0
     h2, cid2 = _car(client, db, "0695000002", 4000, fuel="essence", plate="20002-115-31")
     plan2 = _plan(client, h2, cid2)
     assert "bougies" in plan2 and "filtre-carburant" not in plan2

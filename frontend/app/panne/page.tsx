@@ -80,7 +80,9 @@ export default function Roadside() {
 
   useEffect(() => {
     const q = me ? `?lat=${me[0]}&lng=${me[1]}` : "";
-    api<Data>(`/roadside${q}`).then(setData).catch(() => setError(t("common.error")));
+    let current = true;   // réponse périmée (demandée avant la position) ignorée
+    api<Data>(`/roadside${q}`).then((d) => { if (current) setData(d); }).catch(() => { if (current) setError(t("common.error")); });
+    return () => { current = false; };
   }, [me]);
 
   async function share() {

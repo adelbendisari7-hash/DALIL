@@ -37,8 +37,12 @@ def vehicle_label(v: UserVehicle) -> str:
 def vehicle_out(v: UserVehicle, db: Session | None = None) -> dict:
     extra = {}
     if db is not None:
-        due = maintenance.due_items(db, v)
+        sched = maintenance.schedule(db, v)
+        due = [{k: x[k] for k in ("item", "name", "status", "km_left", "days_left")} for x in sched
+               if x["status"] in ("due", "soon")]
+        # Jamais noté et intervalle dépassé : le témoin « Entretien » dit « à vérifier » (audit du 04/12/2026)
         extra = {"maintenance_due": len(due), "maintenance_items": due,
+                 "maintenance_check": sum(1 for x in sched if x["status"] == "check"),
                  "papers": vehicle_papers.current(db, v), "papers_alerts": vehicle_papers.alerts(db, v),
                  "recalls_count": len(recalls.for_car(db, v)), "fuel": fuel.status(db, v)}
     return {**extra, "id": v.id, "plate": format_plate(v.plate), "variant_id": v.variant_id, "year": v.year, "label": v.label,

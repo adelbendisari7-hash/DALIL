@@ -221,7 +221,8 @@ function ShopAdmin({ shop, onChange }: { shop: Shop; onChange: () => void }) {
     <div>
       <ShopStatus shop={shop} onChange={onChange} canEdit={can("profile")} />
       {!manager && <p className="help">{t("team.youAreEmployee")}</p>}
-      {can("stats") && <ShopWeekly shopId={shop.id} go={(k) => { if (tabs.includes(k)) setTab(k); }} />}
+      {/* « Votre semaine » : pas dans l'onglet Statistiques, qui montre déjà les mêmes chiffres sur 30 jours */}
+      {can("stats") && tab !== "stats" && <ShopWeekly shopId={shop.id} go={(k) => { if (tabs.includes(k)) setTab(k); }} />}
       <div className="tabs" role="tablist">
         {tabs.map((k) => (
           <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>

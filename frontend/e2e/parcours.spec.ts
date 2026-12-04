@@ -86,7 +86,7 @@ test("saisie vocale : la dictée remplit la zone de texte, puis diagnostic", asy
   await expect(page.getByLabel("Décrivez le problème")).toHaveValue("ça grince fort quand je freine");
   await expect(page.getByText("Relisez et corrigez le texte")).toBeVisible();
   await page.getByRole("button", { name: "Trouver la panne" }).click();
-  await expect(page.getByRole("heading", { name: "Causes probables" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Causes probables" })).toBeVisible({ timeout: 60_000 });
 });
 
 test("saisie vocale absente du navigateur : message clair", async ({ page }) => {

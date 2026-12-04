@@ -120,6 +120,13 @@ def shops_recommend(
         raise HTTPException(404, "Famille de pièces inconnue")
     out = []
     kept: dict[int, Shop] = {}
+    # Raisons affichées sous chaque magasin : sans répéter le titre de la page (« vend disques de frein »), ni ce que
+    # la fiche montre déjà (l'offre du catalogue, la distance en gras) — audit du texte du 04/12/2026
+    family = db.get(PartCategory, category_id).name_fr.lower()
+    hidden = {f"vend {family}", "a des produits de cette famille au catalogue"}
+
+    def shown(reasons: list[str]) -> list[str]:
+        return [r for r in reasons if r not in hidden and not (r.startswith("à ") and r.endswith(" km"))]
     # Tous les magasins candidats d'abord : le tri par distance ou par prix se fait avant de couper à `limit`
     for shop, sc in recommend(db, category_id, variant_id, lat, lng, 500):
         if not (sc.breakdown["catalog"] or sc.breakdown["category"]):
@@ -127,7 +134,7 @@ def shops_recommend(
         kept[shop.id] = shop
         fast = shop_stats.fast_reply(db, shop.id)
         out.append({**shop_out(shop, full=False), "score": sc.score, "breakdown": sc.breakdown,
-                    "reasons": sc.reasons + (["répond vite aux demandes"] if fast else []), "stale": sc.stale,
+                    "reasons": shown(sc.reasons) + (["répond vite aux demandes"] if fast else []), "stale": sc.stale,
                     "distance_km": sc.distance_km, "fast_reply": fast})
     # Comparer les prix : meilleure offre du catalogue de chaque magasin
     best = offers(db, [x["id"] for x in out], category_id, variant_id, condition)

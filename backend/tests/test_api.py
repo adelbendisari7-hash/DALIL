@@ -87,11 +87,14 @@ def test_taxonomie_deux_niveaux(client):
 def test_recommandation_raisons_et_ordre(client, db):
     vid = variant_id(db, "Dacia", "Logan", "1.5 dCi", 2015)
     r = client.get(f"{API}/shops/recommend", params={
-        "category_id": cat_id(db, "plaquettes-avant"), "variant_id": vid, "lat": 35.6971, "lng": -0.6308}).json()
+        "category_id": cat_id(db, "plaquettes-avant"), "variant_id": vid, "lat": 35.6971, "lng": -0.6308,
+        "sort": "score"}).json()
     assert r, "au moins un magasin"
     assert r[0]["breakdown"]["catalog"] == 1.0  # le magasin qui a la pièce au catalogue arrive en tête
     assert "vend Dacia" in r[0]["reasons"]
-    assert any(x.startswith("à ") and x.endswith(" km") for x in r[0]["reasons"])
+    # Distance affichée à part (distance_km), plus répétée dans les raisons ; ni la famille cherchée (titre de la page)
+    assert r[0]["distance_km"] is not None and not any(x.endswith(" km") for x in r[0]["reasons"])
+    assert not any(x.startswith("vend ") and x.lower().endswith(("freinage", "plaquettes de frein avant")) for x in r[0]["reasons"])
     assert [s["score"] for s in r] == sorted([s["score"] for s in r], reverse=True)
 
 

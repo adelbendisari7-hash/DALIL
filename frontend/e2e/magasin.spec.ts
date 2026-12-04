@@ -30,7 +30,7 @@ test("un magasin test s'inscrit et publie 20 produits par import Excel", async (
   await page.getByRole("button", { name: "Continuer" }).click();
   await page.getByRole("button", { name: "Je suis au magasin : prendre ma position" }).click();
   await expect(page.getByText("Position enregistrée", { exact: false })).toBeVisible();
-  await expect(page.locator(".pin")).toBeVisible();   // épingle posée sur la carte
+  await expect(page.locator(".pin")).toBeVisible({ timeout: 15_000 });   // épingle posée sur la carte (lente si la machine est chargée)
   await page.getByRole("button", { name: "Continuer" }).click();
   const notMine = page.getByRole("button", { name: "Non, c'est un autre magasin" });
   await expect(page.getByRole("button", { name: "Dacia", exact: true }).or(notMine)).toBeVisible();

@@ -24,6 +24,10 @@ export default function PinMap({ value, onChange, address, onAddress }: {
   const [searching, setSearching] = useState(false);
   const [msg, setMsg] = useState("");
   const typed = useRef(false);   // la recherche ne part que si l'adresse a été tapée (pas au chargement de la fiche)
+  // Dernière position connue : la carte (chargée après coup) la lit une fois prête. Sans cela, une position arrivée
+  // avant la carte (téléphone lent) n'était jamais dessinée : la carte ne voyait que la valeur du premier affichage.
+  const latest = useRef<Pin | null>(value);
+  latest.current = value;
 
   // Carte et épingle
   useEffect(() => {
@@ -31,11 +35,12 @@ export default function PinMap({ value, onChange, address, onAddress }: {
     import("leaflet").then((Lf) => {
       if (cancelled || !el.current || map.current) return;
       lib.current = Lf;
-      const m = Lf.map(el.current).setView(value ? [value.lat, value.lng] : ORAN, value ? 17 : 12);
+      const v = latest.current;
+      const m = Lf.map(el.current).setView(v ? [v.lat, v.lng] : ORAN, v ? 17 : 12);
       Lf.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© contributeurs OpenStreetMap" }).addTo(m);
       m.on("click", (e: L.LeafletMouseEvent) => onChange({ lat: round(e.latlng.lat), lng: round(e.latlng.lng) }));
       map.current = m;
-      if (value) place(value, false);
+      if (v) place(v, false);
     });
     return () => {
       cancelled = true;

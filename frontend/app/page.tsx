@@ -91,6 +91,7 @@ export default function Home() {
   }
   const setLightState = (id: string, state: LightState) => setLights((cur) => cur.map((x) => (x.id === id ? { ...x, state } : x)));
   const [dtc, setDtc] = useState("");
+  const [dtcOpen, setDtcOpen] = useState(false);   // code OBD : rare, replié derrière un lien
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [slow, setSlow] = useState(false);
@@ -266,7 +267,6 @@ export default function Home() {
           maxLength={2000}
           onChange={(e) => setText(e.target.value)}
         />
-        <p className="help">{t("home.tip")}</p>
         {!text.trim() && (
           <div className="examples">
             <span className="help">{t("home.examples")}</span>
@@ -319,20 +319,25 @@ export default function Home() {
         {car === "other" && <div style={cars.length ? { marginTop: "1rem" } : undefined}><VehiclePicker onChange={setVehicle} /></div>}
       </div>
 
-      {/* 3. Le code défaut, pour qui en a un */}
-      <div className="card">
-        <label htmlFor="dtc" className="card-title">{t("home.dtc")}</label>
-        <input
-          id="dtc"
-          name="dtc"
-          placeholder={t("home.dtc.placeholder")}
-          autoCapitalize="characters"
-          value={dtc}
-          onChange={(e) => setDtc(e.target.value.toUpperCase())}
-          style={{ maxWidth: "14rem" }}
-        />
-        <p className="help">{t("home.dtc.help")}</p>
-      </div>
+      {/* 3. Le code défaut, pour qui en a un : replié, peu de conducteurs en ont un */}
+      {dtcOpen || dtc ? (
+        <div className="card">
+          <label htmlFor="dtc" className="card-title">{t("home.dtc")}</label>
+          <input
+            id="dtc"
+            name="dtc"
+            placeholder={t("home.dtc.placeholder")}
+            autoCapitalize="characters"
+            value={dtc}
+            onChange={(e) => setDtc(e.target.value.toUpperCase())}
+            style={{ maxWidth: "14rem" }}
+            autoFocus={dtcOpen && !dtc}
+          />
+          <p className="help">{t("home.dtc.help")}</p>
+        </div>
+      ) : (
+        <p className="dtc-open"><button type="button" className="link-btn" onClick={() => setDtcOpen(true)}>{t("home.dtc.open")}</button></p>
+      )}
 
       {error && <p className="err" role="alert">{error}</p>}
       <div className="submit-zone">

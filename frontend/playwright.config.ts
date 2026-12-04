@@ -15,6 +15,9 @@ const WEB_ENV = { NEXT_DIST_DIR: DIST, DALIL_API_INTERNAL: `http://127.0.0.1:${A
 export default defineConfig({
   testDir: "./e2e",
   timeout: 60_000,
+  // Suite complète : plusieurs tests en parallèle sur la même API (modèles chargés) ; 5 s par défaut faisaient échouer
+  // au hasard des attentes pourtant justes (diagnostic, carte, liste). Les tests passaient seuls.
+  expect: { timeout: 15_000 },
   retries: process.env.CI ? 1 : 0,
   use: { baseURL: `http://localhost:${WEB_PORT}`, trace: "retain-on-failure", ...devices["Pixel 5"] },
   projects: [{ name: "mobile-chromium", use: { ...devices["Pixel 5"] } }],

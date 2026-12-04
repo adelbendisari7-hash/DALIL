@@ -266,8 +266,11 @@ function gauges(c: UserCar): { panel: Panel; label: string; level: Level; status
   const items = c.maintenance_items;
   const due = items ? items.filter((i) => i.status === "due").length : (c.maintenance_due ?? 0);
   const soon = items ? items.filter((i) => i.status === "soon").length : 0;
+  // Jamais noté et intervalle dépassé : « à vérifier », pas « rien à prévoir » (le panneau disait l'inverse)
+  const check = c.maintenance_check ?? 0;
   const maint: [Level, string] = due > 0 ? ["alert", t("car.status.maint.due", { n: due })]
     : soon > 0 ? ["warn", t("car.status.maint.soon", { n: soon })]
+    : check > 0 ? ["warn", t("car.status.maint.check", { n: check })]
     : c.mileage_km == null ? ["none", t("car.status.maint.noKm")]
     : ["ok", t("car.status.maint.ok")];
 
@@ -540,6 +543,8 @@ function Account() {
       </div>
     </section>
   );
+  // Juste après l'inscription, sans voiture : pas de « Mon activité » (encore vide) ; les réglages restent, repliés
+  const firstVisit = welcome && complete && cars !== null && cars.length === 0;
   return (
     <section>
       <div className="account-head">
@@ -556,7 +561,7 @@ function Account() {
       {!complete && settingsSection}
       {carsSection}
 
-      <section className="acc-section" aria-labelledby="acc-activity">
+      {!firstVisit && <section className="acc-section" aria-labelledby="acc-activity">
         <h2 id="acc-activity" className="acc-section-title">{t("account.section.activity")}</h2>
         <Link className="card acc-link" href="/demandes">
           <span><strong>{t("requests.title")}</strong><span className="meta">{t("requests.accountHelp")}</span></span>
@@ -569,7 +574,7 @@ function Account() {
           </div>
         )}
         <PriceWatches />
-      </section>
+      </section>}
 
       {complete && settingsSection}
     </section>

@@ -64,7 +64,7 @@ export default function PriceWatches() {
           ))}
         </ul>
       )}
-      <p className="help">{t("watch.help")}</p>
+      {list.length > 0 && <p className="help">{t("watch.help")}</p>}
     </section>
   );
 }

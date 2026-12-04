@@ -9,8 +9,6 @@ import { t, fmtKm } from "@/lib/i18n";
 import { useMyPosition } from "@/lib/position";
 import Loading from "@/components/Logo";
 
-// « à 1,2 km » : déjà affiché en gras au-dessus, pas répété dans les raisons du classement
-const NEAR_REASON = /^à [\d,]+ km$/;
 
 type Garage = {
   id: number; name: string; commune: string | null; phone: string | null; whatsapp: string | null; is_demo: boolean;
@@ -31,7 +29,10 @@ function Garages() {
     const q = new URLSearchParams();
     if (categoryId) q.set("category_id", categoryId);
     if (me) { q.set("lat", String(me[0])); q.set("lng", String(me[1])); }
-    api<Garage[]>(`/garages/recommend?${q}`).then(setList).catch(() => setError(t("common.error")));
+    let current = true;   // réponse périmée (demandée avant la position) ignorée
+    api<Garage[]>(`/garages/recommend?${q}`).then((l) => { if (current) setList(l); })
+      .catch(() => { if (current) setError(t("common.error")); });
+    return () => { current = false; };
   }, [categoryId, me]);
 
   return (
@@ -64,7 +65,7 @@ function Garages() {
               {g.specialties.length > 0 && (
                 <div className="chips">{g.specialties.map((s) => <span key={s} className="chip chip-static">{s}</span>)}</div>
               )}
-              <ul className="reasons">{g.reasons.filter((r) => !NEAR_REASON.test(r)).map((r) => <li key={r}>{r}</li>)}</ul>
+              <ul className="reasons">{g.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
               <ShopContact shop={{ ...g, shop_type: "garage" }} ctx={{ partName: part }} />
             </li>
           ))}

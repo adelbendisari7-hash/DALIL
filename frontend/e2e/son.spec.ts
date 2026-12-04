@@ -57,7 +57,7 @@ test("accueil : dicter ou faire écouter le bruit ; sans modèle ni empreinte, l
   await page.goto("/");
   await expect(page.locator(".input-mode", { hasText: "Le dire à voix haute" })).toBeVisible();
   const noise = page.locator(".input-mode", { hasText: "Faire écouter le bruit" });
-  await expect(noise).toContainText("DALIL écoute 15 secondes");
+  await expect(noise).toContainText("téléphone près du bruit");
   await noise.getByRole("button", { name: "Enregistrer le bruit (15 s)" }).click();
   await expect(noise.getByRole("status")).toContainText("Enregistrement…");
   await expect(noise.getByRole("alert")).toContainText("Analyse du bruit indisponible pour le moment", { timeout: 30_000 });

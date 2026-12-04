@@ -15,8 +15,6 @@ import Loading from "@/components/Logo";
 
 const ShopMap = dynamic(() => import("@/components/ShopMap"), { ssr: false });
 
-// « à 1,2 km » : déjà affiché en gras au-dessus, pas répété dans les raisons du classement
-const NEAR_REASON = /^à [\d,]+ km$/;
 
 type Rec = {
   id: number; name: string; lat: number | null; lng: number | null; commune: string | null;
@@ -77,14 +75,18 @@ function Shops() {
     }
     if (cond !== "all") q.set("condition", cond);
     q.set("sort", sort);
+    // Réponse périmée ignorée : la liste demandée sans la position peut arriver après celle classée par distance
+    let current = true;
     api<Rec[]>(`/shops/recommend?${q}`)
       .then((list) => {
+        if (!current) return;
         setShops(list);
         setOffline(null);
         // Magasins du dernier diagnostic : gardés sur l'appareil, pour appeler même sans réseau
         if (sessionId && cond === "all") lastDiagnosis.saveShops(sessionId, categoryId, partName, list);
       })
       .catch((e) => {
+        if (!current) return;
         const saved = lastDiagnosis.get()?.shops;
         if (e instanceof ApiError && e.status === 0 && saved && saved.categoryId === categoryId) {
           setShops(saved.list as Rec[]);
@@ -93,6 +95,7 @@ function Shops() {
         }
         setError(e instanceof ApiError && e.status === 0 ? t("offline.none") : t("common.error"));
       });
+    return () => { current = false; };
   }, [categoryId, variantId, me, sessionId, partName, cond, sort]);
 
   async function broadcast() {
@@ -135,22 +138,24 @@ function Shops() {
       )}
       {error && <p className="err" role="alert">{error}</p>}
       {!shops && !error && <Loading />}
+      {/* Filtres sur une seule ligne : neuf ou occasion, puis le tri (les plus près ou le prix) */}
       {shops && (shops.length > 0 || cond !== "all") && view === "list" && (
-        <div className="toggle sort-toggle" role="group" aria-label={t("shops.cond")}>
-          {(["all", "neuf", "occasion"] as const).map((c) => (
-            <button key={c} aria-pressed={cond === c} onClick={() => setCond(c)}>{t(`shops.cond.${c}`)}</button>
-          ))}
+        <div className="filters">
+          <select className="cond-select" aria-label={t("shops.cond")} value={cond}
+            onChange={(e) => setCond(e.target.value as "all" | "neuf" | "occasion")}>
+            {(["all", "neuf", "occasion"] as const).map((c) => <option key={c} value={c}>{t(`shops.cond.${c}`)}</option>)}
+          </select>
+          {shops.length > 0 && (
+            <div className="toggle sort-toggle" role="group" aria-label={t("shops.sort")}>
+              <button aria-pressed={sort === "near"} onClick={() => setSort("near")}>{t("shops.sort.near")}</button>
+              <button aria-pressed={sort === "price"} onClick={() => setSort("price")}>{t("shops.sort.price")}</button>
+            </div>
+          )}
         </div>
       )}
       {shops && shops.length === 0 && <p>{t(cond === "all" ? "shops.empty" : `shops.cond.empty.${cond}`)}</p>}
 
       {shops && shops.length > 0 && view === "map" && <ShopMap shops={shops} me={me} />}
-      {shops && shops.length > 0 && view === "list" && (
-        <div className="toggle sort-toggle" role="group" aria-label={t("shops.sort")}>
-          <button aria-pressed={sort === "near"} onClick={() => setSort("near")}>{t("shops.sort.near")}</button>
-          <button aria-pressed={sort === "price"} onClick={() => setSort("price")}>{t("shops.sort.price")}</button>
-        </div>
-      )}
       {shops && shops.length > 0 && view === "list" && (
         <ol className="shops">
           {shops.map((s) => (
@@ -182,7 +187,7 @@ function Shops() {
                 </div>
               )}
               <ul className="reasons">
-                {s.reasons.filter((r) => !NEAR_REASON.test(r)).map((r) => <li key={r} className={r === "fiche à reconfirmer" ? "warn" : undefined}>{r}</li>)}
+                {s.reasons.map((r) => <li key={r} className={r === "fiche à reconfirmer" ? "warn" : undefined}>{r}</li>)}
               </ul>
               <ShopContact shop={s} ctx={ctx} />
             </li>

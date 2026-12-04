@@ -15,6 +15,7 @@ export type UserCar = {
   mileage_km: number | null; vin: string | null; display: string; maintenance_due?: number;
   // Entretiens dépassés (« due ») ou proches (« soon ») : rappel sur l'accueil
   maintenance_items?: { item: string; name: string; status: "due" | "soon"; km_left: number | null; days_left: number | null }[];
+  maintenance_check?: number;   // entretiens jamais notés dont l'intervalle est dépassé
   // Contrôle technique et assurance en cours ; ceux qui finissent dans 30 jours au plus, ou expirés
   papers?: { controle: Paper | null; assurance: Paper | null };
   papers_alerts?: Paper[];

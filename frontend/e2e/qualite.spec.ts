@@ -17,6 +17,7 @@ test("la liste des années se limite à celles du modèle choisi", async ({ page
 
 test("code OBD-II impossible : message clair, sans jargon technique", async ({ page }) => {
   await page.goto("/");
+  await page.getByRole("button", { name: "J'ai un code défaut (OBD)" }).click();   // replié : peu de conducteurs en ont un
   await page.getByLabel("Code défaut OBD-II (facultatif)").fill("P9999");
   await page.getByRole("button", { name: "Trouver la panne" }).click();
   const alert = page.getByRole("alert").filter({ hasText: "OBD-II" }); // pas l'annonceur de route vide de Next.js
@@ -160,10 +161,10 @@ test("comparer les prix : chaque magasin affiche son prix au catalogue, tri par 
   }).toBe(true);
 
   // Neuf ou occasion : seules les offres de cet état restent (les casses vendent de l'occasion)
-  await page.getByRole("button", { name: "Occasion", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Occasion", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await page.getByLabel("État de la pièce").selectOption("occasion");
+  await expect(page.getByLabel("État de la pièce")).toHaveValue("occasion");
   await expect(page.locator(".offer").filter({ hasText: /Neuf|Adaptable/ })).toHaveCount(0);
-  await page.getByRole("button", { name: "Neuf", exact: true }).click();
+  await page.getByLabel("État de la pièce").selectOption("neuf");
   await expect(page.locator(".offer").first()).toBeVisible();
   await expect(page.locator(".offer").filter({ hasText: /Occasion/ })).toHaveCount(0);
 });

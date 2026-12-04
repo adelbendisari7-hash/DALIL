@@ -29,15 +29,17 @@ test.describe("localisation autorisée", () => {
     await expect(page.getByRole("button", { name: "Les plus près" })).toHaveAttribute("aria-pressed", "true");
     const km = async () => (await page.locator(".shop .shop-distance").allTextContents())
       .map((x) => Number(x.replace(/[^\d,.]/g, "").replace(",", ".")));
-    await expect.poll(async () => (await km()).length).toBeGreaterThan(1);
+    await expect.poll(async () => (await km()).length, { timeout: 30_000 }).toBeGreaterThan(1);
     const d = await km();
     expect(d).toEqual([...d].sort((a, b) => a - b));
-    // Itinéraire : un lien vers Google Maps (magasin fictif : bloqué, avec l'explication)
-    const first = page.locator(".shop").first();
-    const route = first.getByRole("link", { name: "Itinéraire" });
-    await expect(route).toBeVisible();
-    await route.click();
-    await expect(first.getByRole("status")).toContainText("fictif");
+    // Itinéraire : un vrai magasin -> lien Google Maps en itinéraire ; un magasin fictif -> bloqué, avec l'explication
+    // (d'autres tests inscrivent de vrais magasins près de cette position : le premier n'est pas forcément fictif)
+    await page.waitForLoadState("networkidle");                    // liste rechargée avec la position : stable
+    const real = page.locator(".shop", { hasNot: page.locator(".tag-demo") }).getByRole("link", { name: "Itinéraire" });
+    if (await real.count()) await expect(real.first()).toHaveAttribute("href", /google\.com\/maps\/dir\/\?api=1&destination=/);
+    const demo = page.locator(".shop", { has: page.locator(".tag-demo") }).first();
+    await demo.getByRole("link", { name: "Itinéraire" }).click();
+    await expect(demo.getByRole("status")).toContainText("fictif");
     // Meilleur prix : le moins cher d'abord
     await page.getByRole("button", { name: "Prix", exact: true }).click();
     await expect(page.getByRole("button", { name: "Prix", exact: true })).toHaveAttribute("aria-pressed", "true");

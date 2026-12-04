@@ -179,6 +179,10 @@ export default function Maintenance({ car, onChange }: { car: UserCar; onChange:
   return (
     <div className="maintenance">
       {car.mileage_km == null && <p className="notice">{t("maint.noMileage")}</p>}
+      {/* Entretiens jamais notés dont l'intervalle est dépassé : expliqué une fois, pas sur chaque ligne */}
+      {items.some((i) => i.status === "check") && (
+        <p className="notice">{t("maint.checkAll", { n: items.filter((i) => i.status === "check").length })}</p>
+      )}
       <ul className="list">
         {items.map((it) => (
           <li key={it.item} className={`maint is-${it.status}`}>
@@ -188,15 +192,19 @@ export default function Maintenance({ car, onChange }: { car: UserCar; onChange:
                 <span className={`maint-pill is-${it.status}`}>{t(`maint.status.${it.status}`)}</span>
               </div>
               <span className="meta">
-                {it.status === "check" ? t("maint.check")
+                {it.status === "check" ? t("maint.every", { km: km(it.every_km), months: it.every_months })
                   : [it.next_km != null && t("maint.nextKm", { km: km(it.next_km) }) + (it.km_left != null ? ` (${it.km_left > 0 ? t("maint.in", { km: km(it.km_left) }) : t("maint.over", { km: km(-it.km_left) })})` : ""),
                      it.next_date && t("maint.nextDate", { date: day(it.next_date) })].filter(Boolean).join(t("maint.or"))}
               </span>
-              <br />
-              <span className="meta">
-                {it.last ? t("maint.last", { date: day(it.last.done_on), km: it.last.km != null ? ` à ${km(it.last.km)}` : "" })
-                  : t("maint.every", { km: km(it.every_km), months: it.every_months })}
-              </span>
+              {it.status !== "check" && (
+                <>
+                  <br />
+                  <span className="meta">
+                    {it.last ? t("maint.last", { date: day(it.last.done_on), km: it.last.km != null ? ` à ${km(it.last.km)}` : "" })
+                      : t("maint.every", { km: km(it.every_km), months: it.every_months })}
+                  </span>
+                </>
+              )}
               {open === it.item ? (
                 <>
                   <p className="help">{it.why}</p>
