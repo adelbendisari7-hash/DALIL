@@ -1,6 +1,7 @@
 # Sécurité de DALIL
 
 > Mise en place le 04/12/2026. Chaque protection a un test dans `backend/tests/test_securite.py` (37 tests) ; l'intégration continue (`.github/workflows/ci.yml`, tâche `securite`) contrôle aussi les dépendances, le code et les secrets à chaque envoi sur GitHub.
+> **Tout ce qui reste à faire est dans la liste « Reste à faire (ne pas oublier) »**, juste après les contrôles.
 > Aucun site n'est invulnérable : le but est de rendre chaque attaque difficile, de la voir vite et d'en limiter les dégâts. Les points marqués **À faire** ne se règlent pas dans le code. Ils dépendent du serveur, du domaine ou de l'équipe.
 
 ## Contrôles à lancer
@@ -12,6 +13,56 @@
 | Analyse du code Python | `cd backend && .venv/Scripts/python -m bandit -q -r app -ll` |
 | Administrateurs | `python -m app.comptes_admin --liste` (et `--admin`, `--retirer`, `--reset-2fa`, `--deconnecter`) |
 | Sauvegarde restaurable | `deploy/verifier-sauvegarde.sh` (chaque mois) |
+
+## Reste à faire (ne pas oublier)
+
+> Liste unique de tout ce qui n'a pas été fait le 04/12/2026, parce que cela dépend du serveur, du domaine, d'un fournisseur ou de l'équipe, ou parce que c'est une amélioration pour plus tard. Cocher ici à mesure ; `docs/SUIVI.md` y renvoie.
+
+### Avant la mise en ligne (bloquant)
+
+- [ ] **Serveur durci** : mises à jour automatiques (`unattended-upgrades`), pare-feu `ufw` (22, 80 et 443 seulement), SSH par clé seulement, connexion `root` interdite, `fail2ban`.
+- [ ] **Administrateurs** nommés sur le serveur (`python -m app.comptes_admin --phone 05... --admin`) ; chacun active sa double authentification. Vérifier avec `--liste` qu'aucun administrateur n'a « NON ».
+- [ ] **Sauvegardes** :
+  - [ ] `DALIL_BACKUP_PASSPHRASE` choisie, longue, rangée **hors du serveur** (gestionnaire de mots de passe de l'équipe) ;
+  - [ ] `sauvegarde.sh` programmée chaque nuit (crontab) et essayée une première fois pour de vrai ;
+  - [ ] `verifier-sauvegarde.sh` essayé une première fois (les deux scripts n'ont jamais tourné sur un serveur) ;
+  - [ ] copie des sauvegardes sur une autre machine, plus une copie hors ligne (rançongiciel).
+- [ ] **Domaine derrière Cloudflare** (offre gratuite) pour absorber un DDoS. Régler ensuite `DALIL_PROXY_IP_HEADER=cf-connecting-ip`, sinon les limites par adresse comptent tous les clients comme un seul.
+- [ ] **SPF, DKIM et DMARC** (`v=DMARC1; p=reject`) à l'achat du domaine, pour que personne n'envoie d'e-mail au nom de DALIL.
+- [ ] **Dependabot** activé sur GitHub (Settings > Code security) : alertes et mises à jour des dépendances.
+- [ ] **Version des modèles figée** : `DALIL_MODELS_REVISION` (identifiant de commit du dépôt Hugging Face) dans le `.env` de production.
+- [ ] **Analyse dynamique** OWASP ZAP (mode « baseline ») contre une copie en ligne, puis correction de ce qu'elle trouve.
+- [ ] **Test d'intrusion par une personne extérieure** à l'équipe, avant le vrai lancement.
+- [ ] **Déclaration à l'ANPDP** (loi 18-07), déjà dans `docs/plan-mise-en-ligne.md` : y décrire les mesures de ce document.
+- [ ] Première intégration continue sur GitHub regardée : la nouvelle tâche `securite` (pip-audit, bandit, npm audit, gitleaks) et le contrôle « conteneurs sans root » doivent être verts. Ils n'ont tourné qu'en local.
+
+### Quand un fournisseur de SMS sera choisi
+
+- [ ] **Vérifier le numéro à l'inscription** par un code SMS. Aujourd'hui, une inscription par mot de passe ne prouve pas le numéro. D'où trois règles qui pourront alors être assouplies : pas de rôle d'administrateur par l'inscription, pas de revendication immédiate de magasin, mot de passe oublié réglé par l'administrateur.
+- [ ] **Mot de passe oublié par SMS** (code à usage unique, court), à la place du mot de passe provisoire donné par l'administrateur.
+- [ ] Garder les limites (5 SMS par heure et par numéro, 5 par minute par adresse) et surveiller le coût dans la page Sécurité (`otp_flood`).
+
+### Équipe (humain, à refaire régulièrement)
+
+- [ ] Double authentification pour **tout** membre de l'équipe qui a un rôle d'administrateur.
+- [ ] Former l'équipe à l'hameçonnage : DALIL ne demande jamais un mot de passe ni un code par téléphone ou par message ; un code SMS ne se donne à personne.
+- [ ] Chaque mois : restauration d'essai (`verifier-sauvegarde.sh`), lecture de la page Admin > Sécurité, `pip-audit` et `npm audit`.
+- [ ] Relecture de sécurité à chaque grosse modification (`/security-review` dans Claude Code), et un test de sécurité pour chaque nouvelle route.
+
+### Améliorations du code pour plus tard
+
+- [ ] **Durée de conservation du journal de sécurité** : la table `security_events` grossit sans fin. Effacer au-delà de 6 mois, par une commande quotidienne, en même temps que les rappels du jour.
+- [ ] **Limiteurs partagés** : ils sont en mémoire, ce qui ne vaut que pour un seul processus de l'API. Avec plusieurs processus ou serveurs, les passer dans Redis (sinon chaque processus a ses propres compteurs).
+- [ ] **CSP sans `'unsafe-inline'`** pour les scripts : un nonce par page (middleware Next.js). Cela rendrait toutes les pages dynamiques ; à mesurer.
+- [ ] **Jeton hors de `localStorage`** : un cookie `HttpOnly; Secure; SameSite=Strict` empêcherait un script injecté de lire le jeton. Il faudrait alors une protection CSRF. Gros changement, à décider avec l'équipe.
+- [ ] **Codes de secours de la double authentification** (10 codes à usage unique), pour ne pas dépendre de `app.comptes_admin --reset-2fa` si le téléphone est perdu.
+- [ ] **Changement de `DALIL_JWT_SECRET`** : il déconnecte tout le monde et rend illisibles les secrets de double authentification, qui sont chiffrés avec cette clé. Prévoir une clé de chiffrement séparée (`DALIL_TOTP_KEY`) avant la première rotation.
+- [ ] **Alertes envoyées** : aujourd'hui, il faut ouvrir la page Sécurité. Envoyer une notification ou un e-mail à l'administrateur quand une alerte apparaît (nouvel administrateur, avalanche d'échecs).
+- [ ] **Application Android, version commerciale** : la publier avec `DALIL_APP_URL=https://...` seulement (la version d'essai accepte http et toute adresse), avec une clé de signature gardée hors de git.
+
+### Outils du projet
+
+- [ ] Graphe : les documents (`docs/`, fiches) n'ont pas été réanalysés le 04/12/2026, seul le code l'a été. Relancer `/graphify --update` avec une clé Gemini, ou dans Claude Code, pour y intégrer `docs/securite.md`.
 
 ## 1. Injections
 

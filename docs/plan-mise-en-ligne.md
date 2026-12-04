@@ -110,7 +110,7 @@ L'offre de 4 Go ne suffit pas (5,1 Go pour l'API seule).
 - [ ] Magasins et garages vérifiés sur le terrain (seules les fiches vérifiées sont proposées).
 - [ ] Jeton Kaggle révoqué ou remplacé.
 - [ ] Administrateurs définis (`DALIL_ADMIN_PHONES`) et procédure « mot de passe oublié » connue de l'équipe.
-- [ ] Sécurité (`docs/securite.md`) : administrateurs nommés par `python -m app.comptes_admin --phone ... --admin`, double authentification activée par chacun ; `DALIL_BACKUP_PASSPHRASE` rangée hors du serveur ; serveur durci (mises à jour automatiques, `ufw`, SSH par clé, `fail2ban`) ; domaine derrière Cloudflare ; SPF, DKIM et DMARC ; Dependabot activé ; `sauvegarde.sh` puis `verifier-sauvegarde.sh` essayés ; test d'intrusion par une personne extérieure.
+- [ ] Sécurité : toute la partie « Avant la mise en ligne » de la liste « Reste à faire (ne pas oublier) » de `docs/securite.md` cochée (serveur durci, administrateurs et 2FA, sauvegardes, Cloudflare, SPF/DKIM/DMARC, Dependabot, version des modèles, OWASP ZAP, test d'intrusion, ANPDP, CI verte).
 - [ ] Mentions légales et politique de confidentialité publiées sur le site (à rédiger).
 
 ## Après l'ouverture (à développer, maintenant possible grâce au https)
