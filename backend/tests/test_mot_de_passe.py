@@ -5,13 +5,14 @@ from sqlalchemy.exc import IntegrityError
 
 from app.models import User, UserVehicle
 from app.security import hash_password, verify_password
+from .conftest import oran_commune
 
 API = "/api/v1"
 
 
 def _register(client, phone, password="Oran-Piece-2026", **extra):
     return client.post(f"{API}/auth/register", json={"first_name": "Nadia", "last_name": "Bouzid", "phone": phone,
-                                                      "password": password, "consent": True, **extra})
+                                                      "password": password, "consent": True, "commune_id": oran_commune(), **extra})
 
 
 def _h(r):

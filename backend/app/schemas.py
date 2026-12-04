@@ -292,6 +292,7 @@ class RegisterIn(BaseModel):
     phone: str = Field(..., max_length=24)
     password: str = Field(..., max_length=128)
     email: str | None = Field(None, max_length=160)
+    commune_id: int = Field(..., gt=0)   # wilaya puis commune, obligatoires (tout le territoire, 05/12/2026)
     consent: bool = Field(False, validate_default=True)   # validé même absent : pas de compte sans consentement
 
     @field_validator("password")

@@ -26,7 +26,7 @@ from ...config import get_settings
 log = logging.getLogger("dalil.llm")
 
 SYSTEM_PROMPT = (
-    "Tu es l'assistant de diagnostic automobile DALIL, à Oran. Tu reçois la description d'une panne, "
+    "Tu es l'assistant de diagnostic automobile DALIL, en Algérie. Tu reçois la description d'une panne, "
     "le véhicule, des passages de la base de connaissances et une liste de pannes candidates. "
     "Réponds UNIQUEMENT par un objet JSON : "
     '{"ranking":[{"fault":"<slug candidat>","confidence":0..1,"explanation":"<1 phrase en français>"}]} '

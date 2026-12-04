@@ -53,6 +53,14 @@ def client():
     return TestClient(app)
 
 
+def oran_commune() -> int:
+    """Identifiant de la commune d'Oran (code ONS 3101) : l'inscription demande une commune."""
+    from sqlalchemy import select
+    from app.models import Commune
+    with SessionLocal() as s:
+        return s.scalar(select(Commune.id).where(Commune.code == "3101"))
+
+
 def login(client: TestClient, phone: str) -> dict:
     r = client.post("/api/v1/auth/otp/request", json={"phone": phone})
     assert r.status_code == 200, r.text

@@ -17,8 +17,9 @@ import VehiclePicker from "@/components/VehiclePicker";
 import { api, ApiError, lastDiagnosis, logout, safeNext, session, type User, type UserCar, type Vehicle } from "@/lib/api";
 import { chooseLang, getLang, isLang, locale, t } from "@/lib/i18n";
 import Loading from "@/components/Logo";
+import WilayaCommune from "@/components/WilayaCommune";
+import { placeName } from "@/lib/territoire";
 
-type Commune = { id: number; nom_fr: string };
 type HistoryItem = {
   session_id: number; created_at: string; text: string; user_vehicle_id: number | null; status: string | null;
   top: { name: string; part: string } | null;
@@ -27,23 +28,22 @@ type Saved = { token: string; user: User };
 
 const errText = (e: unknown) => (e instanceof ApiError && e.message ? e.message : t("common.error"));
 
-/** Prénom et nom obligatoires ; e-mail, commune, date de naissance et langue facultatifs. */
+/** Prénom, nom, wilaya et commune obligatoires ; e-mail, date de naissance et langue facultatifs. */
 function ProfileForm({ user, onSaved }: { user: User; onSaved: (u: User) => void }) {
   const [f, setF] = useState({
     first_name: user.first_name ?? "", last_name: user.last_name ?? "", email: user.email ?? "",
     commune_id: user.commune_id ? String(user.commune_id) : "", birth_date: user.birth_date ?? "", lang: getLang(),
   });
-  const [communes, setCommunes] = useState<Commune[]>([]);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
-  useEffect(() => { api<Commune[]>("/geo/communes").then(setCommunes).catch(() => undefined); }, []);
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
     setMsg(null);
-    const clear = (["email", "commune_id", "birth_date"] as const).filter((k) => !f[k]);
+    if (!f.commune_id) { setBusy(false); return setMsg({ ok: false, text: t("geo.commune.required") }); }
+    const clear = (["email", "birth_date"] as const).filter((k) => !f[k]);
     try {
       const r = await api<Saved>("/auth/me", {
         method: "PATCH",
@@ -77,11 +77,8 @@ function ProfileForm({ user, onSaved }: { user: User; onSaved: (u: User) => void
       </div>
       <label htmlFor="email">{t("account.email")}{opt}</label>
       <input id="email" type="email" inputMode="email" autoComplete="email" maxLength={160} value={f.email} onChange={set("email")} />
-      <label htmlFor="commune">{t("account.commune")}{opt}</label>
-      <select id="commune" value={f.commune_id} onChange={set("commune_id")}>
-        <option value="">{t("account.commune.none")}</option>
-        {communes.map((c) => <option key={c.id} value={c.id}>{c.nom_fr}</option>)}
-      </select>
+      <WilayaCommune wilaya={user.place?.wilaya_code} communeId={f.commune_id ? Number(f.commune_id) : null}
+        onChange={(id) => setF({ ...f, commune_id: id ? String(id) : "" })} />
       <p className="help">{t("account.commune.help")}</p>
       <div className="row">
         <div>
@@ -453,6 +450,7 @@ function Account() {
   const router = useRouter();
   const params = useSearchParams();
   const welcome = params.get("bienvenue") === "1";
+  const askPlace = params.get("lieu") === "1";   // compte sans commune (créé avant le 05/12/2026)
   const nextRaw = params.get("next");
   const next = nextRaw ? safeNext(nextRaw, "") : null;   // jamais vers un autre site (redirection ouverte)
   const [user, setUser] = useState<User | null>(null);
@@ -510,17 +508,19 @@ function Account() {
     </section>
   );
   // Profil replié une fois rempli : une ligne qui le résume, ouverte d'emblée tant que le prénom ou le nom manque
-  const profileSummary = user.email || t("account.profile.hint");
+  const needPlace = !user.place;
+  const profileSummary = [user.place && placeName(user.place.commune, user.place.commune_ar), user.email].filter(Boolean).join(" · ")
+    || t("account.profile.hint");
   const settingsSection = (
     <section className="acc-section" aria-labelledby="acc-settings">
       <h2 id="acc-settings" className="acc-section-title">{t("account.section.settings")}</h2>
       <div className="card acc-settings">
-        <details className="acc-fold" open={!complete}>
+        <details className="acc-fold" open={!complete || needPlace}>
           <summary>
             <span><strong>{t("account.profile")}</strong><span className="meta">{profileSummary}</span></span>
             <span className="chev" aria-hidden />
           </summary>
-          <ProfileForm user={user} onSaved={setUser} />
+          <ProfileForm user={user} onSaved={(u) => { setUser(u); if (askPlace && u.place && next) router.push(next); }} />
         </details>
         <details className="acc-fold">
           <summary>
@@ -563,9 +563,10 @@ function Account() {
         </div>
       </div>
       {welcome && <p className="lead">{complete ? t("account.welcome.cars") : t("account.welcome.text")}</p>}
+      {needPlace && <p className="lead" role="status">{t("account.place.ask")}</p>}
 
-      {/* Tant que le profil n'est pas rempli, il passe en premier : c'est l'étape suivante */}
-      {!complete && settingsSection}
+      {/* Tant que le profil n'est pas rempli (nom, wilaya, commune), il passe en premier : c'est l'étape suivante */}
+      {(!complete || needPlace) && settingsSection}
       {carsSection}
 
       {!firstVisit && <section className="acc-section" aria-labelledby="acc-activity">
@@ -583,7 +584,7 @@ function Account() {
         <PriceWatches />
       </section>}
 
-      {complete && settingsSection}
+      {complete && !needPlace && settingsSection}
     </section>
   );
 }

@@ -4,13 +4,14 @@ import pytest
 from sqlalchemy import select
 
 from app.models import PartCategory, PartRequest, RequestResponse, Shop
+from .conftest import oran_commune
 
 API = "/api/v1"
 
 
 def _account(client, phone, first="Employé"):
     r = client.post(f"{API}/auth/register", json={"first_name": first, "last_name": "Test", "phone": phone,
-                                                  "password": "equipe-123", "consent": True})
+                                                  "password": "equipe-123", "consent": True, "commune_id": oran_commune()})
     assert r.status_code == 201, r.text
     return {"Authorization": f"Bearer {r.json()['token']}"}
 

@@ -2,7 +2,7 @@
 import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
 import { test, devices, type Page } from "@playwright/test";
-import { PY_PATH, sessionToken } from "../e2e/helpers";
+import { PY_PATH, sessionToken, communeOran } from "../e2e/helpers";
 
 /** Base des tests seulement (recréée à chaque lancement) : prix plus anciens des produits de démonstration, pour que
  * l'historique des prix ait plusieurs mois à montrer. */
@@ -121,7 +121,7 @@ test.describe("magasin", () => {
     test.setTimeout(240_000);
     const scheme = "light";
     const r = await request.post(`${BASE}/api/v1/auth/register`, { data: { first_name: "Rachid", last_name: "Kaci",
-      phone: `0558${uniq}`, password: "capture-123", consent: true } });
+      phone: `0558${uniq}`, password: "capture-123", consent: true, commune_id: await communeOran(request, BASE) } });
     const { token, user } = await r.json();
     await page.goto(`${BASE}/`);
     await page.evaluate(([tk, u]) => { localStorage.setItem("dalil.token", tk); localStorage.setItem("dalil.user", u); },

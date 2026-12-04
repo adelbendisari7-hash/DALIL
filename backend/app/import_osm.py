@@ -1,7 +1,8 @@
-"""Import des lieux OpenStreetMap d'Oran en brouillons, et liste de visite pour le terrain (étape 4).
+"""Import des lieux OpenStreetMap d'une wilaya en brouillons, et liste de visite pour le terrain (étape 4).
 
     cd backend
     python -m app.import_osm                       # data/raw/osm_oran.csv -> brouillons + data/terrain/liste_visite_osm.xlsx
+    python -m app.import_osm --wilaya 13 --csv ../data/raw/osm_13.csv --liste ../data/terrain/liste_visite_13.xlsx
     python -m app.import_osm --dry-run             # liste de visite seulement, base inchangée
     python -m app.import_osm --csv autre.csv --liste sortie.xlsx
 
@@ -72,9 +73,10 @@ def read_osm(path: Path) -> list[dict]:
         return list(csv.DictReader(f, delimiter=";"))
 
 
-def prepare(db: Session, rows: list[dict]) -> list[dict]:
-    """Lignes prêtes pour import_shops, avec la commune la plus proche."""
-    communes = list(db.scalars(select(Commune).where(Commune.wilaya_code == "31")))
+def prepare(db: Session, rows: list[dict], wilaya: str = "31") -> list[dict]:
+    """Lignes prêtes pour import_shops, avec la commune la plus proche dans la wilaya (code ONS : sans ambiguïté,
+    deux wilayas pouvant avoir une commune du même nom)."""
+    communes = list(db.scalars(select(Commune).where(Commune.wilaya_code == wilaya)))
     out = []
     for r in rows:
         lat = float(r["lat"]) if r.get("lat") else None
@@ -83,7 +85,8 @@ def prepare(db: Session, rows: list[dict]) -> list[dict]:
         r = dict(r)
         if not r.get("phone") and re.fullmatch(r"[\s.+\d-]{9,}", r.get("address") or ""):
             r["phone"], r["address"] = r["address"].strip(), ""   # numéro saisi dans l'adresse sur OSM
-        out.append({**r, "source": "osm", "commune": commune.nom_fr if commune else "", "_km": dist})
+        out.append({**r, "source": "osm", "commune": commune.code if commune else "",
+                    "_commune_nom": commune.nom_fr if commune else "", "_km": dist})
     return out
 
 
@@ -93,7 +96,7 @@ def write_visit_list(db: Session, rows: list[dict], path: Path, notes: list[dict
         for r in rows:
             if r["osm_id"] and r["osm_id"] + " fusionné" in n["note"]:
                 remarks[r["osm_id"]] = "À vérifier : " + n["note"].split(" : ")[0]
-    rows = sorted(rows, key=lambda r: (r["commune"] or "~", TYPE_ORDER.get(r["shop_type"], 9), r["name"]))
+    rows = sorted(rows, key=lambda r: (r["_commune_nom"] or "~", TYPE_ORDER.get(r["shop_type"], 9), r["name"]))
     wb = Workbook()
     ws = wb.active
     ws.title = "À visiter"
@@ -107,7 +110,7 @@ def write_visit_list(db: Session, rows: list[dict], path: Path, notes: list[dict
         ws.column_dimensions[cell.column_letter].width = width
     for r in rows:
         # Noms et adresses venus d'OpenStreetMap (saisis par n'importe qui) : jamais de formule (safe_cell)
-        ws.append([safe_cell(v) for v in [r["commune"] or "", TYPE_FR.get(r["shop_type"], r["shop_type"]), r["name"],
+        ws.append([safe_cell(v) for v in [r["_commune_nom"] or "", TYPE_FR.get(r["shop_type"], r["shop_type"]), r["name"],
                    r.get("address") or "", r.get("phone") or "", "Ouvrir", r["osm_id"]] + [""] * (len(TO_FILL) - 1)
                   + [remarks.get(r["osm_id"], "")]])
         link = ws.cell(row=ws.max_row, column=6)
@@ -124,7 +127,7 @@ def write_visit_list(db: Session, rows: list[dict], path: Path, notes: list[dict
 
     info = wb.create_sheet("Lisez-moi")
     for line in [
-        "Liste de visite des lieux OpenStreetMap d'Oran (magasins de pièces, pneus, garages).",
+        "Liste de visite des lieux OpenStreetMap de la wilaya (magasins de pièces, pneus, garages).",
         ATTRIBUTION,
         "",
         "Sur place : remplir les colonnes jaunes. Le lien « Ouvrir » montre le lieu sur la carte.",
@@ -139,7 +142,7 @@ def write_visit_list(db: Session, rows: list[dict], path: Path, notes: list[dict
         "Au retour : Admin > Import CSV (enregistrer en .xlsx ou .csv). Les fiches sont complétées (fusion par ID OSM) "
         "et restent en brouillon ; les vérifier une à une (Admin > Magasins) pour qu'elles soient recommandées.",
         "La commune proposée est la plus proche du point OpenStreetMap : la corriger si besoin ; vide = à préciser "
-        "(écrire le nom exact d'une commune d'Oran, sinon la ligne est refusée à l'import).",
+        "(écrire le nom exact d'une commune ; si ce nom existe dans plusieurs wilayas, ajouter une colonne « wilaya »).",
         "Commencer par les lignes « Pièces ». Les garages vérifiés sont proposés aux automobilistes après un "
         "diagnostic, selon leurs spécialités ; ils servent aussi aux essais (jeu de test d'Oran, docs/essais-oran.md).",
     ]:
@@ -153,8 +156,9 @@ def write_visit_list(db: Session, rows: list[dict], path: Path, notes: list[dict
     return len(rows)
 
 
-def run(db: Session, csv_path: Path = DEFAULT_CSV, list_path: Path = DEFAULT_LIST, dry_run: bool = False) -> dict:
-    rows = prepare(db, read_osm(csv_path))
+def run(db: Session, csv_path: Path = DEFAULT_CSV, list_path: Path = DEFAULT_LIST, dry_run: bool = False,
+        wilaya: str = "31") -> dict:
+    rows = prepare(db, read_osm(csv_path), wilaya)
     report = None
     if not dry_run:
         report = import_shops(db, [{k: v for k, v in r.items() if not k.startswith("_")} for r in rows], default_source="osm")
@@ -162,7 +166,7 @@ def run(db: Session, csv_path: Path = DEFAULT_CSV, list_path: Path = DEFAULT_LIS
     n = write_visit_list(db, rows, list_path, report.notes if report else None)
     by_commune: dict[str, int] = {}
     for r in rows:
-        by_commune[r["commune"] or "(à préciser)"] = by_commune.get(r["commune"] or "(à préciser)", 0) + 1
+        by_commune[r["_commune_nom"] or "(à préciser)"] = by_commune.get(r["_commune_nom"] or "(à préciser)", 0) + 1
     return {"lieux": n, "crees": report.created if report else 0, "mis_a_jour": report.updated if report else 0,
             "erreurs": report.errors if report else [], "a_verifier": report.notes if report else [], "sans_commune": sum(1 for r in rows if not r["commune"]),
             "par_commune": dict(sorted(by_commune.items(), key=lambda x: -x[1])), "liste": str(list_path)}
@@ -175,9 +179,10 @@ def main() -> None:
     ap.add_argument("--csv", default=str(DEFAULT_CSV))
     ap.add_argument("--liste", default=str(DEFAULT_LIST))
     ap.add_argument("--dry-run", action="store_true", help="liste de visite seulement, base inchangée")
+    ap.add_argument("--wilaya", default="31", help="numéro de la wilaya des lieux (01 à 69 ; 31 = Oran)")
     args = ap.parse_args()
     with SessionLocal() as db:
-        res = run(db, Path(args.csv), Path(args.liste), args.dry_run)
+        res = run(db, Path(args.csv), Path(args.liste), args.dry_run, args.wilaya.zfill(2))
     for k, v in res.items():
         print(f"{k} : {v}")
 

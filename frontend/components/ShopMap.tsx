@@ -2,22 +2,24 @@
 import { useEffect, useRef } from "react";
 import type * as L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { applyStart, ALGERIA, useMapStart } from "@/lib/territoire";
 
 export type MapShop = { id: number; name: string; lat: number | null; lng: number | null; reasons?: string[] };
-
-const ORAN: [number, number] = [35.6971, -0.6308];
 
 /** Carte Leaflet avec fond OpenStreetMap (gratuit, sans clé). Les marqueurs portent le rang de la liste. */
 export default function ShopMap({ shops, me }: { shops: MapShop[]; me?: [number, number] | null }) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
+  // Sans magasin ni position : la commune ou la wilaya de l'utilisateur (tout le territoire, 05/12/2026)
+  const start = useMapStart();
 
   useEffect(() => {
     let cancelled = false;
     import("leaflet").then((Lf) => {
       if (cancelled || !el.current) return;
       if (!map.current) {
-        map.current = Lf.map(el.current).setView(me ?? ORAN, 12);
+        map.current = Lf.map(el.current);
+        if (me) map.current.setView(me, 12); else applyStart(map.current, start ?? ALGERIA);
         Lf.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
           maxZoom: 19,
           attribution: "© contributeurs OpenStreetMap",
@@ -55,11 +57,12 @@ export default function ShopMap({ shops, me }: { shops: MapShop[]; me?: [number,
       }
       if (pts.length > 1) m.fitBounds(pts, { padding: [30, 30] });
       else if (pts.length === 1) m.setView(pts[0], 15);
+      else if (start) applyStart(m, start);
     });
     return () => {
       cancelled = true;
     };
-  }, [shops, me]);
+  }, [shops, me, start]);
 
   useEffect(
     () => () => {

@@ -43,17 +43,40 @@ def _load(name: str) -> dict:
 
 
 def seed_geo(db: Session) -> None:
-    data = _load("geo_oran.json")
+    """69 wilayas (découpage de 2026) et leurs communes. Code commune = code ONS. Les communes d'Oran chargées
+    avant le 05/12/2026 avaient des codes internes (3101 à 3126, autre ordre) : elles prennent leur code ONS en
+    gardant leur identifiant, pour que les comptes et magasins qui les citent restent justes."""
+    data = _load("geo_algerie.json")
     for w in data["wilayas"]:
         obj = db.get(Wilaya, w["code"]) or Wilaya(code=w["code"])
-        obj.nom_fr, obj.nom_ar, obj.active = w["nom_fr"], w["nom_ar"], w.get("active", False)
+        obj.nom_fr, obj.nom_ar, obj.active = w["nom_fr"], w["nom_ar"], True
+        obj.lat, obj.lng, obj.bbox = w["lat"], w["lng"], w["bbox"]
         db.add(obj)
     db.flush()
+    _recode_old_oran(db, data.get("anciens_codes_oran", {}))
     for c in data["communes"]:
         obj = db.scalar(select(Commune).where(Commune.code == c["code"])) or Commune(code=c["code"])
-        obj.wilaya_code = c["code"][:2]
+        obj.wilaya_code = c["wilaya_code"]
         obj.nom_fr, obj.nom_ar, obj.lat, obj.lng = c["nom_fr"], c["nom_ar"], c["lat"], c["lng"]
         db.add(obj)
+    db.flush()
+
+
+def _recode_old_oran(db: Session, aliases: dict[str, str]) -> None:
+    """Une seule fois : chaque commune est reconnue à son ancien code ET à son ancien nom (« Bir El Djir » était
+    3102, c'est 3103 pour l'ONS) ; une fois recodée, elle ne correspond plus et n'est plus touchée."""
+    old_names = {c["code"]: c["nom_fr"] for c in _load("geo_oran_ancien.json")["communes"]}
+    old_code = {c.id: c.code for c in db.scalars(select(Commune).where(Commune.wilaya_code == "31"))
+                if c.code in aliases and old_names.get(c.code) == c.nom_fr}
+    if not old_code:
+        return
+    rows = [db.get(Commune, i) for i in old_code]
+    for c in rows:              # deux passes : les codes s'échangent entre eux (contrainte d'unicité)
+        c.code = f"tmp{c.id}"
+    db.flush()
+    for c in rows:
+        c.code = aliases[old_code[c.id]]
+    db.flush()
 
 
 VARIANT_FIELDS = ("year_from", "year_to", "engine", "fuel")

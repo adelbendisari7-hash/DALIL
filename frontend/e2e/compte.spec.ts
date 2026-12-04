@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
-import { PY_PATH, sessionToken } from "./helpers";
+import { PY_PATH, sessionToken, choisirCommune } from "./helpers";
 
 // Numéros et matricules uniques à chaque exécution : les tests se rejouent sur la même base sans se gêner
 const uniq = () => String(Date.now() % 1_000_000 + Math.floor(Math.random() * 1000)).padStart(6, "0").slice(-6);
@@ -15,6 +15,7 @@ async function inscrire(page: Page, tel: string, prenom: string, nom: string, ne
   await page.getByLabel("Nom", { exact: true }).fill(nom);
   await page.getByLabel("Numéro de mobile").fill(tel);
   await page.getByLabel("Mot de passe (8 caractères au moins)").fill("motdepasse-e2e");
+  await choisirCommune(page);
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Créer mon compte" }).click();
   await expect(page.getByRole("heading", { name: "Bienvenue sur DALIL" })).toBeVisible();
@@ -54,6 +55,7 @@ test("connexion par mot de passe : bon mot de passe accepté, mauvais refusé, n
   await page.getByLabel("Nom", { exact: true }).fill("Personne");
   await page.getByLabel("Numéro de mobile").fill(`+213 ${tel.slice(1)}`);
   await page.getByLabel("Mot de passe (8 caractères au moins)").fill("autre-mdp-123");
+  await choisirCommune(page);
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Créer mon compte" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "déjà un compte" })).toBeVisible();
@@ -407,4 +409,26 @@ test("notifications : réglage visible dans « Mon compte » (envoi réel seulem
   await expect(fold).toContainText("Bientôt disponibles");
   await fold.click();
   await expect(page.getByRole("button", { name: "Activer les notifications" })).toHaveCount(0);
+});
+
+/** Tout le territoire (05/12/2026) : wilaya et commune à l'inscription ; les listes s'ouvrent sur la wilaya. */
+test("inscription à Tlemcen : les garages proposés sont ceux de Tlemcen, « Changer » passe à Oran", async ({ page }) => {
+  const tel = phone();
+  await page.goto("/connexion?inscription=1&next=/garages");
+  await page.getByLabel("Prénom").fill("Yacine");
+  await page.getByLabel("Nom", { exact: true }).fill("Tlemcani");
+  await page.getByLabel("Numéro de mobile").fill(tel);
+  await page.getByLabel("Mot de passe (8 caractères au moins)").fill("motdepasse-e2e");
+  const create = page.getByRole("button", { name: "Créer mon compte" });
+  await page.getByRole("checkbox").check();
+  await expect(create).toBeDisabled();                         // pas de compte sans commune
+  await choisirCommune(page, "13", "Tlemcen");
+  await create.click();
+  await expect(page.getByRole("heading", { name: "Bienvenue sur DALIL" })).toBeVisible();
+  await page.goto("/garages");
+  await expect(page.getByText("Wilaya : Tlemcen.")).toBeVisible();
+  await expect(page.getByText("Aucun mécanicien vérifié ici pour l'instant.")).toBeVisible();
+  await page.getByRole("button", { name: "Changer" }).click();
+  await page.getByLabel("Wilaya", { exact: true }).selectOption("31");
+  await expect(page.getByText("Wilaya : Oran.")).toBeVisible();
 });

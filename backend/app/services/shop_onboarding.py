@@ -24,8 +24,6 @@ from .recommendation import haversine_km
 ALGIERS = timezone(timedelta(hours=1))   # l'Algérie ne change pas d'heure (UTC+1 toute l'année)
 DAY_SHORT = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"]
 TIME_RE = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
-# Wilaya d'Oran, large : la recherche d'adresse ne propose rien en dehors
-ORAN_VIEWBOX = (-1.10, 35.98, -0.10, 35.40)   # ouest, nord, est, sud
 NEARBY_CLAIM_M = 150
 DUPLICATE_M = 30
 
@@ -105,18 +103,25 @@ class Geocoder:
         self.last = 0.0
         self.cache: OrderedDict[str, list[dict]] = OrderedDict()
 
-    def search(self, query: str) -> list[dict]:
+    def search(self, query: str, area: tuple[str, list[float]] | None = None) -> list[dict]:
+        """`area` = (nom de la wilaya, cadre sud-ouest-nord-est) : rien n'est proposé en dehors. Sans wilaya
+        connue, toute l'Algérie."""
         q = " ".join(query.split())[:200]
         if len(q) < 3:
             return []
-        key = q.lower()
+        key = f"{q.lower()}|{area[0] if area else ''}"
         if key in self.cache:
             return self.cache[key]
         s = get_settings()
         if not s.geocoder_url:
             return []
-        params = {"q": q if "oran" in key else f"{q}, Oran", "format": "jsonv2", "limit": 5, "countrycodes": "dz",
-                  "viewbox": ",".join(map(str, ORAN_VIEWBOX)), "bounded": 1, "accept-language": "fr", "addressdetails": 0}
+        params = {"q": q, "format": "jsonv2", "limit": 5, "countrycodes": "dz", "accept-language": "fr",
+                  "addressdetails": 0}
+        if area:
+            name, (south, west, north, east) = area
+            if name.lower() not in q.lower():
+                params["q"] = f"{q}, {name}"
+            params.update(viewbox=f"{west},{north},{east},{south}", bounded=1)
         with self.lock:   # une requête par seconde au plus
             wait = 1.0 - (time.monotonic() - self.last)
             if wait > 0:

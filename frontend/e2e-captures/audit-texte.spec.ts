@@ -4,7 +4,7 @@
 //   E2E_API_PORT=8100 E2E_WEB_PORT=3100 npx playwright test -c playwright.captures.config.ts audit-texte
 import { writeFileSync, mkdirSync } from "node:fs";
 import { test, devices, type Page } from "@playwright/test";
-import { sessionToken } from "../e2e/helpers";
+import { sessionToken, communeOran } from "../e2e/helpers";
 
 const OUT = process.env.AUDIT_OUT || "test-results/audit-texte";
 const BASE = `http://localhost:${process.env.E2E_WEB_PORT || "3000"}`;
@@ -115,7 +115,7 @@ test("audit du texte : visiteur, automobiliste, magasin", async ({ page, request
 
   // --- Magasin
   const r = await request.post(`${BASE}/api/v1/auth/register`, { data: { first_name: "Rachid", last_name: "Kaci",
-    phone: `0558${uniq}`, password: "audit-1234", consent: true } });
+    phone: `0558${uniq}`, password: "audit-1234", consent: true, commune_id: await communeOran(request, BASE) } });
   const { token: tk, user } = await r.json();
   await page.evaluate(([a, u]) => { localStorage.setItem("dalil.token", a); localStorage.setItem("dalil.user", u); },
     [tk, JSON.stringify(user)]);

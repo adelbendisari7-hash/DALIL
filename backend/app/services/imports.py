@@ -16,9 +16,10 @@ from sqlalchemy.orm import Session
 from ..models import Brand, Commune, PartCategory, Product, ProductFitment, Shop, ShopBrand, ShopCategory
 from ..security import normalize_phone
 from .catalog import resolve_category, resolve_variants
+from .geo import CommuneFinder
 from .diagnosis.normalize import normalize
 
-SHOP_COLUMNS = ["name", "phone", "whatsapp", "commune", "lat", "lng", "address", "hours", "brands", "categories",
+SHOP_COLUMNS = ["name", "phone", "whatsapp", "wilaya", "commune", "lat", "lng", "address", "hours", "brands", "categories",
                 "parts_origin", "sale_mode", "shop_type", "specialties", "surveyor", "source", "osm_id"]
 # En-têtes français acceptés (liste de visite remplie sur le terrain, data/terrain/) -> colonne d'import.
 SHOP_ALIASES = {"nom": "name", "telephone": "phone", "id_osm": "osm_id", "type": "shop_type", "adresse": "address",
@@ -135,10 +136,7 @@ def import_shops(db: Session, rows: list[dict], default_source: str = "terrain")
     rep = ImportReport()
     now = datetime.now(timezone.utc)
     brands = {normalize(b.name): b.id for b in db.scalars(select(Brand))}
-    communes = {}
-    for c in db.scalars(select(Commune)):
-        communes[c.code] = c.id
-        communes[normalize(c.nom_fr)] = c.id
+    communes = CommuneFinder(db)
     for line, r in enumerate(rows, start=2):
         r = {**{SHOP_ALIASES[k]: v for k, v in r.items() if k in SHOP_ALIASES and v not in (None, "")}, **{
             k: v for k, v in r.items() if v not in (None, "")}}
@@ -151,10 +149,7 @@ def import_shops(db: Session, rows: list[dict], default_source: str = "terrain")
             osm_id = str(r.get("osm_id") or "").strip() or None
             commune_id = None
             if r.get("commune"):
-                raw = str(r["commune"]).strip()
-                commune_id = communes.get(raw) or communes.get(normalize(raw))
-                if commune_id is None:
-                    raise ValueError(f"commune inconnue : {raw}")
+                commune_id = communes.find(r["commune"], r.get("wilaya"))
             brand_ids = []
             for b in _split(r.get("brands") or r.get("marques")):
                 if normalize(b) not in brands:

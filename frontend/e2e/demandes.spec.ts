@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
-import { ADMIN_PHONE, OTP } from "./helpers";
+import { ADMIN_PHONE, OTP, communeOran } from "./helpers";
 
 /** « Mes demandes » : un client sans compte demande une pièce aux magasins et voit leurs réponses (prix, dispo). */
 
@@ -13,7 +13,7 @@ test("demande aux magasins sans compte : suivie, puis réponse avec le prix", as
   const auth = (tk: string) => ({ Authorization: `Bearer ${tk}` });
   // Un magasin validé, géré, qui vend le freinage : il reçoit les demandes de plaquettes
   const gerant = (await (await request.post("/api/v1/auth/register", { data: { first_name: "Gérant", last_name: "Demandes",
-    phone: `0552${stamp}`, password: "demandes-e2e", consent: true } })).json()).token as string;
+    phone: `0552${stamp}`, password: "demandes-e2e", consent: true, commune_id: await communeOran(request) } })).json()).token as string;
   await request.patch("/api/v1/auth/me", { headers: auth(gerant), data: { role: "shop_owner" } });
   const cats = await (await request.get("/api/v1/parts/categories")).json();
   const freinage = cats.find((f: { slug: string }) => f.slug === "freinage");

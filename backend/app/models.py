@@ -55,13 +55,17 @@ class Wilaya(Base):
     nom_fr: Mapped[str] = mapped_column(String(100))
     nom_ar: Mapped[str | None] = mapped_column(String(100))
     active: Mapped[bool] = mapped_column(Boolean, default=False)  # F23 : activation par configuration
+    # Centre et cadre de la carte (sud, ouest, nord, est) : la carte s'ouvre sur la wilaya de l'utilisateur
+    lat: Mapped[float | None] = mapped_column(Float)
+    lng: Mapped[float | None] = mapped_column(Float)
+    bbox: Mapped[list | None] = mapped_column(JSON)
 
 
 class Commune(Base):
     __tablename__ = "communes"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     code: Mapped[str] = mapped_column(String(8), unique=True)
-    wilaya_code: Mapped[str] = mapped_column(ForeignKey("wilayas.code"))
+    wilaya_code: Mapped[str] = mapped_column(ForeignKey("wilayas.code"), index=True)
     nom_fr: Mapped[str] = mapped_column(String(100))
     nom_ar: Mapped[str | None] = mapped_column(String(100))
     lat: Mapped[float | None] = mapped_column(Float)

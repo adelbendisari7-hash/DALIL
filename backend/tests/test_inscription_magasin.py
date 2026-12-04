@@ -8,6 +8,7 @@ from sqlalchemy import select
 
 from app.models import Shop
 from app.services import shop_onboarding as ob
+from .conftest import oran_commune
 
 API = "/api/v1"
 OPEN = {"days": [5, 6, 0, 1, 2, 3], "from": "08:00", "to": "18:00", "break": ["12:00", "13:30"]}
@@ -16,7 +17,7 @@ ORAN = (35.6971, -0.6308)
 
 def _owner(client, phone):
     r = client.post(f"{API}/auth/register", json={"first_name": "Rachid", "last_name": "Kaci", "phone": phone,
-                                                  "password": "magasin-123", "consent": True})
+                                                  "password": "magasin-123", "consent": True, "commune_id": oran_commune()})
     h = {"Authorization": f"Bearer {r.json()['token']}"}
     client.patch(f"{API}/auth/me", headers=h, json={"role": "shop_owner"})
     return h
@@ -61,13 +62,18 @@ def test_recherche_adresse_dans_la_wilaya_d_oran(monkeypatch):
     get_settings.cache_clear()
     try:
         g = ob.Geocoder(client=httpx.Client(transport=httpx.MockTransport(handler)))
-        out = g.search("12 rue Larbi Ben M'hidi")
+        oran = ("Oran", [35.40, -1.10, 35.98, -0.10])
+        out = g.search("12 rue Larbi Ben M'hidi", oran)
         assert out == [{"label": "Rue Larbi Ben M'hidi, Oran", "lat": 35.699, "lng": -0.635}]
         p = seen[0].url.params
         assert p["bounded"] == "1" and p["countrycodes"] == "dz" and p["q"].endswith(", Oran")
+        assert p["viewbox"] == "-1.1,35.98,-0.1,35.4"            # ouest, nord, est, sud
         assert seen[0].headers["User-Agent"] == "DALIL-prototype/0.1"   # identifiant générique, rien sur l'utilisateur
-        g.search("12 rue  Larbi Ben M'hidi")   # même adresse : servie par le cache, aucune nouvelle requête
+        g.search("12 rue  Larbi Ben M'hidi", oran)   # même adresse : servie par le cache, aucune nouvelle requête
         assert len(seen) == 1
+        g.search("Rue de l'Indépendance, Tlemcen")   # wilaya inconnue : toute l'Algérie, sans cadre
+        p = seen[1].url.params
+        assert "bounded" not in p and "viewbox" not in p and p["countrycodes"] == "dz"
         assert g.search("ab") == []
     finally:
         get_settings.cache_clear()

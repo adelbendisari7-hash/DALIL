@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
-import type { Page } from "@playwright/test";
+import { expect, type APIRequestContext, type Page } from "@playwright/test";
 
 // Python du backend : variable PYTHON si elle est donnée, sinon l'environnement backend/.venv s'il existe
 // (portable), sinon « python » (intégration continue).
@@ -34,4 +34,18 @@ wb.save(sys.argv[1])
 export async function sessionToken(page: Page): Promise<string | null> {
   const c = (await page.context().cookies()).find((x) => x.name === "dalil_session");
   return c ? c.value : await page.evaluate(() => localStorage.getItem("dalil.token"));
+}
+
+/** Inscription : wilaya puis commune (obligatoires depuis le 05/12/2026). Oran par défaut. */
+export async function choisirCommune(page: Page, wilaya = "31", commune = "Oran"): Promise<void> {
+  await page.getByLabel("Wilaya", { exact: true }).selectOption(wilaya);
+  const select = page.getByLabel("Commune", { exact: true });
+  await expect(select.locator("option", { hasText: commune }).first()).toBeAttached();
+  await select.selectOption({ label: commune });
+}
+
+/** Identifiant de la commune d'Oran, pour les inscriptions faites par l'API dans les tests. */
+export async function communeOran(request: APIRequestContext, base = ""): Promise<number> {
+  const list = (await (await request.get(`${base}/api/v1/geo/communes?wilaya=31`)).json()) as { id: number; code: string }[];
+  return list.find((c) => c.code === "3101")!.id;
 }

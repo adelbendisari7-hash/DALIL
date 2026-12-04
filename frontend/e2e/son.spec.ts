@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { choisirCommune } from "./helpers";
 
 // Son du moteur : micro simulé par Chromium (un son de test continu, toujours le même). Deux prises de référence,
 // puis un contrôle : le même son -> « comme d'habitude ». Environ 50 s : trois enregistrements de 15 s.
@@ -13,6 +14,7 @@ async function inscrireAvecVoiture(page: Page) {
   await page.getByLabel("Nom", { exact: true }).fill("Moteur");
   await page.getByLabel("Numéro de mobile").fill(`0555${uniq()}`);
   await page.getByLabel("Mot de passe (8 caractères au moins)").fill("motdepasse-e2e");
+  await choisirCommune(page);
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Créer mon compte" }).click();
   await expect(page.getByRole("heading", { name: "Bienvenue sur DALIL" })).toBeVisible();

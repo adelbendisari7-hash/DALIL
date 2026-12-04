@@ -3,6 +3,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { api, ApiError, safeNext, session, type User } from "@/lib/api";
 import { t } from "@/lib/i18n";
+import WilayaCommune from "@/components/WilayaCommune";
 
 type Saved = { token: string; user: User };
 
@@ -28,6 +29,7 @@ function Login() {
   const [mode, setMode] = useState<"login" | "register">(params.get("inscription") === "1" ? "register" : "login");
   const [f, setF] = useState({ first_name: "", last_name: "", phone: "", password: "", email: "" });
   const [consent, setConsent] = useState(false);
+  const [communeId, setCommuneId] = useState<number | null>(null);   // wilaya puis commune, obligatoires
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   // Double authentification : code de l'application demandé après un mot de passe juste
@@ -38,7 +40,10 @@ function Login() {
     // Compte client à compléter (prénom, nom) ou tout juste créé : page du compte (voitures), puis retour où il allait.
     // Pas pour l'espace magasin ni l'administration, qui ont leur propre parcours.
     const ownFlow = /^\/(espace-magasin|admin)/.test(next);
-    if (user.role === "driver" && !ownFlow && (registered || !user.complete || !user.has_password)) {
+    // Compte créé avant le 05/12/2026 sans commune : la wilaya et la commune sont demandées dans « Mon compte »
+    if (!ownFlow && !user.place) {
+      router.push(`/compte?lieu=1&next=${encodeURIComponent(next)}`);
+    } else if (user.role === "driver" && !ownFlow && (registered || !user.complete || !user.has_password)) {
       router.push(`/compte?bienvenue=1&next=${encodeURIComponent(next)}`);
     } else {
       router.push(next);
@@ -52,7 +57,7 @@ function Login() {
     try {
       const r = mode === "login"
         ? await api<Saved>("/auth/login", { method: "POST", json: { phone: f.phone, password: f.password, totp: totp || null } })
-        : await api<Saved>("/auth/register", { method: "POST", json: { ...f, email: f.email || null, consent } });
+        : await api<Saved>("/auth/register", { method: "POST", json: { ...f, email: f.email || null, commune_id: communeId, consent } });
       session.save(r.token, r.user);
       go(r.user, mode === "register");
     } catch (err) {
@@ -106,6 +111,7 @@ function Login() {
           <>
             <label htmlFor="email">{t("account.email")} <span className="meta">({t("account.optional")})</span></label>
             <input id="email" type="email" inputMode="email" autoComplete="email" maxLength={160} value={f.email} onChange={set("email")} />
+            <WilayaCommune communeId={communeId} onChange={(id) => setCommuneId(id)} />
             <label className="check">
               <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} required />
               <span>{t("login.consent")}</span>
@@ -114,7 +120,7 @@ function Login() {
         )}
         {error && <p className="err" role="alert">{error}</p>}
         <div className="actions">
-          <button className="btn btn-block" disabled={busy || (mode === "register" && !consent)}>
+          <button className="btn btn-block" disabled={busy || (mode === "register" && (!consent || !communeId))}>
             {mode === "login" ? t("login.submit") : t("login.register.submit")}
           </button>
         </div>

@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
-import { ADMIN_PHONE, OTP, makeCatalog, sessionToken } from "./helpers";
+import { ADMIN_PHONE, OTP, makeCatalog, sessionToken, choisirCommune, communeOran } from "./helpers";
 
 /** Critère de l'étape 10 : un magasin test s'inscrit sur son téléphone et publie 20 produits (import Excel). */
 
@@ -20,6 +20,7 @@ test("un magasin test s'inscrit et publie 20 produits par import Excel", async (
   await page.getByLabel("Nom", { exact: true }).fill("Test");
   await page.getByLabel("Numéro de mobile").fill(`0555${String(Date.now()).slice(-6)}`);
   await page.getByLabel("Mot de passe (8 caractères au moins)").fill("magasin-e2e");
+  await choisirCommune(page);
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Créer mon compte" }).click();
   await expect(page).toHaveURL(/espace-magasin/);
@@ -89,7 +90,7 @@ test("adresse tapée : suggestions de lieux à Oran, épingle posée puis vérif
     route.fulfill({ json: [{ label: "Rue Larbi Ben M'hidi, Oran", lat: 35.6995, lng: -0.6402 }] }));
   const phone = `0556${String(Date.now()).slice(-6)}`;
   const r = await request.post("/api/v1/auth/register", { data: { first_name: "Nadia", last_name: "Test", phone,
-    password: "magasin-e2e", consent: true } });
+    password: "magasin-e2e", consent: true, commune_id: await communeOran(request) } });
   await asUser(page, request, (await r.json()).token);
   await page.goto("/espace-magasin");
   await page.getByLabel("Nom du magasin").fill("[TEST] Pièces El Bahia");
@@ -131,7 +132,7 @@ test("adresse tapée : suggestions de lieux à Oran, épingle posée puis vérif
 test("catalogue rapide : un produit en moins de 30 s avec sa photo, prix et stock en un toucher", async ({ page, request }) => {
   const phone = `0557${String(Date.now()).slice(-6)}`;
   const r = await request.post("/api/v1/auth/register", { data: { first_name: "Karim", last_name: "Test", phone,
-    password: "magasin-e2e", consent: true } });
+    password: "magasin-e2e", consent: true, commune_id: await communeOran(request) } });
   const token = (await r.json()).token;
   await request.patch("/api/v1/auth/me", { headers: { Authorization: `Bearer ${token}` }, data: { role: "shop_owner" } });
   await request.post("/api/v1/shops", { headers: { Authorization: `Bearer ${token}` },
@@ -177,7 +178,7 @@ test("catalogue rapide : un produit en moins de 30 s avec sa photo, prix et stoc
 test("équipe : le gérant ajoute un vendeur, qui ne voit que ses accès, répond à une demande ; le journal l'affiche", async ({ page, request }) => {
   const stamp = String(Date.now()).slice(-6);
   const reg = async (phone: string, first: string) => (await (await request.post("/api/v1/auth/register", {
-    data: { first_name: first, last_name: "Test", phone, password: "equipe-e2e", consent: true } })).json()).token as string;
+    data: { first_name: first, last_name: "Test", phone, password: "equipe-e2e", consent: true, commune_id: await communeOran(request) } })).json()).token as string;
   const gerant = await reg(`0553${stamp}`, "Gérant");
   const vendeur = await reg(`0554${stamp}`, "Vendeur");
   const auth = (tk: string) => ({ Authorization: `Bearer ${tk}` });
@@ -230,7 +231,7 @@ test("équipe : le gérant ajoute un vendeur, qui ne voit que ses accès, répon
 test("votre semaine : pièces cherchées près du magasin qu'il ne propose pas, raccourci vers la fiche", async ({ page, request }) => {
   const phone = `0558${String(Date.now()).slice(-6)}`;
   const r = await request.post("/api/v1/auth/register", { data: { first_name: "Samia", last_name: "Semaine", phone,
-    password: "magasin-e2e", consent: true } });
+    password: "magasin-e2e", consent: true, commune_id: await communeOran(request) } });
   const token = (await r.json()).token;
   const headers = { Authorization: `Bearer ${token}` };
   await request.patch("/api/v1/auth/me", { headers, data: { role: "shop_owner" } });
@@ -258,7 +259,7 @@ test("votre semaine : pièces cherchées près du magasin qu'il ne propose pas, 
 test("un garage s'inscrit avec ses spécialités, puis est proposé pour la pièce du diagnostic", async ({ page, request }) => {
   const phone = `0559${String(Date.now()).slice(-6)}`;
   const r = await request.post("/api/v1/auth/register", { data: { first_name: "Mourad", last_name: "Garage", phone,
-    password: "garage-e2e", consent: true } });
+    password: "garage-e2e", consent: true, commune_id: await communeOran(request) } });
   const token = (await r.json()).token;
   await request.patch("/api/v1/auth/me", { headers: { Authorization: `Bearer ${token}` }, data: { role: "shop_owner" } });
   await asUser(page, request, token);

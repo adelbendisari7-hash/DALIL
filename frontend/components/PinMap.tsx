@@ -4,15 +4,16 @@ import type * as L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { api } from "@/lib/api";
 import { t } from "@/lib/i18n";
+import { applyStart, ALGERIA, myWilaya, useMapStart, type MapStart } from "@/lib/territoire";
 
 export type Pin = { lat: number; lng: number };
 type Hit = { label: string; lat: number; lng: number };
 
-const ORAN: [number, number] = [35.6971, -0.6308];
 const round = (x: number) => +x.toFixed(6);
 
-/** Position du magasin : adresse tapée (lieux de la wilaya d'Oran), ou « je suis au magasin » ; dans les deux cas
- * l'épingle se déplace au doigt (les adresses d'Oran sont souvent approximatives) ou d'un toucher sur la carte. */
+/** Position du magasin : adresse tapée (lieux de la wilaya du compte), ou « je suis au magasin » ; dans les deux cas
+ * l'épingle se déplace au doigt (les adresses sont souvent approximatives) ou d'un toucher sur la carte. Sans
+ * position, la carte s'ouvre sur la commune ou la wilaya de l'utilisateur. */
 export default function PinMap({ value, onChange, address, onAddress }: {
   value: Pin | null; onChange: (p: Pin) => void; address: string; onAddress: (a: string) => void;
 }) {
@@ -28,6 +29,9 @@ export default function PinMap({ value, onChange, address, onAddress }: {
   // avant la carte (téléphone lent) n'était jamais dessinée : la carte ne voyait que la valeur du premier affichage.
   const latest = useRef<Pin | null>(value);
   latest.current = value;
+  const start = useMapStart();
+  const startRef = useRef<MapStart | null>(start);
+  startRef.current = start;
 
   // Carte et épingle
   useEffect(() => {
@@ -36,7 +40,8 @@ export default function PinMap({ value, onChange, address, onAddress }: {
       if (cancelled || !el.current || map.current) return;
       lib.current = Lf;
       const v = latest.current;
-      const m = Lf.map(el.current).setView(v ? [v.lat, v.lng] : ORAN, v ? 17 : 12);
+      const m = Lf.map(el.current);
+      if (v) m.setView([v.lat, v.lng], 17); else applyStart(m, startRef.current ?? ALGERIA);
       Lf.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© contributeurs OpenStreetMap" }).addTo(m);
       m.on("click", (e: L.LeafletMouseEvent) => onChange({ lat: round(e.latlng.lat), lng: round(e.latlng.lng) }));
       map.current = m;
@@ -75,13 +80,15 @@ export default function PinMap({ value, onChange, address, onAddress }: {
 
   // L'épingle suit la valeur (recherche, position du téléphone, toucher sur la carte)
   useEffect(() => { if (value) place(value, true); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [value?.lat, value?.lng]);
+  // Wilaya connue après l'ouverture de la carte (liste chargée) : la carte s'y place tant qu'il n'y a pas d'épingle
+  useEffect(() => { if (start && map.current && !latest.current) applyStart(map.current, start); }, [start]);
 
   // Recherche d'adresse : une requête après 700 ms sans frappe (le service limite à une par seconde)
   useEffect(() => {
     if (!typed.current || address.trim().length < 4) return setHits([]);
     const id = setTimeout(() => {
       setSearching(true);
-      api<Hit[]>(`/geo/geocode?q=${encodeURIComponent(address.trim())}`)
+      api<Hit[]>(`/geo/geocode?q=${encodeURIComponent(address.trim())}${myWilaya() ? `&wilaya=${myWilaya()}` : ""}`)
         .then((h) => { setHits(h); setMsg(h.length ? "" : t("shop.address.notFound")); })
         .catch(() => setHits([]))
         .finally(() => setSearching(false));

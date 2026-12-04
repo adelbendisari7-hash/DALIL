@@ -15,6 +15,7 @@ from app.models import SecurityEvent, Shop, User
 from app.routers import auth as auth_router
 from app.security import (FailureLock, RateLimiter, create_token, decrypt_secret, totp_code, totp_match)
 from tests.conftest import login
+from .conftest import oran_commune
 
 API = "/api/v1"
 STRONG = "Piece-Oran-Securite-26"
@@ -22,7 +23,7 @@ STRONG = "Piece-Oran-Securite-26"
 
 def _register(client, phone, password=STRONG):
     return client.post(f"{API}/auth/register", json={"first_name": "Test", "last_name": "Securite", "phone": phone,
-                                                    "password": password, "consent": True})
+                                                    "password": password, "consent": True, "commune_id": oran_commune()})
 
 
 def _h(token: str) -> dict:
@@ -377,7 +378,7 @@ def cookie_client(monkeypatch):
 
 def test_cookie_de_session_httponly_et_protege_contre_le_csrf(cookie_client):
     r = cookie_client.post(f"{API}/auth/register", json={"first_name": "Test", "last_name": "Cookie", "phone": "0661700020",
-                                                         "password": STRONG, "consent": True})
+                                                         "password": STRONG, "consent": True, "commune_id": oran_commune()})
     raw = r.headers["set-cookie"].lower()
     assert "dalil_session=" in raw and "httponly" in raw and "samesite=strict" in raw and "path=/api" in raw
     assert "secure" not in raw                                   # http (téléphone sur le Wi-Fi local)
@@ -394,7 +395,7 @@ def test_cookie_de_session_httponly_et_protege_contre_le_csrf(cookie_client):
 def test_cookie_secure_en_https(cookie_client):
     r = cookie_client.post(f"{API}/auth/register", headers={"X-Forwarded-Proto": "https"},
                            json={"first_name": "Test", "last_name": "Https", "phone": "0661700021", "password": STRONG,
-                                 "consent": True})
+                                 "consent": True, "commune_id": oran_commune()})
     assert "secure" in r.headers["set-cookie"].lower()
 
 

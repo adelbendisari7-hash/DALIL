@@ -7,6 +7,8 @@ import PriceFollow from "@/components/PriceFollow";
 import PriceHistory from "@/components/PriceHistory";
 import ShopContact from "@/components/ShopContact";
 import LocationAsk from "@/components/LocationAsk";
+import WilayaLine from "@/components/WilayaLine";
+import { useMyWilaya } from "@/lib/territoire";
 import { api, ApiError, lastDiagnosis, requestStore, vehicleStore } from "@/lib/api";
 import { t, locale, fmtDA, fmtKm } from "@/lib/i18n";
 import { useMyPosition } from "@/lib/position";
@@ -35,6 +37,7 @@ function Shops() {
   const [variantId, setVariantId] = useState<number | undefined>(variantParam ? Number(variantParam) : undefined);
   // Position lue automatiquement (autorisation demandée une fois) : les magasins les plus près d'abord
   const { pos: me, state: geo, locate } = useMyPosition();
+  const wilaya = useMyWilaya();   // sans position : les magasins de la wilaya de l'utilisateur
   const [shops, setShops] = useState<Rec[] | null>(null);
   const [view, setView] = useState<"list" | "map">("list");
   const [error, setError] = useState("");
@@ -72,7 +75,7 @@ function Shops() {
     if (me) {
       q.set("lat", String(me[0]));
       q.set("lng", String(me[1]));
-    }
+    } else if (wilaya) q.set("wilaya", wilaya);
     if (cond !== "all") q.set("condition", cond);
     q.set("sort", sort);
     // Réponse périmée ignorée : la liste demandée sans la position peut arriver après celle classée par distance
@@ -96,7 +99,7 @@ function Shops() {
         setError(e instanceof ApiError && e.status === 0 ? t("offline.none") : t("common.error"));
       });
     return () => { current = false; };
-  }, [categoryId, variantId, me, sessionId, partName, cond, sort]);
+  }, [categoryId, variantId, me, wilaya, sessionId, partName, cond, sort]);
 
   async function broadcast() {
     try {
@@ -130,6 +133,7 @@ function Shops() {
         </div>
       </div>
       <LocationAsk state={geo} onAllow={locate} what={t("geo.what.shops")} />
+      {!me && <WilayaLine />}
 
       {offline && (
         <p className="notice offline-note" role="status">

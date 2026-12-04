@@ -8,6 +8,7 @@ from sqlalchemy import select
 from app.main import app
 from app.models import ContactEvent, PartCategory, PartRequest, RequestResponse, Shop
 from app.services import shop_stats
+from .conftest import oran_commune
 
 API = "/api/v1"
 NOW = datetime.now(timezone.utc)
@@ -19,7 +20,7 @@ def _client(ip: str) -> TestClient:
 
 def _shop(client, db, n: int, families=("freinage",)):
     r = client.post(f"{API}/auth/register", json={"first_name": "Gérant", "last_name": "Stats", "phone": f"06930{n:05d}",
-                                                  "password": "stats-1234", "consent": True})
+                                                  "password": "stats-1234", "consent": True, "commune_id": oran_commune()})
     h = {"Authorization": f"Bearer {r.json()['token']}"}
     client.patch(f"{API}/auth/me", headers=h, json={"role": "shop_owner"})
     cats = [db.scalar(select(PartCategory).where(PartCategory.slug == f)).id for f in families]
@@ -113,7 +114,7 @@ def test_badge_repond_vite(client, db):
 def test_acces_aux_statistiques(client, db):
     h, sid = _shop(client, db, 5)
     r = client.post(f"{API}/auth/register", json={"first_name": "Vendeur", "last_name": "Stats", "phone": "0693099005",
-                                                  "password": "stats-1234", "consent": True})
+                                                  "password": "stats-1234", "consent": True, "commune_id": oran_commune()})
     vend = {"Authorization": f"Bearer {r.json()['token']}"}
     client.post(f"{API}/shops/{sid}/team", headers=h, json={"phone": "0693099005", "permissions": ["requests"]})
     assert client.get(f"{API}/shops/{sid}/stats", headers=vend).status_code == 403

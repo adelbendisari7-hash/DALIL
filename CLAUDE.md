@@ -21,7 +21,8 @@ Cahier des charges complet : `docs/cahier-des-charges.md` (le relire pour toute 
 - Backend : `cd backend && .venv/Scripts/python -m pytest -q` ; API : `uvicorn app.main:app --reload` (docs sur /docs).
 - Migrations : `alembic upgrade head` ; référentiels + démo : `python -m app.seed` ; purge démo : `python -m app.seed --purge-demo`.
 - Démonstration de soutenance (compte client fictif prêt, rejouable) : `cd backend && python -m app.demo_soutenance` ; déroulé : `docs/demo-soutenance.md` ; la purge démo le supprime aussi.
-- Magasins OpenStreetMap -> brouillons + liste de visite : `cd backend && python -m app.import_osm` (rejouable ; `--dry-run`). La liste remplie se réimporte dans Admin > Import CSV.
+- Magasins OpenStreetMap -> brouillons + liste de visite : `python data/scripts/osm_overpass.py [--wilaya 13]` puis `cd backend && python -m app.import_osm [--wilaya 13 --csv ... --liste ...]` (rejouable ; `--dry-run`). La liste remplie se réimporte dans Admin > Import CSV.
+- Wilayas et communes (69 wilayas, découpage de 2026) : `python data/scripts/build_geo_algerie.py [--cache DIR]` -> `data/seed/geo_algerie.json`, chargé par `python -m app.seed`.
 - Modèle de référence : `python ml/train_baseline.py [--target part] [--corpus]` (exporte dans `ml/artifacts/`).
 - Évaluation des variantes : `python ml/evaluate.py --model NOM=chemin --modes classifier,retrieval,full [--test data/test/oran_test.jsonl]` (résultats dans `ml/results/`). Le jeu de test d'Oran ne sert jamais à entraîner ni à régler un seuil ; les réglages se font sur `data/test/dev_fr_synthetique.jsonl`.
 - Jeu d'entraînement commun (variantes A et B) : `python ml/build_training_set.py` puis `python ml/train_baseline.py --set` ; relecture d'étiquettes : `python ml/relecture_etiquettes.py tirer --source largus_forum` puis `mesurer <fichier.xlsx>`.
@@ -62,6 +63,7 @@ Cahier des charges complet : `docs/cahier-des-charges.md` (le relire pour toute 
 - `backend/app/services/recalls.py` : rappels des constructeurs (RappelConso) pour le modèle d'une voiture du client.
 - `backend/app/services/price_history.py` et `price_watch.py` : historique des prix (écrit à chaque changement) et prix suivis.
 - `backend/app/services/vehicle_papers.py` et `vehicle_transfer.py` : contrôle technique et assurance ; carnet transmis à la revente.
+- `backend/app/services/geo.py`, `frontend/lib/territoire.ts`, `components/WilayaCommune.tsx` et `WilayaLine.tsx` : tout le territoire (wilaya et commune obligatoires à l'inscription, carte ouverte sur la wilaya de l'utilisateur, listes filtrées par wilaya sans GPS).
 - `frontend/lib/position.ts` et `components/LocationAsk.tsx` : position lue automatiquement (autorisation demandée une fois, carte sur l'accueil), listes du plus près au plus loin (`/shops/recommend?sort=near|price`), lien « Itinéraire » Google Maps (`directionsUrl`).
 - `backend/app/services/recommendation.py` : score des magasins, et `offers` (meilleure offre de chaque magasin pour comparer les prix) (section 6.4), fonction pure `score_shop` testée par 10 scénarios.
 - `backend/app/services/diagnosis/pipeline.py` : chaîne de diagnostic (normalisation, recherche, classifieur, modèle de langage, sûreté, questions de précision, niveaux de référence).

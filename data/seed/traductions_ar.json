@@ -519,6 +519,8 @@
       "Code incorrect": "الرمز غير صحيح",
       "Code ou matricule incorrect, ou code expiré. Demandez un nouveau code au vendeur.": "الرمز أو رقم التسجيل غير صحيح، أو انتهت صلاحية الرمز. اطلب رمزًا جديدًا من البائع.",
       "Commune inconnue": "بلدية غير معروفة",
+      "Commune inconnue : choisissez votre wilaya puis votre commune": "بلدية غير معروفة: اختر ولايتك ثم بلديتك",
+      "Wilaya inconnue": "ولاية غير معروفة",
       "Connexion requise": "يجب الدخول",
       "Date de fin trop lointaine : vérifiez-la sur le document": "تاريخ النهاية بعيد جدًا: تحقق منه في الوثيقة",
       "Date de naissance invalide (16 ans au moins)": "تاريخ الميلاد غير صالح (16 سنة على الأقل)",

@@ -1,6 +1,7 @@
-"""Liste de départ des magasins d'Oran depuis OpenStreetMap (API Overpass), étape 4.
+"""Liste de départ des magasins d'une wilaya depuis OpenStreetMap (API Overpass), étape 4.
 
-    python data/scripts/osm_overpass.py                 # écrit data/raw/osm_oran.csv
+    python data/scripts/osm_overpass.py                 # Oran : écrit data/raw/osm_oran.csv
+    python data/scripts/osm_overpass.py --wilaya 13     # Tlemcen : écrit data/raw/osm_13.csv
     python data/scripts/osm_overpass.py --out x.csv
 
 Le CSV produit s'importe tel quel dans le back-office (Admin > Import CSV, source = osm).
@@ -16,10 +17,10 @@ from pathlib import Path
 import httpx
 
 OVERPASS = "https://overpass-api.de/api/interpreter"
-# Wilaya d'Oran : relation administrative de niveau 4 ; repli sur une emprise si l'aire n'est pas trouvée.
+# Wilaya : relation administrative de niveau 4, par son numéro ; repli sur une emprise (Oran) si l'aire manque.
 QUERY = """
 [out:json][timeout:90];
-area["name:fr"="Oran"]["admin_level"="4"]->.w;
+area["boundary"="administrative"]["admin_level"="4"]["ref"="{wilaya}"]->.w;
 (
   nwr["shop"~"^(car_parts|car_repair|tyres)$"](area.w);
 );
@@ -36,7 +37,7 @@ TYPE_MAP = {"car_parts": "pieces", "car_repair": "garage", "tyres": "pneus"}
 
 
 # Serveurs publics de l'API Overpass (mêmes données OpenStreetMap) : le principal est souvent surchargé (502, 504).
-MIRRORS = [OVERPASS, "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter"]
+MIRRORS = [OVERPASS, "https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter"]
 
 
 def fetch(query: str) -> list[dict]:
@@ -54,10 +55,13 @@ def fetch(query: str) -> list[dict]:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default=str(Path(__file__).resolve().parents[1] / "raw" / "osm_oran.csv"))
+    ap.add_argument("--wilaya", default="31", help="numéro de la wilaya (01 à 69 ; 31 = Oran)")
+    ap.add_argument("--out", help="fichier CSV (par défaut data/raw/osm_oran.csv ou data/raw/osm_<wilaya>.csv)")
     args = ap.parse_args()
-    elements = fetch(QUERY) or fetch(BBOX_QUERY)
-    out = Path(args.out)
+    wilaya = args.wilaya.zfill(2)
+    raw = Path(__file__).resolve().parents[1] / "raw"
+    out = Path(args.out) if args.out else raw / ("osm_oran.csv" if wilaya == "31" else f"osm_{wilaya}.csv")
+    elements = fetch(QUERY.replace("{wilaya}", wilaya)) or (fetch(BBOX_QUERY) if wilaya == "31" else [])
     out.parent.mkdir(parents=True, exist_ok=True)
     counts: dict[str, int] = {}
     with out.open("w", newline="", encoding="utf-8") as f:

@@ -11,11 +11,12 @@ from ..config import get_settings
 from ..db import SessionLocal, get_db
 from ..models import (
     Brand, Commune, DiagnosisSession, DtcCode, DtcPart, Model, PartCategory, PartReference, Product, User, UserVehicle,
-    VehicleRequest, VehicleVariant,
+    VehicleRequest, VehicleVariant, Wilaya,
 )
 from ..schemas import AnswersRequest, DiagnosisRequest, VehicleRequestIn
 from ..security import client_hash, current_user_optional, diagnosis_limiter, feedback_limiter
 from ..services.catalog import search_categories
+from ..services.geo import wilaya_out
 from ..services.diagnosis.llm import get_llm
 from ..services.diagnosis.pipeline import DiagnosisInput, run_diagnosis
 
@@ -89,10 +90,21 @@ def variant_detail(variant_id: int, db: Session = Depends(get_db)):
             "model_id": v.model_id, "engine": v.engine, "fuel": v.fuel, "year_from": v.year_from, "year_to": v.year_to}
 
 
+@router.get("/geo/wilayas")
+def wilayas(db: Session = Depends(get_db)):
+    """Les 69 wilayas (découpage de 2026), dans l'ordre des numéros : centre et cadre de la carte."""
+    rows = db.scalars(select(Wilaya).where(Wilaya.active.is_(True)).order_by(Wilaya.code))
+    return [wilaya_out(w) for w in rows]
+
+
 @router.get("/geo/communes")
-def communes(wilaya: str = "31", db: Session = Depends(get_db)):
+def communes(wilaya: str = Query("31", pattern=r"^\d{2}$"), db: Session = Depends(get_db)):
+    """Communes d'une wilaya, par ordre alphabétique (sans wilaya : Oran, pour les anciennes versions du site)."""
+    if not db.get(Wilaya, wilaya):
+        raise HTTPException(404, "Wilaya inconnue")
     rows = db.scalars(select(Commune).where(Commune.wilaya_code == wilaya).order_by(Commune.nom_fr))
-    return [{"id": c.id, "code": c.code, "nom_fr": c.nom_fr, "lat": c.lat, "lng": c.lng} for c in rows]
+    return [{"id": c.id, "code": c.code, "wilaya_code": c.wilaya_code, "nom_fr": c.nom_fr, "nom_ar": c.nom_ar,
+             "lat": c.lat, "lng": c.lng} for c in rows]
 
 
 # --- Pièces (F5, F14) -----------------------------------------------------

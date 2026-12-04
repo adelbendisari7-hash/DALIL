@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from ..db import get_db
 from ..models import (
+    Commune,
     ContactEvent,
     DiagnosisSession,
     Feedback,
@@ -26,6 +27,7 @@ from ..models import (
     ShopCategory,
     User,
     VehicleVariant,
+    Wilaya,
 )
 from ..schemas import (
     ContactEventIn,
@@ -43,6 +45,7 @@ from ..services.imports import ImportRefused, import_products, product_template,
 from ..services import shop_onboarding as onboarding
 from ..services import garages, part_holds, price_history, push, shop_reviews, shop_stats
 from ..services import shop_team as team
+from ..services.geo import communes_of
 from ..services.media import InvalidImage, storage
 from ..services.recommendation import RECOMMENDABLE_STATUSES, category_lineage, offers, recommend, sells_condition
 
@@ -107,6 +110,7 @@ def shops_recommend(
     lat: float | None = Query(None, ge=-90, le=90), lng: float | None = Query(None, ge=-180, le=180),
     limit: int = Query(20, le=50), condition: str | None = Query(None, pattern="^(neuf|occasion)$"),
     sort: str = Query("near", pattern="^(near|price|score)$"),
+    wilaya: str | None = Query(None, pattern=r"^\d{2}$"),
     db: Session = Depends(get_db),
 ):
     """Magasins qui ont la pièce (en stock dans leur catalogue, ou famille vendue d'après leur fiche), avec leur
@@ -126,10 +130,14 @@ def shops_recommend(
 
     def shown(reasons: list[str]) -> list[str]:
         return [r for r in reasons if r not in hidden and not (r.startswith("à ") and r.endswith(" km"))]
+    # Sans position GPS, la wilaya de l'utilisateur (tout le territoire, 05/12/2026)
+    in_wilaya = communes_of(db, wilaya)
     # Tous les magasins candidats d'abord : le tri par distance ou par prix se fait avant de couper à `limit`
     for shop, sc in recommend(db, category_id, variant_id, lat, lng, 500):
         if not (sc.breakdown["catalog"] or sc.breakdown["category"]):
             continue    # vend seulement la marque : on ne sait pas s'il a cette pièce
+        if in_wilaya is not None and shop not in in_wilaya:
+            continue
         kept[shop.id] = shop
         fast = shop_stats.fast_reply(db, shop.id)
         out.append({**shop_out(shop, full=False), "score": sc.score, "breakdown": sc.breakdown,
@@ -159,9 +167,10 @@ def shops_recommend(
 
 
 @router.get("/shops")
-def shops_map(db: Session = Depends(get_db)):
+def shops_map(wilaya: str | None = Query(None, pattern=r"^\d{2}$"), db: Session = Depends(get_db)):
+    in_wilaya = communes_of(db, wilaya)
     rows = db.scalars(select(Shop).where(Shop.status.in_(RECOMMENDABLE_STATUSES)))
-    return [shop_out(s, full=False) for s in rows]
+    return [shop_out(s, full=False) for s in rows if in_wilaya is None or s in in_wilaya]
 
 
 @router.get("/prices/{category_id}")
@@ -182,19 +191,20 @@ def garage_specialties():
 
 @router.get("/garages/recommend")
 def garages_recommend(category_id: int | None = None, lat: float | None = Query(None, ge=-90, le=90),
-                      lng: float | None = Query(None, ge=-180, le=180), db: Session = Depends(get_db)):
+                      lng: float | None = Query(None, ge=-180, le=180), wilaya: str | None = Query(None, pattern=r"^\d{2}$"),
+                      db: Session = Depends(get_db)):
     """Mécaniciens pour une pièce : spécialité qui couvre sa famille, proximité, ouvert maintenant. Garages vérifiés
     ou revendiqués seulement ; chaque résultat dit pourquoi il est classé là."""
     if category_id is not None and not db.get(PartCategory, category_id):
         raise HTTPException(404, "Pièce inconnue")
-    return garages.recommend(db, category_id, lat, lng)
+    return garages.recommend(db, category_id, lat, lng, in_wilaya=communes_of(db, wilaya))
 
 
 @router.get("/roadside")
 def roadside(lat: float | None = Query(None, ge=-90, le=90), lng: float | None = Query(None, ge=-180, le=180),
-             db: Session = Depends(get_db)):
+             wilaya: str | None = Query(None, pattern=r"^\d{2}$"), db: Session = Depends(get_db)):
     """En panne sur la route : dépanneurs et garages proches, ouverts maintenant d'abord. La position n'est pas gardée."""
-    return garages.roadside(db, lat, lng)
+    return garages.roadside(db, lat, lng, in_wilaya=communes_of(db, wilaya))
 
 
 @router.get("/shops/mine")
@@ -421,10 +431,16 @@ def my_claims(db: Session = Depends(get_db), user: User = Depends(current_user))
 
 
 @router.get("/geo/geocode")
-def geocode(q: str = Query(..., min_length=3, max_length=200), user: User = Depends(current_user)):
-    """Adresse tapée par un magasin -> lieux de la wilaya d'Oran (OpenStreetMap). Réservé aux comptes connectés."""
+def geocode(q: str = Query(..., min_length=3, max_length=200), wilaya: str | None = Query(None, pattern=r"^\d{2}$"),
+            db: Session = Depends(get_db), user: User = Depends(current_user)):
+    """Adresse tapée par un magasin -> lieux de la wilaya choisie (sinon celle du compte, sinon toute l'Algérie),
+    OpenStreetMap. Réservé aux comptes connectés."""
+    if wilaya is None and user.commune_id:
+        c = db.get(Commune, user.commune_id)
+        wilaya = c.wilaya_code if c else None
+    w = db.get(Wilaya, wilaya) if wilaya else None
     try:
-        return onboarding.geocoder.search(q)
+        return onboarding.geocoder.search(q, (w.nom_fr, w.bbox) if w and w.bbox else None)
     except Exception:   # service indisponible : le magasin place l'épingle lui-même
         return []
 

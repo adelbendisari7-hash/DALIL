@@ -1,4 +1,5 @@
 import { getLang } from "@/lib/i18n";
+import type { Place } from "@/lib/territoire";
 // Par défaut, même adresse que le site (relais vers l'API dans next.config) ; NEXT_PUBLIC_API_URL pour une API ailleurs.
 export const API = process.env.NEXT_PUBLIC_API_URL || "/api/v1";
 
@@ -8,6 +9,7 @@ export type User = {
   first_name?: string | null; last_name?: string | null; email?: string | null; commune_id?: number | null;
   birth_date?: string | null; lang?: string; complete?: boolean; has_password?: boolean;
   totp?: boolean; phone_verified?: boolean; backup_codes_left?: number;   // double authentification active ; numéro prouvé par un code SMS
+  place?: Place | null;   // commune et wilaya (tout le territoire, 05/12/2026) : la carte s'ouvre dessus
 };
 
 /** Voiture du compte client (GET /me/vehicles). */

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
-import { PY_PATH, sessionToken } from "./helpers";
+import { PY_PATH, sessionToken, choisirCommune } from "./helpers";
 
 const uniq = () => String(Date.now() % 1_000_000 + Math.floor(Math.random() * 1000)).padStart(6, "0").slice(-6);
 
@@ -11,6 +11,7 @@ async function inscrire(page: Page, tel: string, prenom: string, next = "/") {
   await page.getByLabel("Nom", { exact: true }).fill("Test");
   await page.getByLabel("Numéro de mobile").fill(tel);
   await page.getByLabel("Mot de passe (8 caractères au moins)").fill("motdepasse-e2e");
+  await choisirCommune(page);
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Créer mon compte" }).click();
   await expect(page.getByRole("heading", { name: "Bienvenue sur DALIL" })).toBeVisible();

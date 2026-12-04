@@ -8,10 +8,11 @@ from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, object_session
 
 from ..config import get_settings
 from ..db import get_db
+from ..services.geo import place
 from ..models import (Commune, DiagnosisSession, NotificationSent, OtpCode, PartRequest, PlateReport, PriceWatch,
                       PushSubscription, Shop, ShopMember, User, UserVehicle)
 from ..services.media import storage
@@ -47,7 +48,8 @@ MAX_ATTEMPTS = 5
 
 
 def _user_out(u: User) -> dict:
-    return {"id": u.id, "phone": u.phone, "role": u.role, "name": u.name, "lang": u.lang,
+    db = object_session(u)
+    return {"place": place(db, u.commune_id) if db else None,"id": u.id, "phone": u.phone, "role": u.role, "name": u.name, "lang": u.lang,
             "consent": u.consent_at is not None,
             "first_name": u.first_name, "last_name": u.last_name, "email": u.email, "commune_id": u.commune_id,
             "birth_date": u.birth_date.isoformat() if u.birth_date else None,
@@ -99,7 +101,9 @@ def register(body: RegisterIn, request: Request, response: Response, db: Session
     # choisit son mot de passe dans « Mon compte ».
     if db.scalar(select(User).where(User.phone == phone)) is not None:
         raise HTTPException(409, "Ce numéro a déjà un compte : connectez-vous avec votre mot de passe")
-    user = User(phone=phone, role=_role_for(phone, verified=False))
+    if not db.get(Commune, body.commune_id):
+        raise HTTPException(422, "Commune inconnue : choisissez votre wilaya puis votre commune")
+    user = User(phone=phone, role=_role_for(phone, verified=False), commune_id=body.commune_id)
     db.add(user)
     user.first_name, user.last_name = body.first_name, body.last_name
     user.name = f"{body.first_name} {body.last_name}"

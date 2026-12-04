@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   },
   appleWebApp: { capable: true, title: "DALIL", statusBarStyle: "black-translucent" },
   openGraph: {
-    type: "website", siteName: "DALIL", title: "DALIL : diagnostic auto et pièces détachées à Oran",
+    type: "website", siteName: "DALIL", title: "DALIL : diagnostic auto et pièces détachées en Algérie",
     description: t("app.tagline"), locale: "fr_DZ", alternateLocale: ["ar_DZ"],
     images: [{ url: "/og.png", width: 1200, height: 630, alt: "DALIL دليل" }],
   },

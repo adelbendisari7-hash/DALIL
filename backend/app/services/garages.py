@@ -80,10 +80,13 @@ def match(slugs: list[str] | None, family: str | None) -> tuple[float, str | Non
     return 0.0, None
 
 
-def recommend(db: Session, category_id: int | None, lat: float | None, lng: float | None, limit: int = 10) -> list[dict]:
+def recommend(db: Session, category_id: int | None, lat: float | None, lng: float | None, limit: int = 10,
+              in_wilaya=None) -> list[dict]:
     from ..schemas import shop_out
     family = family_of(db, category_id) if category_id else None
     garages = list(db.scalars(select(Shop).where(Shop.shop_type == "garage", Shop.status.in_(RECOMMENDABLE_STATUSES))))
+    if in_wilaya is not None:    # sans position GPS : les garages de la wilaya de l'utilisateur
+        garages = [g for g in garages if g in in_wilaya]
     out = []
     for g in garages:
         m, why = match(g.specialties, family) if family else (0.5 if g.specialties else 0.0, None)
@@ -111,13 +114,16 @@ def recommend(db: Session, category_id: int | None, lat: float | None, lng: floa
     return out[:limit]
 
 
-def roadside(db: Session, lat: float | None, lng: float | None, limit: int = ROADSIDE_LIMIT) -> dict:
+def roadside(db: Session, lat: float | None, lng: float | None, limit: int = ROADSIDE_LIMIT,
+             in_wilaya=None) -> dict:
     """« En panne sur la route » : dépanneurs puis garages, ouverts maintenant d'abord, puis les plus proches
     (confirmé par l'utilisateur le 04/12/2026).
     Fiches vérifiées ou revendiquées seulement ; un garage qui dépanne n'apparaît qu'une fois, parmi les dépanneurs."""
     from ..schemas import shop_out
     tow, other = [], []
     for g in db.scalars(select(Shop).where(Shop.shop_type == "garage", Shop.status.in_(RECOMMENDABLE_STATUSES))):
+        if in_wilaya is not None and g not in in_wilaya:
+            continue
         dist = haversine_km(lat, lng, g.lat, g.lng) if None not in (lat, lng, g.lat, g.lng) else None
         row = {**shop_out(g, full=False), "distance_km": round(dist, 2) if dist is not None else None,
                "specialties": specialty_names(g.specialties)}

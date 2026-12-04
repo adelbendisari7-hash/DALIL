@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { locale, t } from "@/lib/i18n";
 import { directionsUrl, useMyPosition } from "@/lib/position";
+import WilayaLine from "@/components/WilayaLine";
+import { useMyWilaya } from "@/lib/territoire";
 import Loading from "@/components/Logo";
 
 type Help = {
@@ -74,16 +76,17 @@ function HelpList({ items, title, empty }: { items: Help[]; title: string; empty
 export default function Roadside() {
   // Position lue automatiquement si l'autorisation est déjà accordée ; sinon, le bouton la demande
   const { pos: me, state: geo, locate } = useMyPosition();
+  const wilaya = useMyWilaya();   // sans position : dépanneurs et garages de la wilaya de l'utilisateur
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState("");
   const [shared, setShared] = useState("");
 
   useEffect(() => {
-    const q = me ? `?lat=${me[0]}&lng=${me[1]}` : "";
+    const q = me ? `?lat=${me[0]}&lng=${me[1]}` : wilaya ? `?wilaya=${wilaya}` : "";
     let current = true;   // réponse périmée (demandée avant la position) ignorée
     api<Data>(`/roadside${q}`).then((d) => { if (current) setData(d); }).catch(() => { if (current) setError(t("common.error")); });
     return () => { current = false; };
-  }, [me]);
+  }, [me, wilaya]);
 
   async function share() {
     if (!me) return;
@@ -146,6 +149,7 @@ export default function Roadside() {
             </button>
           </div>
           <p className="help">{t(geo === "denied" || geo === "unavailable" ? "roadside.locate.denied" : geo === "insecure" ? "geo.insecure" : "roadside.locate.help")}</p>
+          <WilayaLine />
         </>
       )}
 

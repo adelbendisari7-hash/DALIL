@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { sessionToken } from "./helpers";
+import { sessionToken, choisirCommune } from "./helpers";
 import { createHmac } from "node:crypto";
 
 // Sécurité (docs/securite.md) côté site : double authentification, redirection ouverte, en-têtes, déconnexion.
@@ -26,6 +26,7 @@ async function inscrire(page: Page, tel: string, next = "/compte") {
   await page.getByLabel("Nom", { exact: true }).fill("Benali");
   await page.getByLabel("Numéro de mobile").fill(tel);
   await page.getByLabel("Mot de passe (8 caractères au moins)").fill(PASSWORD);
+  await choisirCommune(page);
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Créer mon compte" }).click();
   await expect(page.getByRole("heading", { name: "Bienvenue sur DALIL" })).toBeVisible();

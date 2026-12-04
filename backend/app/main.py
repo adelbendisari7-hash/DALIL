@@ -17,7 +17,7 @@ _DOCS = get_settings().expose_docs and get_settings().env != "production"
 app = FastAPI(
     title="DALIL API",
     version="0.1.0",
-    description="Diagnostic automobile assisté et localisation de pièces détachées à Oran.",
+    description="Diagnostic automobile assisté et localisation de pièces détachées, partout en Algérie.",
     docs_url="/docs" if _DOCS else None,
     redoc_url="/redoc" if _DOCS else None,
     openapi_url="/openapi.json" if _DOCS else None,

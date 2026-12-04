@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from ..db import get_db
 from ..models import (
+    Commune,
     SecurityEvent,
     AdminAction,
     Brand,
@@ -41,8 +42,11 @@ router = APIRouter(prefix="/admin", dependencies=[Depends(require_admin)])
 
 
 @router.get("/shops")
-def admin_shops(status: str | None = None, q: str | None = None, db: Session = Depends(get_db)):
+def admin_shops(status: str | None = None, q: str | None = None, wilaya: str | None = None,
+                db: Session = Depends(get_db)):
     query = select(Shop).order_by(Shop.updated_at.desc())
+    if wilaya:   # magasins d'une wilaya (par la commune de la fiche)
+        query = query.where(Shop.commune_id.in_(select(Commune.id).where(Commune.wilaya_code == wilaya.zfill(2))))
     if status:
         query = query.where(Shop.status == status)
     if q:
