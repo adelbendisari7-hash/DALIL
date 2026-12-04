@@ -60,7 +60,7 @@
 
 ### Facultatif
 
-- [ ] **Graphe des documents** : le graphe (`graphify-out/`) ne contient que le code, à jour. Les 142 documents du projet (dont `docs/securite.md`) n'y ont jamais été analysés : il faudrait une première analyse complète (`/graphify --update` dans Claude Code, ou avec une clé Gemini). C'est long et coûteux, à décider.
+- [x] **Graphe des documents** (04/12/2026) : les 94 documents utiles analysés et reliés au code (3 645 nœuds, 187 groupes). Logos, doublon du cahier des charges, liste de visite et résultats privés L'Argus écartés par `.graphifyignore`. Ensuite, `/graphify --update` n'analyse que ce qui change.
 
 ### Équipe (humain, à refaire régulièrement)
 

@@ -1,0 +1,15 @@
+# Fichiers que le graphe (graphify) n'analyse pas : rien à en apprendre, ou doublons.
+# Copie exacte de docs/cahier-des-charges.md (et sa version PDF)
+DALIL — cahier des charges*
+# Logos, icônes et écrans de démarrage (images sans texte)
+frontend/public/*.png
+frontend/public/*.svg
+mobile/www/logo.svg
+mobile/android/app/src/main/res/
+# Liste de visite des magasins (données de terrain, pas de la documentation)
+data/terrain/
+# Résultats détaillés du jeu de test privé L'Argus (hors git, CLAUDE.md)
+ml/results/20261203-1933-grand-controle-avant.*
+ml/results/20261203-1949-v3-cinq-pannes.*
+ml/results/20261203-2220-v4-plafond.*
+ml/results/20261204-0009-camembert-892.*
