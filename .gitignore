@@ -66,3 +66,4 @@ deploy/essai/_space/
 # Cle de connexion de DALIL-EN-LIGNE.bat (propre a ce PC)
 backend/.secret-en-ligne
 backend/.secret-totp-en-ligne
+video-pub/
