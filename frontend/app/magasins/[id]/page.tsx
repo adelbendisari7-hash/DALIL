@@ -4,6 +4,7 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { HoldButton } from "@/components/Holds";
 import ShopContact from "@/components/ShopContact";
+import ShopRatings from "@/components/ShopRatings";
 import { api, ApiError } from "@/lib/api";
 import { t, fmtDA } from "@/lib/i18n";
 import Loading from "@/components/Logo";
@@ -105,6 +106,7 @@ export default function ShopPage() {
       {shop.open_status && <p className={`open-pill ${shop.open_status.open ? "is-open" : ""}`}>{shop.open_status.label}</p>}
       {shop.hours && <p>{t("shops.hours")} : {shop.hours}</p>}
       <ShopContact shop={shop} ctx={{}} />
+      <ShopRatings shopId={shop.id} />
       {shop.reviews && <ShopReviews r={shop.reviews} />}
 
       {shop.shop_type === "garage" && (shop.specialties?.length ?? 0) > 0 && (

@@ -10,12 +10,13 @@ import { api } from "@/lib/api";
 import { t, fmtKm } from "@/lib/i18n";
 import { useMyPosition } from "@/lib/position";
 import Loading from "@/components/Logo";
+import { StarsShow } from "@/components/Stars";
 
 
 type Garage = {
   id: number; name: string; commune: string | null; phone: string | null; whatsapp: string | null; is_demo: boolean;
   verified: boolean; landmark: string | null; hours: string | null; open_status: { open: boolean; label: string } | null;
-  specialties: string[]; reasons: string[]; distance_km: number | null; match: number; lat: number | null; lng: number | null;
+  specialties: string[]; reasons: string[]; distance_km: number | null; match: number; lat: number | null; lng: number | null; rating?: { avg: number; count: number } | null;
 };
 
 /** Mécaniciens pour la pièce trouvée par le diagnostic : ceux dont la spécialité la couvre, les plus près d'abord. */
@@ -63,6 +64,7 @@ function Garages() {
               <div className="shop-badges">
                 {g.verified && <span className="badge-verified">{t("shop.verified")}</span>}
                 {g.open_status && <span className={`open-pill ${g.open_status.open ? "is-open" : ""}`}>{g.open_status.label}</span>}
+                {g.rating && <StarsShow avg={g.rating.avg} count={g.rating.count} small />}
               </div>
               {g.distance_km != null && <span className="shop-distance">{t("geo.distance", { km: fmtKm(Math.round(g.distance_km * 10) / 10) })}</span>}
               <span className="meta">{[g.commune, g.landmark, g.open_status ? null : g.hours].filter(Boolean).join(" · ")}</span>

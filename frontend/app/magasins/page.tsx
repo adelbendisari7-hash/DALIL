@@ -14,6 +14,7 @@ import { t, locale, fmtDA, fmtKm } from "@/lib/i18n";
 import { useMyPosition } from "@/lib/position";
 import { photoForm, shrinkPhoto } from "@/lib/photo";
 import Loading from "@/components/Logo";
+import { StarsShow } from "@/components/Stars";
 
 const ShopMap = dynamic(() => import("@/components/ShopMap"), { ssr: false });
 
@@ -22,7 +23,7 @@ type Rec = {
   id: number; name: string; lat: number | null; lng: number | null; commune: string | null;
   phone: string | null; whatsapp: string | null; hours: string | null; is_demo: boolean;
   score: number; reasons: string[]; stale: boolean; distance_km: number | null;
-  verified: boolean; landmark: string | null; open_status: { open: boolean; label: string } | null; fast_reply?: boolean;
+  verified: boolean; landmark: string | null; open_status: { open: boolean; label: string } | null; fast_reply?: boolean; rating?: { avg: number; count: number } | null;
   offer: Offer | null; in_stock?: boolean;
 };
 type Offer = { title: string; price: number; condition: string; oem_ref: string | null; compatible: boolean | null;
@@ -172,6 +173,7 @@ function Shops() {
                 {s.verified && <span className="badge-verified">{t("shop.verified")}</span>}
                 {s.fast_reply && <span className="badge-verified badge-fast">{t("stats.fast")}</span>}
                 {s.open_status && <span className={`open-pill ${s.open_status.open ? "is-open" : ""}`}>{s.open_status.label}</span>}
+                {s.rating && <StarsShow avg={s.rating.avg} count={s.rating.count} small />}
                 {s.in_stock === false && !s.offer && <span className="meta">{t("shops.stock.declared")}</span>}
               </div>
               {s.distance_km != null && <span className="shop-distance">{t("geo.distance", { km: fmtKm(Math.round(s.distance_km * 10) / 10) })}</span>}

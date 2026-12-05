@@ -710,5 +710,31 @@ class Feedback(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
+class ShopRating(Base):
+    """Note en étoiles (1 à 5) et avis d'un client sur un magasin, une casse ou un garage (05/12/2026).
+
+    Un avis par compte et par magasin, modifiable. « Avis vérifié » : le client avait vraiment eu affaire au magasin
+    (appel ou WhatsApp depuis DALIL, réponse à une de ses demandes, pièce mise de côté, passage noté au carnet).
+    `welcome` : accueil du vendeur (facultatif) ; jamais de note d'un employé nommé (loi 18-07). Le gérant répond une
+    fois et peut signaler un avis ; l'administrateur masque un avis injurieux (il reste en base, hors de la fiche)."""
+    __tablename__ = "shop_ratings"
+    __table_args__ = (UniqueConstraint("shop_id", "user_id", name="uq_shop_rating_user"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    shop_id: Mapped[int] = mapped_column(ForeignKey("shops.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    stars: Mapped[int] = mapped_column(Integer)
+    welcome: Mapped[int | None] = mapped_column(Integer)
+    comment: Mapped[str | None] = mapped_column(Text)
+    verified: Mapped[bool] = mapped_column(Boolean, default=False)
+    reply: Mapped[str | None] = mapped_column(Text)
+    reply_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    reported_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    report_reason: Mapped[str | None] = mapped_column(String(300))
+    hidden_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    hidden_reason: Mapped[str | None] = mapped_column(String(300))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+
+
 # Historique des prix : écouteur de la session, enregistré dès que les modèles sont chargés (API, seed, scripts, tests)
 from .services import price_history as _price_history  # noqa: E402,F401

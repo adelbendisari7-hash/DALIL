@@ -7,11 +7,12 @@ import { directionsUrl, useMyPosition } from "@/lib/position";
 import WilayaLine from "@/components/WilayaLine";
 import { useMyWilaya } from "@/lib/territoire";
 import Loading from "@/components/Logo";
+import { StarsShow } from "@/components/Stars";
 
 type Help = {
   id: number; name: string; commune: string | null; phone: string | null; whatsapp: string | null; is_demo: boolean;
   landmark: string | null; hours: string | null; open_status: { open: boolean; label: string } | null;
-  specialties: string[]; distance_km: number | null; lat: number | null; lng: number | null;
+  specialties: string[]; distance_km: number | null; lat: number | null; lng: number | null; rating?: { avg: number; count: number } | null;
 };
 type Data = { towing: Help[]; garages: Help[] };
 
@@ -48,6 +49,7 @@ function HelpList({ items, title, empty }: { items: Help[]; title: string; empty
               </h3>
               <div className="shop-badges">
                 {h.open_status && <span className={`open-pill ${h.open_status.open ? "is-open" : ""}`}>{h.open_status.label}</span>}
+                {h.rating && <StarsShow avg={h.rating.avg} count={h.rating.count} small />}
                 {h.distance_km != null && <span className="meta">{t("roadside.distance", { km: h.distance_km.toLocaleString(locale(), { maximumFractionDigits: 1 }) })}</span>}
               </div>
               <span className="meta">{[h.commune, h.landmark, h.open_status ? null : h.hours].filter(Boolean).join(" · ")}</span>

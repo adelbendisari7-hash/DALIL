@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session, object_session
 from ..config import get_settings
 from ..db import get_db
 from ..services.geo import place
-from ..models import (Commune, DiagnosisSession, NotificationSent, OtpCode, PartRequest, PlateReport, PriceWatch,
+from ..models import (Commune, ShopRating, DiagnosisSession, NotificationSent, OtpCode, PartRequest, PlateReport, PriceWatch,
                       PushSubscription, Shop, ShopMember, User, UserVehicle)
 from ..services.media import storage
 from ..schemas import (LoginIn, MePatch, OtpRequest, OtpVerify, PasswordChange, RegisterIn, TotpCode, TotpDisableIn,
@@ -361,6 +361,8 @@ def me_delete(response: Response, user: User = Depends(current_user), db: Sessio
         r.photo_url = None
     for w in db.scalars(select(PriceWatch).where(PriceWatch.user_id == user.id)):     # prix suivis
         db.delete(w)
+    for r in db.scalars(select(ShopRating).where(ShopRating.user_id == user.id)):     # ses avis sur les magasins
+        db.delete(r)
     for m in db.scalars(select(ShopMember).where(ShopMember.user_id == user.id)):   # quitte toutes les équipes
         db.delete(m)
     for model in (PushSubscription, NotificationSent):   # plus aucune notification sur ses téléphones

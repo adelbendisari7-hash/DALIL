@@ -14,6 +14,8 @@ from datetime import datetime, timezone
 from sqlalchemy import String, cast, func, select
 from sqlalchemy.orm import Session
 
+from .ratings import verified_stats
+
 from ..models import (
     Feedback,
     PartCategory,
@@ -50,6 +52,9 @@ class ShopSignals:
     brand_name: str | None = None
     category_name: str | None = None
     matching_refs: list[str] = field(default_factory=list)
+    # Notes des clients (05/12/2026) : moyenne et nombre des avis vérifiés ; ne comptent qu'à partir de 3
+    rating_avg: float | None = None
+    rating_verified: int = 0
 
 
 @dataclass
@@ -80,11 +85,24 @@ def freshness(confirmed_at: datetime | None, now: datetime) -> float:
     return max(0.0, 1.0 - (age - STALE_DAYS) / STALE_DAYS)
 
 
+RATING_MIN_VERIFIED = 3   # décision du 05/12/2026 : un seul avis ne fait ni monter ni couler un magasin
+
+
+def rated(s: ShopSignals) -> bool:
+    return s.rating_avg is not None and s.rating_verified >= RATING_MIN_VERIFIED
+
+
 def reliability(s: ShopSignals, now: datetime) -> float:
     # Lissage bayésien : un magasin sans historique part de 0,5 et non de 0 ou 1.
     found_rate = (s.found_yes + 1) / (s.found_yes + s.found_no + 2)
     response_rate = (s.requests_answered + 1) / (s.requests_notified + 2)
-    return 0.5 * found_rate + 0.3 * freshness(s.confirmed_at, now) + 0.2 * response_rate
+    base = 0.5 * found_rate + 0.3 * freshness(s.confirmed_at, now) + 0.2 * response_rate
+    if not rated(s):
+        return base
+    # Note des clients (1 à 5 -> 0 à 1) : un cinquième de la fiabilité, qui pèse elle-même 10 % du score.
+    # Au plus deux points de score d'écart entre une note de 1 et une note de 5 : la note départage, sans écraser
+    # la pièce au catalogue, la marque, la famille ni la distance.
+    return 0.8 * base + 0.2 * (s.rating_avg - 1) / 4
 
 
 def score_shop(s: ShopSignals, now: datetime | None = None) -> ScoredShop:
@@ -112,6 +130,8 @@ def score_shop(s: ShopSignals, now: datetime | None = None) -> ScoredShop:
         reasons.append(f"à {s.distance_km:.1f} km".replace(".", ","))
     if s.found_yes:
         reasons.append(f"pièce trouvée par {s.found_yes} client(s)")
+    if rated(s):
+        reasons.append(f"noté {s.rating_avg:.1f}/5 par {s.rating_verified} client(s)".replace(".", ","))
     if stale:
         reasons.append("fiche à reconfirmer")
     return ScoredShop(s.shop_id, round(total, 4), {k: round(v, 3) for k, v in b.items()}, reasons, stale, s.distance_km)
@@ -216,6 +236,7 @@ def recommend(
         )
     }
 
+    stars = verified_stats(db, ids)
     signals = []
     for shop in shops:
         sp = [p for p in products if p.shop_id == shop.id]
@@ -239,6 +260,8 @@ def recommend(
             requests_notified=n_notified, requests_answered=n_answered,
             confirmed_at=max(dates) if dates else None,
             brand_name=brand_name, category_name=category.name_fr, matching_refs=refs,
+            rating_avg=stars[shop.id][0] if shop.id in stars else None,
+            rating_verified=stars[shop.id][1] if shop.id in stars else 0,
         ))
     by_id = {s.id: s for s in shops}
     ranked = [r for r in rank(signals) if r.breakdown["brand"] or r.breakdown["category"] or r.breakdown["catalog"]]

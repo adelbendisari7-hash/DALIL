@@ -19,8 +19,16 @@ WINDOW = timedelta(days=30)
 RECENT = 5
 
 
+ALGIERS = timezone(timedelta(hours=1))   # dates affichées à l'heure de l'Algérie (UTC+1 toute l'année)
+
+
 def _aware(d: datetime) -> datetime:
     return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
+
+
+def _day(d: datetime) -> str:
+    """Jour de l'avis en Algérie : juste après minuit, ce n'est plus « hier » comme en heure universelle."""
+    return _aware(d).astimezone(ALGIERS).date().isoformat()
 
 
 def verified_feedback(db: Session, shop_id: int) -> list[Feedback]:
@@ -67,6 +75,6 @@ def reviews(db: Session, shop_id: int) -> dict:
             sess = db.get(DiagnosisSession, f.session_id)
             v = db.get(VehicleVariant, sess.variant_id) if sess and sess.variant_id else None
             vehicle = f"{v.model.brand.name} {v.model.name}" if v else None
-        recent.append({"part": cat.name_fr if cat else None, "vehicle": vehicle, "date": _aware(f.created_at).date().isoformat()})
+        recent.append({"part": cat.name_fr if cat else None, "vehicle": vehicle, "date": _day(f.created_at)})
     return {"found": len(found), "not_found": len(fbs) - len(found), "recent": recent,
-            "since": _aware(fbs[-1].created_at).date().isoformat() if fbs else None}
+            "since": _day(fbs[-1].created_at) if fbs else None}

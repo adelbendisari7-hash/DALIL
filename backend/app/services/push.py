@@ -37,6 +37,8 @@ MESSAGES: dict[str, dict[str, tuple[str, str]]] = {
                      "ar": ("القطعة غير متوفرة", "{shop} لا يستطيع حجز « {title} » لك.")},
     "hold.new": {"fr": ("Pièce à mettre de côté", "{client} vous demande de garder « {title} » jusqu'à {until}."),
                  "ar": ("قطعة للحجز", "{client} يطلب منك حجز « {title} » حتى {until}.")},
+    "rating.new": {"fr": ("Nouvel avis", "{shop} : {stars} étoile(s). Vous pouvez répondre dans votre espace."),
+                   "ar": ("تقييم جديد", "{shop}: {stars} نجمة (نجوم). يمكنك الرد من فضائك.")},
     "request.new": {"fr": ("Nouvelle demande", "Un client cherche : {part}{vehicle}."),
                     "ar": ("طلب جديد", "زبون يبحث عن: {part}{vehicle}.")},
     "papers.soon": {"fr": ("{doc} : plus que {n} jour(s)", "{car} : valable jusqu'au {date}. Pensez à le renouveler."),

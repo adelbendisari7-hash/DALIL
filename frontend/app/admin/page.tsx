@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import VerificationQueue from "@/components/VerificationQueue";
 import { api, ApiError, session } from "@/lib/api";
 import { t } from "@/lib/i18n";
+import AdminRatings from "@/components/AdminRatings";
 
 type Shop = { id: number; name: string; phone: string | null; commune: string | null; status: string; source: string; is_demo: boolean; owner_user_id: number | null };
 type Metrics = {
@@ -21,7 +22,7 @@ type PlateReport = {
   id: number; plate: string; message: string | null; created_at: string;
   reporter: { name: string | null; phone: string } | null; holder: { name: string | null; phone: string; since: string } | null;
 };
-type Tab = "verify" | "pending" | "verified" | "metrics" | "import" | "plates" | "security";
+type Tab = "verify" | "pending" | "verified" | "metrics" | "import" | "plates" | "ratings" | "security";
 type SecEvent = { id: number; kind: string; label: string; client: string | null; user_id: number | null; detail: string | null; created_at: string };
 type SecReport = { last_24h: { kind: string; label: string; count: number }[]; alerts: { kind: string; label: string; count: number }[]; events: SecEvent[] };
 
@@ -108,7 +109,7 @@ export default function Admin() {
       <h1>{t("admin.title")}</h1>
       <Link className="btn btn-primary" href="/admin/terrain">{t("admin.field")}</Link>
       <div className="tabs" role="tablist">
-        {(["verify", "pending", "verified", "metrics", "import", "plates", "security"] as Tab[]).map((k) => (
+        {(["verify", "pending", "verified", "metrics", "import", "plates", "ratings", "security"] as Tab[]).map((k) => (
           <button key={k} role="tab" aria-selected={tab === k} onClick={() => { setTab(k); setMsg(""); }}>{t(`admin.tab.${k}`)}</button>
         ))}
       </div>
@@ -176,6 +177,7 @@ export default function Admin() {
       )}
 
       {tab === "verify" && <VerificationQueue />}
+      {tab === "ratings" && <AdminRatings />}
 
       {tab === "security" && sec && (
         <>

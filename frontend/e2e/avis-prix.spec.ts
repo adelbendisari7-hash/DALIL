@@ -32,7 +32,7 @@ test("contact puis « pièce trouvée » : avis vérifié sur la fiche ; prix de
 
   await first.getByRole("heading").getByRole("link").click();
   const reviews = page.locator(".reviews");
-  await expect(reviews.getByRole("heading", { name: "Avis vérifiés des clients" })).toBeVisible();
+  await expect(reviews.getByRole("heading", { name: "Pièces trouvées ici" })).toBeVisible();
   await expect(reviews).toContainText(/trouvé (sa|leur) pièce ici/);
   await expect(reviews.locator("li").first()).toContainText("Plaquettes de frein avant · Dacia Logan");
   await expect(reviews.locator("li").first()).toContainText("aujourd'hui");

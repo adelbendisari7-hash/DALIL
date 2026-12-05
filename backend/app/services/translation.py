@@ -70,6 +70,7 @@ PATTERNS: list[tuple[re.Pattern, Any]] = [
     (re.compile(r"^vend (.+)$"), _vend),
     (re.compile(r"^à (\d+(?:,\d+)?) km$"), lambda m: f"على بعد {m.group(1)} كم"),
     (re.compile(r"^pièce trouvée par (\d+) client\(s\)$"), lambda m: f"وجد {m.group(1)} زبون القطعة هنا"),
+    (re.compile(r"^noté (\d+,\d)/5 par (\d+) client\(s\)$"), lambda m: f"تقييم {m.group(1)}/5 من {m.group(2)} زبون"),
     (re.compile(rf"^({DAY}(?:(?:-|, ){DAY})*) ({HOUR})-({HOUR})(?: \(pause ({HOUR})-({HOUR})\))?$"),
      lambda m: f"{_days(m.group(1))} {m.group(2)}-{m.group(3)}" + (f" (استراحة {m.group(4)}-{m.group(5)})" if m.group(4) else "")),
     (re.compile(rf"^Ouvert, ferme à ({HOUR})$"), lambda m: f"مفتوح، يغلق على {m.group(1)}"),

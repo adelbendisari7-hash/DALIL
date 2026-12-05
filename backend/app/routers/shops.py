@@ -43,7 +43,7 @@ from ..schemas import (
 from ..security import client_hash, current_user, current_user_optional, feedback_limiter, normalize_phone, require_role
 from ..services.imports import ImportRefused, import_products, product_template, read_table, read_upload
 from ..services import shop_onboarding as onboarding
-from ..services import garages, part_holds, price_history, push, shop_reviews, shop_stats
+from ..services import garages, part_holds, price_history, push, ratings, shop_reviews, shop_stats
 from ..services import shop_team as team
 from ..services.geo import communes_of
 from ..services.media import InvalidImage, storage
@@ -143,9 +143,11 @@ def shops_recommend(
         out.append({**shop_out(shop, full=False), "score": sc.score, "breakdown": sc.breakdown,
                     "reasons": shown(sc.reasons) + (["répond vite aux demandes"] if fast else []), "stale": sc.stale,
                     "distance_km": sc.distance_km, "fast_reply": fast})
-    # Comparer les prix : meilleure offre du catalogue de chaque magasin
+    # Comparer les prix : meilleure offre du catalogue de chaque magasin ; note des clients (étoiles)
     best = offers(db, [x["id"] for x in out], category_id, variant_id, condition)
+    stars = ratings.summaries(db, [x["id"] for x in out])
     for x in out:
+        x["rating"] = stars.get(x["id"])
         x["offer"] = best.get(x["id"])
         x["in_stock"] = bool(x["offer"] or x["breakdown"]["catalog"])   # en stock au catalogue, pas seulement déclaré
     far = 1e9
@@ -189,6 +191,12 @@ def garage_specialties():
     return [{"slug": k, "name": v["name"], "families": v["families"]} for k, v in garages.SPECIALTIES.items()]
 
 
+def _with_ratings(db: Session, rows: list[dict]) -> list[dict]:
+    """Note des clients (moyenne, nombre d'avis) ajoutée à chaque garage d'une liste."""
+    stars = ratings.summaries(db, [r["id"] for r in rows])
+    return [{**r, "rating": stars.get(r["id"])} for r in rows]
+
+
 @router.get("/garages/recommend")
 def garages_recommend(category_id: int | None = None, lat: float | None = Query(None, ge=-90, le=90),
                       lng: float | None = Query(None, ge=-180, le=180), wilaya: str | None = Query(None, pattern=r"^\d{2}$"),
@@ -197,14 +205,15 @@ def garages_recommend(category_id: int | None = None, lat: float | None = Query(
     ou revendiqués seulement ; chaque résultat dit pourquoi il est classé là."""
     if category_id is not None and not db.get(PartCategory, category_id):
         raise HTTPException(404, "Pièce inconnue")
-    return garages.recommend(db, category_id, lat, lng, in_wilaya=communes_of(db, wilaya))
+    return _with_ratings(db, garages.recommend(db, category_id, lat, lng, in_wilaya=communes_of(db, wilaya)))
 
 
 @router.get("/roadside")
 def roadside(lat: float | None = Query(None, ge=-90, le=90), lng: float | None = Query(None, ge=-180, le=180),
              wilaya: str | None = Query(None, pattern=r"^\d{2}$"), db: Session = Depends(get_db)):
     """En panne sur la route : dépanneurs et garages proches, ouverts maintenant d'abord. La position n'est pas gardée."""
-    return garages.roadside(db, lat, lng, in_wilaya=communes_of(db, wilaya))
+    data = garages.roadside(db, lat, lng, in_wilaya=communes_of(db, wilaya))
+    return {k: _with_ratings(db, v) for k, v in data.items()}
 
 
 @router.get("/shops/mine")
@@ -239,7 +248,8 @@ def shop_detail(shop_id: int, request: Request, db: Session = Depends(get_db),
     if not (user and (user.role == "admin" or team.membership(db, shop, user)[0])):   # l'équipe ne compte pas ses visites
         shop_stats.record(db, [shop.id], "view", client_hash(request))
         db.commit()
-    return {**shop_out(shop), "fast_reply": shop_stats.fast_reply(db, shop.id), "reviews": shop_reviews.reviews(db, shop.id)}
+    return {**shop_out(shop), "fast_reply": shop_stats.fast_reply(db, shop.id), "reviews": shop_reviews.reviews(db, shop.id),
+            "rating": ratings.summary(db, shop.id)}
 
 
 @router.get("/shops/{shop_id}/stats")
