@@ -1,0 +1,141 @@
+// Diagrammes de classes : une vue d'ensemble dessinée à la main, puis un diagramme détaillé par domaine,
+// construit depuis schema.json (attributs et associations exacts du code). Les mêmes domaines servent au MPD.
+import { classe, liens } from "./outils.mjs";
+
+// Domaines : colonnes de tables ; « courts » = tables d'un autre domaine, montrées par leur nom seulement
+export const DOMAINES = [
+  {
+    suffixe: "a-comptes-geographie-securite",
+    titre: "Comptes, géographie, sécurité et notifications",
+    colonnes: [["wilayas", "communes"], ["users"], ["admin_actions", "push_subscriptions", "notifications_sent"],
+      ["otp_codes", "revoked_tokens", "security_events", "media_blobs"]],
+    courts: [],
+  },
+  {
+    suffixe: "b-vehicules-voitures-client",
+    titre: "Référentiel des véhicules et voitures du client",
+    colonnes: [["brands", "models", "vehicle_variants"], ["part_categories", "price_watches", "vehicle_documents", "fuel_fills"],
+      ["users", "user_vehicles", "plate_reports"], ["vehicle_transfers", "maintenance_visits", "maintenance_records"],
+      ["shops", "vehicle_sound_profiles", "vehicle_sound_checks"]],
+    courts: ["users", "part_categories", "shops"],
+    compose: ["maintenance_records.visit_id", "vehicle_sound_checks.user_vehicle_id", "vehicle_documents.user_vehicle_id",
+      "fuel_fills.user_vehicle_id", "maintenance_visits.user_vehicle_id", "vehicle_sound_profiles.user_vehicle_id"],
+  },
+  {
+    suffixe: "c-magasins-catalogue",
+    titre: "Magasins, équipe, catalogue et avis",
+    colonnes: [["shop_claims", "shop_ratings", "users", "part_holds", "shop_members", "shop_activity"], ["shops", "products"],
+      ["product_fitments", "price_points", "shop_brands", "shop_categories", "shop_events"],
+      ["vehicle_variants", "part_categories", "brands", "communes", "search_events"]],
+    courts: ["users", "vehicle_variants", "part_categories", "brands", "communes"],
+    compose: ["products.shop_id", "shop_members.shop_id", "shop_brands.shop_id", "shop_categories.shop_id",
+      "product_fitments.product_id"],
+    sauf: ["shop_members.added_by", "shop_activity.user_id"],
+  },
+  {
+    suffixe: "d-connaissances-diagnostic",
+    titre: "Pièces et connaissances de diagnostic",
+    colonnes: [["faults", "fault_parts"], ["part_categories", "part_references", "vehicle_variants"], ["dtc_parts", "dtc_codes"],
+      ["knowledge_chunks"]],
+    courts: ["vehicle_variants"],
+    compose: ["fault_parts.fault_id", "dtc_parts.code"],
+  },
+  {
+    suffixe: "e-diagnostic-demandes-retours",
+    titre: "Diagnostic, demandes de pièces, contacts et retours",
+    colonnes: [["users", "mechanic_jobs", "vehicle_requests"], ["user_vehicles", "diagnosis_sessions", "vehicle_variants"],
+      ["part_requests", "contact_events", "feedback"], ["part_categories", "request_responses", "shops"]],
+    courts: ["users", "vehicle_variants", "user_vehicles", "part_categories", "shops"],
+    compose: ["request_responses.request_id"],
+    // Allégé pour la lecture (le MPD montre toutes les clés) : contexte recopié dans les contacts et les retours
+    sauf: ["contact_events.variant_id", "contact_events.category_id", "feedback.category_id"],
+  },
+];
+
+function domaineClasses(d) {
+  const ids = d.colonnes.flat();
+  return {
+    name: `classes-${d.suffixe}`,
+    font: 12,
+    gapX: 120,
+    gapY: 46,
+    columns: d.colonnes,
+    nodes: ids.map((id) => classe(id, { court: d.courts.includes(id) })),
+    edges: liens(ids, "classes", { compose: d.compose, sauf: d.sauf, courts: d.courts }),
+  };
+}
+
+// Vue d'ensemble : classes principales, quelques attributs clés, associations nommées
+const c = (id, name, attrs, extra = {}) => ({ id, kind: "class", name, attrs, ...extra });
+const vue = {
+  name: "classes-0-vue-ensemble",
+  font: 12,
+  gapX: 120,
+  gapY: 50,
+  nodes: [
+    c("Wilaya", "Wilaya", ["!code", "nom_fr, nom_ar", "centre, cadre"], { x: 120, y: 76 }),
+    c("Commune", "Commune", ["!id", "code, nom_fr"], { x: 120, y: 230 }),
+    { id: "Role", kind: "enum", stereo: "enumeration", name: "Rôle", attrs: ["driver", "mechanic", "shop_owner", "admin"], x: 120, y: 400 },
+    c("MechanicJob", "MechanicJob", ["!id", "matricule, prénom du client", "panne, statut"], { x: 136, y: 578 }),
+    c("User", "User", ["!id", "téléphone (unique)", "rôle : Rôle", "prénom, nom, langue", "double authentification"], { x: 432, y: 230 }),
+    c("UserVehicle", "UserVehicle", ["!id", "matricule (unique)", "année, kilométrage, VIN"], { x: 432, y: 459 }),
+    c("MaintenanceVisit", "MaintenanceVisit", ["!id", "date, km, prix, lieu"], { x: 208, y: 731 }),
+    c("VehicleDocument", "VehicleDocument", ["!id", "type, valable jusqu'au"], { x: 432, y: 731 }),
+    c("FuelFill", "FuelFill", ["!id", "date, km, litres, prix"], { x: 640, y: 731 }),
+    c("DiagnosisSession", "DiagnosisSession", ["!id", "texte, codes OBD, voyants, bruit", "résultat (JSON)", "version du modèle"], { x: 808, y: 255 }),
+    c("PartRequest", "PartRequest", ["!id", "statut, photo", "jeton de suivi"], { x: 808, y: 459 }),
+    c("ContactEvent", "ContactEvent", ["!id", "canal (appel, WhatsApp, itinéraire)"], { x: 808, y: 612 }),
+    c("Feedback", "Feedback", ["!id", "pièce trouvée, diagnostic juste"], { x: 808, y: 756 }),
+    c("Fault", "Fault", ["!id", "nom, système, gravité", "ne pas rouler"], { x: 1040, y: 68 }),
+    c("DtcCode", "DtcCode", ["!code", "libellé, causes, symptômes"], { x: 1280, y: 68 }),
+    c("PartCategory", "PartCategory", ["!id", "slug, nom_fr, synonymes"], { x: 1152, y: 255 }),
+    c("PartReference", "PartReference", ["!id", "référence OEM, source"], { x: 1472, y: 374 }),
+    c("KnowledgeChunk", "KnowledgeChunk", ["!id", "texte, vecteur, licence"], { x: 808, y: 68 }),
+    c("Brand", "Brand", ["!id", "nom, pays"], { x: 1784, y: 60 }),
+    c("Model", "Model", ["!id", "nom, pilote"], { x: 1784, y: 178 }),
+    c("VehicleVariant", "VehicleVariant", ["!id", "années, moteur, carburant"], { x: 1784, y: 298 }),
+    { id: "StatutMagasin", kind: "enum", stereo: "enumeration", name: "StatutMagasin", attrs: ["draft", "verified", "claimed", "rejected"], x: 1480, y: 876 },
+    c("Shop", "Shop", ["!id", "nom, téléphone, WhatsApp", "type, statut : StatutMagasin", "position, horaires", "is_demo"], { x: 1152, y: 510 }),
+    c("ShopMember", "ShopMember", ["!id", "accès, statut"], { x: 1480, y: 518 }),
+    c("Product", "Product", ["!id", "titre, référence OEM", "état, prix, en stock"], { x: 1480, y: 680 }),
+    c("PartHold", "PartHold", ["!id", "code de retrait, jusqu'à", "statut"], { x: 1792, y: 680 }),
+    c("ShopRating", "ShopRating", ["!id", "étoiles, accueil, avis", "vérifié, réponse"], { x: 1152, y: 748 }),
+  ],
+  edges: [
+    { from: "Commune", to: "Wilaya", fromLabel: "1..*", toLabel: "1", label: "appartient à" },
+    { from: "User", to: "Commune", fromLabel: "*", toLabel: "0..1", label: "habite" },
+    { from: "User", to: "Role", dashed: true, head: "arrow", label: "a pour rôle" },
+    { from: "MechanicJob", to: "User", fromLabel: "*", toLabel: "1", label: "suit (mécanicien)" },
+    { from: "UserVehicle", to: "User", fromLabel: "*", toLabel: "1", label: "possède", head: "diamond" },
+    { from: "MaintenanceVisit", to: "UserVehicle", fromLabel: "*", toLabel: "1", head: "diamondF" },
+    { from: "VehicleDocument", to: "UserVehicle", fromLabel: "*", toLabel: "1", head: "diamondF", fromOff: [0, 0] },
+    { from: "FuelFill", to: "UserVehicle", fromLabel: "*", toLabel: "1", head: "diamondF" },
+    { from: "UserVehicle", to: "VehicleVariant", fromLabel: "*", toLabel: "0..1", label: "est de la version", labelAt: 0.3, via: [[620, 459], [620, -30], [1920, -30], [1920, 298]] },
+    { from: "DiagnosisSession", to: "User", fromLabel: "*", toLabel: "0..1", label: "lance" },
+    { from: "DiagnosisSession", to: "UserVehicle", fromLabel: "*", toLabel: "0..1" },
+    { from: "DiagnosisSession", to: "KnowledgeChunk", fromLabel: "*", toLabel: "*", label: "passages retrouvés", dashed: true, head: "arrow" },
+    { from: "PartRequest", to: "DiagnosisSession", fromLabel: "*", toLabel: "0..1", label: "issue de" },
+    { from: "PartRequest", to: "PartCategory", fromLabel: "*", toLabel: "1", label: "porte sur" },
+    { from: "PartRequest", to: "Shop", fromLabel: "*", toLabel: "*", label: "réponse (disponible, prix)" },
+    { from: "ContactEvent", to: "Shop", fromLabel: "*", toLabel: "1" },
+    { from: "Feedback", to: "Shop", fromLabel: "*", toLabel: "0..1" },
+    { from: "Fault", to: "PartCategory", fromLabel: "*", toLabel: "*", label: "met en cause (poids)" },
+    { from: "DtcCode", to: "PartCategory", fromLabel: "*", toLabel: "*", label: "incrimine (poids)" },
+    { from: "PartCategory", to: "PartCategory", fromLabel: "*", toLabel: "0..1", label: "parente" },
+    { from: "PartReference", to: "PartCategory", fromLabel: "*", toLabel: "1" },
+    { from: "PartReference", to: "VehicleVariant", fromLabel: "*", toLabel: "1", label: "convient à" },
+    { from: "Model", to: "Brand", fromLabel: "*", toLabel: "1", head: "diamondF" },
+    { from: "VehicleVariant", to: "Model", fromLabel: "*", toLabel: "1", head: "diamondF" },
+    { from: "Shop", to: "User", fromLabel: "*", toLabel: "0..1", label: "gérant", labelAt: 0.3 },
+    { from: "Shop", to: "StatutMagasin", dashed: true, head: "arrow" },
+    { from: "Shop", to: "Brand", fromLabel: "*", toLabel: "*", label: "vend la marque" },
+    { from: "Shop", to: "PartCategory", fromLabel: "*", toLabel: "*", label: "vend la famille" },
+    { from: "ShopMember", to: "Shop", fromLabel: "*", toLabel: "1", head: "diamondF", label: "employé" },
+    { from: "Product", to: "Shop", fromLabel: "*", toLabel: "1", head: "diamondF" },
+    { from: "Product", to: "VehicleVariant", fromLabel: "*", toLabel: "*", label: "compatible avec" },
+    { from: "PartHold", to: "Product", fromLabel: "*", toLabel: "0..1" },
+    { from: "ShopRating", to: "Shop", fromLabel: "*", toLabel: "1" },
+  ],
+};
+
+export const diagrammes = [vue, ...DOMAINES.map(domaineClasses)];

@@ -13,3 +13,8 @@ ml/results/20261203-1933-grand-controle-avant.*
 ml/results/20261203-1949-v3-cinq-pannes.*
 ml/results/20261203-2220-v4-plafond.*
 ml/results/20261204-0009-camembert-892.*
+# Dossier du mémoire : diagrammes et fichiers produits par docs/memoire/sources (le code et les .md suffisent)
+docs/memoire/images/
+docs/memoire/sources/schema.json
+docs/memoire/06-MPD-schema-postgresql.sql
+docs/memoire/*.docx

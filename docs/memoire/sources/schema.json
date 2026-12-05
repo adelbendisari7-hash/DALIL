@@ -1,0 +1,3954 @@
+[
+ {
+  "name": "wilayas",
+  "class": "Wilaya",
+  "group": "Géographie",
+  "desc": "Les 69 wilayas (découpage de 2026), avec le centre et le cadre de la carte",
+  "columns": [
+   {
+    "name": "code",
+    "type": "VARCHAR(4)",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "nom_fr",
+    "type": "VARCHAR(100)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "nom_ar",
+    "type": "VARCHAR(100)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "active",
+    "type": "BOOLEAN",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "lat",
+    "type": "FLOAT",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "lng",
+    "type": "FLOAT",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "bbox",
+    "type": "JSON",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": []
+ },
+ {
+  "name": "communes",
+  "class": "Commune",
+  "group": "Géographie",
+  "desc": "Communes de chaque wilaya",
+  "columns": [
+   {
+    "name": "id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "code",
+    "type": "VARCHAR(8)",
+    "pk": false,
+    "nullable": false,
+    "unique": true,
+    "fk": null
+   },
+   {
+    "name": "wilaya_code",
+    "type": "VARCHAR(4)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "wilayas",
+     "column": "code",
+     "ondelete": null
+    }
+   },
+   {
+    "name": "nom_fr",
+    "type": "VARCHAR(100)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "nom_ar",
+    "type": "VARCHAR(100)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "lat",
+    "type": "FLOAT",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "lng",
+    "type": "FLOAT",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": []
+ },
+ {
+  "name": "users",
+  "class": "User",
+  "group": "Comptes, sécurité et notifications",
+  "desc": "Comptes : automobiliste, mécanicien, gérant de magasin, administrateur",
+  "columns": [
+   {
+    "name": "id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "phone",
+    "type": "VARCHAR(20)",
+    "pk": false,
+    "nullable": false,
+    "unique": true,
+    "fk": null
+   },
+   {
+    "name": "password_hash",
+    "type": "VARCHAR(200)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "role",
+    "type": "VARCHAR(20)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "name",
+    "type": "VARCHAR(120)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "first_name",
+    "type": "VARCHAR(60)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "last_name",
+    "type": "VARCHAR(60)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "email",
+    "type": "VARCHAR(160)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "commune_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": {
+     "table": "communes",
+     "column": "id",
+     "ondelete": null
+    }
+   },
+   {
+    "name": "birth_date",
+    "type": "DATE",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "lang",
+    "type": "VARCHAR(5)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "consent_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "created_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "phone_verified_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "token_version",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "totp_secret",
+    "type": "VARCHAR(300)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "totp_enabled_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "totp_last_step",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "totp_backup_codes",
+    "type": "JSON",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": []
+ },
+ {
+  "name": "otp_codes",
+  "class": "OtpCode",
+  "group": "Comptes, sécurité et notifications",
+  "desc": "Codes à usage unique envoyés par SMS (empreinte seulement)",
+  "columns": [
+   {
+    "name": "id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "phone",
+    "type": "VARCHAR(20)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "code_hash",
+    "type": "VARCHAR(128)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "expires_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "attempts",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "used",
+    "type": "BOOLEAN",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": []
+ },
+ {
+  "name": "revoked_tokens",
+  "class": "RevokedToken",
+  "group": "Comptes, sécurité et notifications",
+  "desc": "Jetons de connexion annulés avant leur expiration",
+  "columns": [
+   {
+    "name": "jti",
+    "type": "VARCHAR(40)",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "expires_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": []
+ },
+ {
+  "name": "security_events",
+  "class": "SecurityEvent",
+  "group": "Comptes, sécurité et notifications",
+  "desc": "Journal de sécurité (échecs de connexion, blocages, changements de rôle)",
+  "columns": [
+   {
+    "name": "id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "kind",
+    "type": "VARCHAR(40)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "client_hash",
+    "type": "VARCHAR(16)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "user_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "detail",
+    "type": "VARCHAR(300)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "created_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": []
+ },
+ {
+  "name": "admin_actions",
+  "class": "AdminAction",
+  "group": "Comptes, sécurité et notifications",
+  "desc": "Journal des actions des administrateurs",
+  "columns": [
+   {
+    "name": "id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "user_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "users",
+     "column": "id",
+     "ondelete": null
+    }
+   },
+   {
+    "name": "action",
+    "type": "VARCHAR(60)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "target",
+    "type": "VARCHAR(120)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "details",
+    "type": "JSON",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "created_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": []
+ },
+ {
+  "name": "push_subscriptions",
+  "class": "PushSubscription",
+  "group": "Comptes, sécurité et notifications",
+  "desc": "Téléphones qui acceptent les notifications",
+  "columns": [
+   {
+    "name": "id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "user_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "users",
+     "column": "id",
+     "ondelete": "CASCADE"
+    }
+   },
+   {
+    "name": "endpoint",
+    "type": "VARCHAR(600)",
+    "pk": false,
+    "nullable": false,
+    "unique": true,
+    "fk": null
+   },
+   {
+    "name": "p256dh",
+    "type": "VARCHAR(200)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "auth",
+    "type": "VARCHAR(100)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "created_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "last_ok_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": []
+ },
+ {
+  "name": "notifications_sent",
+  "class": "NotificationSent",
+  "group": "Comptes, sécurité et notifications",
+  "desc": "Rappels déjà envoyés (chacun une seule fois)",
+  "columns": [
+   {
+    "name": "id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "user_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "users",
+     "column": "id",
+     "ondelete": "CASCADE"
+    }
+   },
+   {
+    "name": "key",
+    "type": "VARCHAR(120)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "created_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": [
+   [
+    "user_id",
+    "key"
+   ]
+  ]
+ },
+ {
+  "name": "media_blobs",
+  "class": "MediaBlob",
+  "group": "Comptes, sécurité et notifications",
+  "desc": "Photos rangées dans la base (JPEG nettoyé)",
+  "columns": [
+   {
+    "name": "name",
+    "type": "VARCHAR(40)",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "kind",
+    "type": "VARCHAR(20)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "data",
+    "type": "BYTEA",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "created_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": []
+ },
+ {
+  "name": "brands",
+  "class": "Brand",
+  "group": "Référentiel des véhicules",
+  "desc": "Marques",
+  "columns": [
+   {
+    "name": "id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "name",
+    "type": "VARCHAR(60)",
+    "pk": false,
+    "nullable": false,
+    "unique": true,
+    "fk": null
+   },
+   {
+    "name": "country",
+    "type": "VARCHAR(40)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "priority",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": []
+ },
+ {
+  "name": "models",
+  "class": "Model",
+  "group": "Référentiel des véhicules",
+  "desc": "Modèles d'une marque",
+  "columns": [
+   {
+    "name": "id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "brand_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "brands",
+     "column": "id",
+     "ondelete": null
+    }
+   },
+   {
+    "name": "name",
+    "type": "VARCHAR(80)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "pilot",
+    "type": "BOOLEAN",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "priority",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": [
+   [
+    "brand_id",
+    "name"
+   ]
+  ]
+ },
+ {
+  "name": "vehicle_variants",
+  "class": "VehicleVariant",
+  "group": "Référentiel des véhicules",
+  "desc": "Versions d'un modèle : années, motorisation, carburant",
+  "columns": [
+   {
+    "name": "id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "model_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "models",
+     "column": "id",
+     "ondelete": null
+    }
+   },
+   {
+    "name": "year_from",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "year_to",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "engine",
+    "type": "VARCHAR(60)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "fuel",
+    "type": "VARCHAR(20)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": []
+ },
+ {
+  "name": "user_vehicles",
+  "class": "UserVehicle",
+  "group": "Voitures du client",
+  "desc": "Voiture d'un client, matricule unique dans toute la base",
+  "columns": [
+   {
+    "name": "id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "user_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "users",
+     "column": "id",
+     "ondelete": "CASCADE"
+    }
+   },
+   {
+    "name": "plate",
+    "type": "VARCHAR(16)",
+    "pk": false,
+    "nullable": false,
+    "unique": true,
+    "fk": null
+   },
+   {
+    "name": "variant_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": {
+     "table": "vehicle_variants",
+     "column": "id",
+     "ondelete": null
+    }
+   },
+   {
+    "name": "year",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "label",
+    "type": "VARCHAR(120)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "nickname",
+    "type": "VARCHAR(60)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "mileage_km",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "vin",
+    "type": "VARCHAR(17)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "created_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": []
+ },
+ {
+  "name": "plate_reports",
+  "class": "PlateReport",
+  "group": "Voitures du client",
+  "desc": "Signalement d'un matricule déjà enregistré par un autre compte",
+  "columns": [
+   {
+    "name": "id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "plate",
+    "type": "VARCHAR(16)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "reporter_user_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": {
+     "table": "users",
+     "column": "id",
+     "ondelete": "SET NULL"
+    }
+   },
+   {
+    "name": "message",
+    "type": "TEXT",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "status",
+    "type": "VARCHAR(20)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "created_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "resolved_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": []
+ },
+ {
+  "name": "vehicle_transfers",
+  "class": "VehicleTransfer",
+  "group": "Voitures du client",
+  "desc": "Carnet transmis à l'acheteur lors d'une revente",
+  "columns": [
+   {
+    "name": "id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "user_vehicle_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "user_vehicles",
+     "column": "id",
+     "ondelete": "CASCADE"
+    }
+   },
+   {
+    "name": "from_user_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": {
+     "table": "users",
+     "column": "id",
+     "ondelete": "SET NULL"
+    }
+   },
+   {
+    "name": "code_hash",
+    "type": "VARCHAR(64)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "include_prices",
+    "type": "BOOLEAN",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "status",
+    "type": "VARCHAR(20)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "expires_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "accepted_by",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": {
+     "table": "users",
+     "column": "id",
+     "ondelete": "SET NULL"
+    }
+   },
+   {
+    "name": "accepted_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "created_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": []
+ },
+ {
+  "name": "maintenance_visits",
+  "class": "MaintenanceVisit",
+  "group": "Voitures du client",
+  "desc": "Passage au garage noté dans le carnet d'entretien",
+  "columns": [
+   {
+    "name": "id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "user_vehicle_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "user_vehicles",
+     "column": "id",
+     "ondelete": "CASCADE"
+    }
+   },
+   {
+    "name": "done_on",
+    "type": "DATE",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "km",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "price",
+    "type": "FLOAT",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "place",
+    "type": "VARCHAR(120)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "note",
+    "type": "VARCHAR(300)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "shop_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": {
+     "table": "shops",
+     "column": "id",
+     "ondelete": "SET NULL"
+    }
+   },
+   {
+    "name": "created_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": []
+ },
+ {
+  "name": "maintenance_records",
+  "class": "MaintenanceRecord",
+  "group": "Voitures du client",
+  "desc": "Opération d'entretien (vidange, courroie...)",
+  "columns": [
+   {
+    "name": "id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "user_vehicle_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "user_vehicles",
+     "column": "id",
+     "ondelete": "CASCADE"
+    }
+   },
+   {
+    "name": "visit_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": {
+     "table": "maintenance_visits",
+     "column": "id",
+     "ondelete": "CASCADE"
+    }
+   },
+   {
+    "name": "item",
+    "type": "VARCHAR(40)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "label",
+    "type": "VARCHAR(80)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "km",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "done_on",
+    "type": "DATE",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "created_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": []
+ },
+ {
+  "name": "vehicle_documents",
+  "class": "VehicleDocument",
+  "group": "Voitures du client",
+  "desc": "Contrôle technique et assurance, avec leur date de fin",
+  "columns": [
+   {
+    "name": "id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "user_vehicle_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "user_vehicles",
+     "column": "id",
+     "ondelete": "CASCADE"
+    }
+   },
+   {
+    "name": "kind",
+    "type": "VARCHAR(20)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "done_on",
+    "type": "DATE",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "valid_until",
+    "type": "DATE",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "provider",
+    "type": "VARCHAR(120)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "price",
+    "type": "FLOAT",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "note",
+    "type": "VARCHAR(300)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "created_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": []
+ },
+ {
+  "name": "fuel_fills",
+  "class": "FuelFill",
+  "group": "Voitures du client",
+  "desc": "Pleins de carburant (calcul de la consommation)",
+  "columns": [
+   {
+    "name": "id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "user_vehicle_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "user_vehicles",
+     "column": "id",
+     "ondelete": "CASCADE"
+    }
+   },
+   {
+    "name": "done_on",
+    "type": "DATE",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "km",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "liters",
+    "type": "FLOAT",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "price",
+    "type": "FLOAT",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "full",
+    "type": "BOOLEAN",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "station",
+    "type": "VARCHAR(120)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "created_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": []
+ },
+ {
+  "name": "vehicle_sound_profiles",
+  "class": "VehicleSoundProfile",
+  "group": "Voitures du client",
+  "desc": "Empreinte sonore du moteur en bon état",
+  "columns": [
+   {
+    "name": "id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "user_vehicle_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "user_vehicles",
+     "column": "id",
+     "ondelete": "CASCADE"
+    }
+   },
+   {
+    "name": "state",
+    "type": "VARCHAR(12)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "takes",
+    "type": "JSON",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "profile",
+    "type": "JSON",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "created_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "updated_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": [
+   [
+    "user_vehicle_id",
+    "state"
+   ]
+  ]
+ },
+ {
+  "name": "vehicle_sound_checks",
+  "class": "VehicleSoundCheck",
+  "group": "Voitures du client",
+  "desc": "Contrôle d'un nouvel enregistrement contre l'empreinte",
+  "columns": [
+   {
+    "name": "id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "user_vehicle_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "user_vehicles",
+     "column": "id",
+     "ondelete": "CASCADE"
+    }
+   },
+   {
+    "name": "state",
+    "type": "VARCHAR(12)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "score",
+    "type": "FLOAT",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "verdict",
+    "type": "VARCHAR(16)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "details",
+    "type": "JSON",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "created_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": []
+ },
+ {
+  "name": "price_watches",
+  "class": "PriceWatch",
+  "group": "Voitures du client",
+  "desc": "Pièces dont le client suit le prix",
+  "columns": [
+   {
+    "name": "id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "user_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "users",
+     "column": "id",
+     "ondelete": "CASCADE"
+    }
+   },
+   {
+    "name": "category_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "part_categories",
+     "column": "id",
+     "ondelete": null
+    }
+   },
+   {
+    "name": "variant_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": {
+     "table": "vehicle_variants",
+     "column": "id",
+     "ondelete": null
+    }
+   },
+   {
+    "name": "reference_price",
+    "type": "FLOAT",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "created_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": [
+   [
+    "user_id",
+    "category_id"
+   ]
+  ]
+ },
+ {
+  "name": "part_categories",
+  "class": "PartCategory",
+  "group": "Pièces et connaissances de diagnostic",
+  "desc": "Taxonomie des pièces (familles et sous-familles, synonymes)",
+  "columns": [
+   {
+    "name": "id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "slug",
+    "type": "VARCHAR(80)",
+    "pk": false,
+    "nullable": false,
+    "unique": true,
+    "fk": null
+   },
+   {
+    "name": "parent_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": {
+     "table": "part_categories",
+     "column": "id",
+     "ondelete": null
+    }
+   },
+   {
+    "name": "name_fr",
+    "type": "VARCHAR(120)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "name_ar",
+    "type": "VARCHAR(120)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "synonyms",
+    "type": "JSON",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "pilot",
+    "type": "BOOLEAN",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": []
+ },
+ {
+  "name": "part_references",
+  "class": "PartReference",
+  "group": "Pièces et connaissances de diagnostic",
+  "desc": "Références exactes des pièces (lues, jamais générées)",
+  "columns": [
+   {
+    "name": "id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "category_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "part_categories",
+     "column": "id",
+     "ondelete": null
+    }
+   },
+   {
+    "name": "variant_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "vehicle_variants",
+     "column": "id",
+     "ondelete": null
+    }
+   },
+   {
+    "name": "oem_ref",
+    "type": "VARCHAR(60)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "part_brand",
+    "type": "VARCHAR(60)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "source",
+    "type": "VARCHAR(40)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "verified_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": []
+ },
+ {
+  "name": "faults",
+  "class": "Fault",
+  "group": "Pièces et connaissances de diagnostic",
+  "desc": "Pannes types",
+  "columns": [
+   {
+    "name": "id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "slug",
+    "type": "VARCHAR(80)",
+    "pk": false,
+    "nullable": false,
+    "unique": true,
+    "fk": null
+   },
+   {
+    "name": "name_fr",
+    "type": "VARCHAR(160)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "system",
+    "type": "VARCHAR(40)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "severity",
+    "type": "VARCHAR(20)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "description",
+    "type": "TEXT",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "do_not_drive",
+    "type": "BOOLEAN",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "fuel",
+    "type": "VARCHAR(20)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": []
+ },
+ {
+  "name": "fault_parts",
+  "class": "FaultPart",
+  "group": "Pièces et connaissances de diagnostic",
+  "desc": "Lien panne -> pièces, avec un poids",
+  "columns": [
+   {
+    "name": "fault_id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "faults",
+     "column": "id",
+     "ondelete": "CASCADE"
+    }
+   },
+   {
+    "name": "category_id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "part_categories",
+     "column": "id",
+     "ondelete": null
+    }
+   },
+   {
+    "name": "weight",
+    "type": "FLOAT",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": []
+ },
+ {
+  "name": "dtc_codes",
+  "class": "DtcCode",
+  "group": "Pièces et connaissances de diagnostic",
+  "desc": "Codes défaut OBD-II expliqués en français",
+  "columns": [
+   {
+    "name": "code",
+    "type": "VARCHAR(8)",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "title_fr",
+    "type": "VARCHAR(255)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "title_en",
+    "type": "VARCHAR(255)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "description",
+    "type": "TEXT",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "causes",
+    "type": "JSON",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "symptoms",
+    "type": "JSON",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "source",
+    "type": "VARCHAR(40)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": []
+ },
+ {
+  "name": "dtc_parts",
+  "class": "DtcPart",
+  "group": "Pièces et connaissances de diagnostic",
+  "desc": "Lien code OBD -> pièces, avec un poids",
+  "columns": [
+   {
+    "name": "code",
+    "type": "VARCHAR(8)",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "dtc_codes",
+     "column": "code",
+     "ondelete": "CASCADE"
+    }
+   },
+   {
+    "name": "category_id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "part_categories",
+     "column": "id",
+     "ondelete": null
+    }
+   },
+   {
+    "name": "weight",
+    "type": "FLOAT",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": []
+ },
+ {
+  "name": "knowledge_chunks",
+  "class": "KnowledgeChunk",
+  "group": "Pièces et connaissances de diagnostic",
+  "desc": "Base de connaissances de la recherche (texte, vecteur, licence)",
+  "columns": [
+   {
+    "name": "id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "source",
+    "type": "VARCHAR(60)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "lang",
+    "type": "VARCHAR(5)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "text",
+    "type": "TEXT",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "text_original",
+    "type": "TEXT",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "embedding",
+    "type": "VECTOR(1024)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "metadata",
+    "type": "JSON",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "license",
+    "type": "VARCHAR(60)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": []
+ },
+ {
+  "name": "shops",
+  "class": "Shop",
+  "group": "Magasins et catalogue",
+  "desc": "Magasins de pièces, casses, pneus et garages",
+  "columns": [
+   {
+    "name": "id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "name",
+    "type": "VARCHAR(160)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "phone",
+    "type": "VARCHAR(20)",
+    "pk": false,
+    "nullable": true,
+    "unique": true,
+    "fk": null
+   },
+   {
+    "name": "whatsapp",
+    "type": "VARCHAR(20)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "commune_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": {
+     "table": "communes",
+     "column": "id",
+     "ondelete": null
+    }
+   },
+   {
+    "name": "lat",
+    "type": "FLOAT",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "lng",
+    "type": "FLOAT",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "address",
+    "type": "VARCHAR(255)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "landmark",
+    "type": "VARCHAR(200)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "hours",
+    "type": "VARCHAR(255)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "opening",
+    "type": "JSON",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "closed_until",
+    "type": "DATE",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "closed_note",
+    "type": "VARCHAR(120)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "reject_reason",
+    "type": "VARCHAR(255)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "shop_type",
+    "type": "VARCHAR(20)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "specialties",
+    "type": "JSON",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "parts_origin",
+    "type": "JSON",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "sale_mode",
+    "type": "VARCHAR(20)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "photo_url",
+    "type": "VARCHAR(255)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "status",
+    "type": "VARCHAR(20)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "source",
+    "type": "VARCHAR(20)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "osm_id",
+    "type": "VARCHAR(40)",
+    "pk": false,
+    "nullable": true,
+    "unique": true,
+    "fk": null
+   },
+   {
+    "name": "surveyor",
+    "type": "VARCHAR(80)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "visited_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "verified_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "owner_user_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": {
+     "table": "users",
+     "column": "id",
+     "ondelete": null
+    }
+   },
+   {
+    "name": "is_demo",
+    "type": "BOOLEAN",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "survey",
+    "type": "JSON",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "created_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "updated_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": []
+ },
+ {
+  "name": "shop_claims",
+  "class": "ShopClaim",
+  "group": "Magasins et catalogue",
+  "desc": "Revendication d'une fiche créée par l'équipe",
+  "columns": [
+   {
+    "name": "id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "shop_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "shops",
+     "column": "id",
+     "ondelete": "CASCADE"
+    }
+   },
+   {
+    "name": "user_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "users",
+     "column": "id",
+     "ondelete": "CASCADE"
+    }
+   },
+   {
+    "name": "status",
+    "type": "VARCHAR(20)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "reason",
+    "type": "VARCHAR(255)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "created_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "resolved_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": []
+ },
+ {
+  "name": "shop_members",
+  "class": "ShopMember",
+  "group": "Magasins et catalogue",
+  "desc": "Employés d'un magasin et leurs accès",
+  "columns": [
+   {
+    "name": "id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "shop_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "shops",
+     "column": "id",
+     "ondelete": "CASCADE"
+    }
+   },
+   {
+    "name": "user_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "users",
+     "column": "id",
+     "ondelete": "CASCADE"
+    }
+   },
+   {
+    "name": "permissions",
+    "type": "JSON",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "status",
+    "type": "VARCHAR(20)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "added_by",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": {
+     "table": "users",
+     "column": "id",
+     "ondelete": "SET NULL"
+    }
+   },
+   {
+    "name": "created_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": [
+   [
+    "shop_id",
+    "user_id"
+   ]
+  ]
+ },
+ {
+  "name": "shop_activity",
+  "class": "ShopActivity",
+  "group": "Magasins et catalogue",
+  "desc": "Journal du magasin, lu par le gérant",
+  "columns": [
+   {
+    "name": "id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "shop_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "shops",
+     "column": "id",
+     "ondelete": "CASCADE"
+    }
+   },
+   {
+    "name": "user_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": {
+     "table": "users",
+     "column": "id",
+     "ondelete": "SET NULL"
+    }
+   },
+   {
+    "name": "action",
+    "type": "VARCHAR(40)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "target",
+    "type": "VARCHAR(200)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "created_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": []
+ },
+ {
+  "name": "shop_brands",
+  "class": "ShopBrand",
+  "group": "Magasins et catalogue",
+  "desc": "Marques vendues par un magasin",
+  "columns": [
+   {
+    "name": "shop_id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "shops",
+     "column": "id",
+     "ondelete": "CASCADE"
+    }
+   },
+   {
+    "name": "brand_id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "brands",
+     "column": "id",
+     "ondelete": null
+    }
+   },
+   {
+    "name": "source",
+    "type": "VARCHAR(20)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "confirmed_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": []
+ },
+ {
+  "name": "shop_categories",
+  "class": "ShopCategory",
+  "group": "Magasins et catalogue",
+  "desc": "Familles de pièces vendues par un magasin",
+  "columns": [
+   {
+    "name": "shop_id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "shops",
+     "column": "id",
+     "ondelete": "CASCADE"
+    }
+   },
+   {
+    "name": "category_id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "part_categories",
+     "column": "id",
+     "ondelete": null
+    }
+   },
+   {
+    "name": "source",
+    "type": "VARCHAR(20)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "confidence",
+    "type": "FLOAT",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "confirmed_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": []
+ },
+ {
+  "name": "products",
+  "class": "Product",
+  "group": "Magasins et catalogue",
+  "desc": "Catalogue : produits d'un magasin",
+  "columns": [
+   {
+    "name": "id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "shop_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "shops",
+     "column": "id",
+     "ondelete": "CASCADE"
+    }
+   },
+   {
+    "name": "category_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "part_categories",
+     "column": "id",
+     "ondelete": null
+    }
+   },
+   {
+    "name": "title",
+    "type": "VARCHAR(200)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "oem_ref",
+    "type": "VARCHAR(60)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "part_brand",
+    "type": "VARCHAR(60)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "condition",
+    "type": "VARCHAR(20)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "price",
+    "type": "FLOAT",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "in_stock",
+    "type": "BOOLEAN",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "photo_url",
+    "type": "VARCHAR(255)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "updated_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "price_confirmed_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": []
+ },
+ {
+  "name": "product_fitments",
+  "class": "ProductFitment",
+  "group": "Magasins et catalogue",
+  "desc": "Compatibilité produit -> version de véhicule",
+  "columns": [
+   {
+    "name": "product_id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "products",
+     "column": "id",
+     "ondelete": "CASCADE"
+    }
+   },
+   {
+    "name": "variant_id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "vehicle_variants",
+     "column": "id",
+     "ondelete": null
+    }
+   }
+  ],
+  "unique": []
+ },
+ {
+  "name": "price_points",
+  "class": "PricePoint",
+  "group": "Magasins et catalogue",
+  "desc": "Historique des prix",
+  "columns": [
+   {
+    "name": "id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "product_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "shop_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "shops",
+     "column": "id",
+     "ondelete": "CASCADE"
+    }
+   },
+   {
+    "name": "category_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "part_categories",
+     "column": "id",
+     "ondelete": null
+    }
+   },
+   {
+    "name": "condition",
+    "type": "VARCHAR(20)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "price",
+    "type": "FLOAT",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "recorded_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": []
+ },
+ {
+  "name": "part_holds",
+  "class": "PartHold",
+  "group": "Magasins et catalogue",
+  "desc": "Pièce mise de côté pour un client",
+  "columns": [
+   {
+    "name": "id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "shop_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "shops",
+     "column": "id",
+     "ondelete": "CASCADE"
+    }
+   },
+   {
+    "name": "product_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": {
+     "table": "products",
+     "column": "id",
+     "ondelete": "SET NULL"
+    }
+   },
+   {
+    "name": "user_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "users",
+     "column": "id",
+     "ondelete": "CASCADE"
+    }
+   },
+   {
+    "name": "title",
+    "type": "VARCHAR(200)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "price",
+    "type": "FLOAT",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "code",
+    "type": "VARCHAR(4)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "until",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "status",
+    "type": "VARCHAR(20)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "answered_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "created_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": []
+ },
+ {
+  "name": "shop_ratings",
+  "class": "ShopRating",
+  "group": "Magasins et catalogue",
+  "desc": "Notes en étoiles et avis",
+  "columns": [
+   {
+    "name": "id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "shop_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "shops",
+     "column": "id",
+     "ondelete": "CASCADE"
+    }
+   },
+   {
+    "name": "user_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "users",
+     "column": "id",
+     "ondelete": "CASCADE"
+    }
+   },
+   {
+    "name": "stars",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "welcome",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "comment",
+    "type": "TEXT",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "verified",
+    "type": "BOOLEAN",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "reply",
+    "type": "TEXT",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "reply_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "reported_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "report_reason",
+    "type": "VARCHAR(300)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "hidden_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "hidden_reason",
+    "type": "VARCHAR(300)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "created_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "updated_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": [
+   [
+    "shop_id",
+    "user_id"
+   ]
+  ]
+ },
+ {
+  "name": "shop_events",
+  "class": "ShopEvent",
+  "group": "Magasins et catalogue",
+  "desc": "Statistiques : apparitions et fiches ouvertes",
+  "columns": [
+   {
+    "name": "id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "shop_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "shops",
+     "column": "id",
+     "ondelete": "CASCADE"
+    }
+   },
+   {
+    "name": "kind",
+    "type": "VARCHAR(20)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "client_hash",
+    "type": "VARCHAR(16)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "created_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": []
+ },
+ {
+  "name": "search_events",
+  "class": "SearchEvent",
+  "group": "Magasins et catalogue",
+  "desc": "Pièces cherchées près d'un lieu (sans donnée personnelle)",
+  "columns": [
+   {
+    "name": "id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "category_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "part_categories",
+     "column": "id",
+     "ondelete": null
+    }
+   },
+   {
+    "name": "brand_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": {
+     "table": "brands",
+     "column": "id",
+     "ondelete": null
+    }
+   },
+   {
+    "name": "lat",
+    "type": "FLOAT",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "lng",
+    "type": "FLOAT",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "offers",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "created_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": []
+ },
+ {
+  "name": "diagnosis_sessions",
+  "class": "DiagnosisSession",
+  "group": "Diagnostic, demandes et retours",
+  "desc": "Trace de chaque diagnostic (texte, résultat, version du modèle)",
+  "columns": [
+   {
+    "name": "id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "user_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": {
+     "table": "users",
+     "column": "id",
+     "ondelete": null
+    }
+   },
+   {
+    "name": "variant_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": {
+     "table": "vehicle_variants",
+     "column": "id",
+     "ondelete": null
+    }
+   },
+   {
+    "name": "user_vehicle_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": {
+     "table": "user_vehicles",
+     "column": "id",
+     "ondelete": "SET NULL"
+    }
+   },
+   {
+    "name": "mechanic_job_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": {
+     "table": "mechanic_jobs",
+     "column": "id",
+     "ondelete": "SET NULL"
+    }
+   },
+   {
+    "name": "input_text",
+    "type": "TEXT",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "lang",
+    "type": "VARCHAR(5)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "dtc_codes",
+    "type": "JSON",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "answers",
+    "type": "JSON",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "warning_lights",
+    "type": "JSON",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "engine_sound",
+    "type": "JSON",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "result_json",
+    "type": "JSON",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "retrieved_chunk_ids",
+    "type": "JSON",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "model_version",
+    "type": "VARCHAR(60)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "created_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "access_token",
+    "type": "VARCHAR(40)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": []
+ },
+ {
+  "name": "part_requests",
+  "class": "PartRequest",
+  "group": "Diagnostic, demandes et retours",
+  "desc": "Demande de pièce diffusée aux magasins",
+  "columns": [
+   {
+    "name": "id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "session_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": {
+     "table": "diagnosis_sessions",
+     "column": "id",
+     "ondelete": null
+    }
+   },
+   {
+    "name": "user_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": {
+     "table": "users",
+     "column": "id",
+     "ondelete": null
+    }
+   },
+   {
+    "name": "variant_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": {
+     "table": "vehicle_variants",
+     "column": "id",
+     "ondelete": null
+    }
+   },
+   {
+    "name": "category_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "part_categories",
+     "column": "id",
+     "ondelete": null
+    }
+   },
+   {
+    "name": "status",
+    "type": "VARCHAR(20)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "mechanic_job_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": {
+     "table": "mechanic_jobs",
+     "column": "id",
+     "ondelete": "SET NULL"
+    }
+   },
+   {
+    "name": "created_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "token",
+    "type": "VARCHAR(32)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "seen_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "photo_url",
+    "type": "VARCHAR(255)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": []
+ },
+ {
+  "name": "request_responses",
+  "class": "RequestResponse",
+  "group": "Diagnostic, demandes et retours",
+  "desc": "Réponse d'un magasin à une demande",
+  "columns": [
+   {
+    "name": "request_id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "part_requests",
+     "column": "id",
+     "ondelete": "CASCADE"
+    }
+   },
+   {
+    "name": "shop_id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "shops",
+     "column": "id",
+     "ondelete": "CASCADE"
+    }
+   },
+   {
+    "name": "available",
+    "type": "BOOLEAN",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "price",
+    "type": "FLOAT",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "notified_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "responded_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": []
+ },
+ {
+  "name": "contact_events",
+  "class": "ContactEvent",
+  "group": "Diagnostic, demandes et retours",
+  "desc": "Appel, WhatsApp ou itinéraire vers un magasin",
+  "columns": [
+   {
+    "name": "id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "session_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": {
+     "table": "diagnosis_sessions",
+     "column": "id",
+     "ondelete": null
+    }
+   },
+   {
+    "name": "shop_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "shops",
+     "column": "id",
+     "ondelete": "CASCADE"
+    }
+   },
+   {
+    "name": "category_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": {
+     "table": "part_categories",
+     "column": "id",
+     "ondelete": null
+    }
+   },
+   {
+    "name": "variant_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": {
+     "table": "vehicle_variants",
+     "column": "id",
+     "ondelete": null
+    }
+   },
+   {
+    "name": "channel",
+    "type": "VARCHAR(20)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "client_hash",
+    "type": "VARCHAR(16)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "created_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": []
+ },
+ {
+  "name": "feedback",
+  "class": "Feedback",
+  "group": "Diagnostic, demandes et retours",
+  "desc": "Retours : pièce trouvée, diagnostic juste",
+  "columns": [
+   {
+    "name": "id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "session_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": {
+     "table": "diagnosis_sessions",
+     "column": "id",
+     "ondelete": null
+    }
+   },
+   {
+    "name": "shop_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": {
+     "table": "shops",
+     "column": "id",
+     "ondelete": "CASCADE"
+    }
+   },
+   {
+    "name": "category_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": {
+     "table": "part_categories",
+     "column": "id",
+     "ondelete": null
+    }
+   },
+   {
+    "name": "part_found",
+    "type": "BOOLEAN",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "diagnosis_correct",
+    "type": "BOOLEAN",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "comment",
+    "type": "TEXT",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "client_hash",
+    "type": "VARCHAR(16)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "created_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": []
+ },
+ {
+  "name": "vehicle_requests",
+  "class": "VehicleRequest",
+  "group": "Diagnostic, demandes et retours",
+  "desc": "Véhicules absents du référentiel, demandés par les utilisateurs",
+  "columns": [
+   {
+    "name": "id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "brand",
+    "type": "VARCHAR(60)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "model",
+    "type": "VARCHAR(80)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "year",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "engine",
+    "type": "VARCHAR(60)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "client_hash",
+    "type": "VARCHAR(16)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "created_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": []
+ },
+ {
+  "name": "mechanic_jobs",
+  "class": "MechanicJob",
+  "group": "Diagnostic, demandes et retours",
+  "desc": "Voiture d'un client chez un mécanicien",
+  "columns": [
+   {
+    "name": "id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "mechanic_user_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "users",
+     "column": "id",
+     "ondelete": "CASCADE"
+    }
+   },
+   {
+    "name": "plate",
+    "type": "VARCHAR(20)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "variant_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": {
+     "table": "vehicle_variants",
+     "column": "id",
+     "ondelete": null
+    }
+   },
+   {
+    "name": "label",
+    "type": "VARCHAR(120)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "client_first_name",
+    "type": "VARCHAR(60)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "problem",
+    "type": "VARCHAR(500)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "mileage_km",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "status",
+    "type": "VARCHAR(10)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "created_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "updated_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "done_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": []
+ }
+]

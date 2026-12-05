@@ -16,6 +16,11 @@ Cahier des charges complet : `docs/cahier-des-charges.md` (le relire pour toute 
 - Avant de chercher dans le code, lire `graphify-out/GRAPH_REPORT.md` et interroger le graphe ; ne relire un fichier que pour le modifier.
 - Mettre à jour le graphe (`/graphify`, mode incrémental) à la fin de chaque étape, avant le commit.
 - Au début de chaque étape, lister les skills disponibles et charger ceux qui s'appliquent (section « Étape 0 »).
+- **Le dossier du mémoire (`docs/memoire/`) suit l'application (demande de l'utilisateur, 05/12/2026).** Après chaque changement, avant le commit, mettre à jour ce qu'il touche :
+  - base (modèle, migration) : `generer_mld_mpd.py` (MLD, script SQL), images (`diagrammes.mjs`) ; à la main, le MCD (`sources/specs-mcd.mjs`, `04-MCD…`, règles de gestion, boucles), la correspondance MCD -> MLD (`generer_mld_mpd.py`), la vue d'ensemble des classes, les domaines des tables (`GROUPES`, `DOMAINES`) et les opérations (`OPS`) ;
+  - fonction, écran, rôle ou route : cahier allégé (`01-…`), cas d'utilisation (`specs-cas-utilisation.mjs`, `02-…`), MOT si un processus change (`specs-mot.mjs`, `07-…`) ;
+  - chiffres cités (tables, clés, migrations, tests, wilayas) : `01-…` et `README.md` du dossier ;
+  - puis le Word (`generer_word.py`) et relire les images modifiées. Le test `tests/test_memoire_a_jour.py` échoue si le modèle change sans régénération.
 
 ## Commandes
 - Backend : `cd backend && .venv/Scripts/python -m pytest -q` ; API : `uvicorn app.main:app --reload` (docs sur /docs).
@@ -46,6 +51,7 @@ Cahier des charges complet : `docs/cahier-des-charges.md` (le relire pour toute 
 - DALIL en ligne depuis le PC (tunnel Cloudflare gratuit, adresse https qui change à chaque lancement, données fictives) : `DALIL-EN-LIGNE.bat`.
 - Application Android (Capacitor, `mobile/`, notice `mobile/README.md`) : `cd mobile && npm run apk` -> `DALIL-essai.apk` (adresse demandée au premier lancement) ; version à adresse fixe : `DALIL_APP_URL=https://... npm run apk`. Java 21 et SDK Android dans `%USERPROFILE%\Android` ; icônes : `node scripts/icones-android.mjs`.
 - Sécurité (`docs/securite.md`) : tests `cd backend && .venv/Scripts/python -m pytest -q tests/test_securite.py` ; dépendances `python -m pip_audit -r requirements.txt` et `npm audit --omit=dev` ; code `python -m bandit -q -r app -ll` ; administrateurs `python -m app.comptes_admin --liste | --phone 05... --admin | --retirer | --reset-2fa | --deconnecter`. Serveur : `sudo deploy/durcir-serveur.sh` (une fois). Reste à faire : liste en haut de `docs/securite.md`.
+- Dossier du mémoire (cahier allégé, UML, MCD, MLD, MPD, MOT ; index `docs/memoire/README.md`) : après une migration, `cd backend && .venv/Scripts/python ../docs/memoire/sources/generer_mld_mpd.py`, puis `node docs/memoire/sources/diagrammes.mjs` et `python docs/memoire/sources/generer_word.py`.
 - Tout : `docker compose up --build`.
 
 ## Carte du code

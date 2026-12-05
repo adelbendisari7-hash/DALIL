@@ -516,10 +516,10 @@
     "semantic_hash": "03263e7873691ddebc97b6f9d7c278ad"
   },
   "CLAUDE.md": {
-    "mtime": 1796429951.8091211,
-    "seen": 1796430089.3297853,
-    "ast_hash": "254e4fb7f57e494869463f836a4b6ad7",
-    "semantic_hash": "254e4fb7f57e494869463f836a4b6ad7"
+    "mtime": 1796477872.2414353,
+    "seen": 1796478064.2699661,
+    "ast_hash": "da2a6ea4d58ed8271c3ce3dbbc81d7f8",
+    "semantic_hash": ""
   },
   "README.md": {
     "mtime": 1794928036.530652,
@@ -864,10 +864,10 @@
     "semantic_hash": "60501d0ef00fe678e7fdd1b3fa59e129"
   },
   "docs/SUIVI.md": {
-    "mtime": 1796429951.8091211,
-    "seen": 1796430089.3297853,
-    "ast_hash": "2d34da34ace78958c101632c3c9ce39f",
-    "semantic_hash": "2d34da34ace78958c101632c3c9ce39f"
+    "mtime": 1796477879.3502948,
+    "seen": 1796478064.2699661,
+    "ast_hash": "5572cd5aa52d8528849cacec993b4251",
+    "semantic_hash": ""
   },
   "ml/results/20261115-2244-lora-q8.md": {
     "mtime": 1794789907.6580937,
@@ -2878,5 +2878,143 @@
     "seen": 1796430089.3297853,
     "ast_hash": "e83b9759c7b173194b838490e5529853",
     "semantic_hash": "e83b9759c7b173194b838490e5529853"
+  },
+  "backend/tests/test_memoire_a_jour.py": {
+    "mtime": 1796477814.3846817,
+    "seen": 1796478064.2699661,
+    "ast_hash": "999ae33adc67f6fcb8ead5e6c6106d0f",
+    "semantic_hash": ""
+  },
+  "docs/memoire/sources/diagrammes.mjs": {
+    "mtime": 1796476048.5226407,
+    "seen": 1796478064.2699661,
+    "ast_hash": "1e41dfca709196d00671aeeb6da62da1",
+    "semantic_hash": ""
+  },
+  "docs/memoire/sources/generer_mld_mpd.py": {
+    "mtime": 1796477804.5215964,
+    "seen": 1796478064.2699661,
+    "ast_hash": "60e447060959961cefe5efcd9bab1c37",
+    "semantic_hash": ""
+  },
+  "docs/memoire/sources/generer_word.py": {
+    "mtime": 1796477051.9859533,
+    "seen": 1796478064.2699661,
+    "ast_hash": "c3994e43cc9e8741f27dd688c968ec71",
+    "semantic_hash": ""
+  },
+  "docs/memoire/sources/moteur.js": {
+    "mtime": 1796476777.5935392,
+    "seen": 1796478064.2699661,
+    "ast_hash": "3daf6bd85317437e8c2d147dd4d69dee",
+    "semantic_hash": ""
+  },
+  "docs/memoire/sources/outils.mjs": {
+    "mtime": 1796476821.4416325,
+    "seen": 1796478064.2699661,
+    "ast_hash": "f96db40da982a2b057323fe2476e0893",
+    "semantic_hash": ""
+  },
+  "docs/memoire/sources/specs-cas-utilisation.mjs": {
+    "mtime": 1796476493.406051,
+    "seen": 1796478064.2699661,
+    "ast_hash": "b86e6fbd38f88982ded138b47615bad9",
+    "semantic_hash": ""
+  },
+  "docs/memoire/sources/specs-classes.mjs": {
+    "mtime": 1796476294.4510205,
+    "seen": 1796478064.2699661,
+    "ast_hash": "c66f58b5b80a65a38d396a9a281a3ad1",
+    "semantic_hash": ""
+  },
+  "docs/memoire/sources/specs-mcd.mjs": {
+    "mtime": 1796476651.0558918,
+    "seen": 1796478064.2699661,
+    "ast_hash": "69ad92007965e3895c1e15764543c3db",
+    "semantic_hash": ""
+  },
+  "docs/memoire/sources/specs-mot.mjs": {
+    "mtime": 1796476821.2809784,
+    "seen": 1796478064.2699661,
+    "ast_hash": "f3babb3c5f43d4d8bbc20f77a12e25c1",
+    "semantic_hash": ""
+  },
+  "docs/memoire/sources/specs-mpd.mjs": {
+    "mtime": 1796476308.0837789,
+    "seen": 1796478064.2699661,
+    "ast_hash": "f5c9abb67fee1c6a4764677cfb99e860",
+    "semantic_hash": ""
+  },
+  "frontend/e2e-captures/video.spec.ts": {
+    "mtime": 1796474094.9153357,
+    "seen": 1796478064.2699661,
+    "ast_hash": "73a84fe23441be0d154f7a892ba9fa4b",
+    "semantic_hash": ""
+  },
+  "docs/memoire/01-cahier-des-charges-allege.md": {
+    "mtime": 1796477886.6013296,
+    "seen": 1796478064.2699661,
+    "ast_hash": "34227c4757dba78c31343eeb2f17b1b9",
+    "semantic_hash": ""
+  },
+  "docs/memoire/02-diagrammes-cas-d-utilisation.md": {
+    "mtime": 1796477005.1637125,
+    "seen": 1796478064.2699661,
+    "ast_hash": "f2aa7c45e7705e73cd7bf391cdf997a3",
+    "semantic_hash": ""
+  },
+  "docs/memoire/03-diagrammes-de-classes.md": {
+    "mtime": 1796477005.3940456,
+    "seen": 1796478064.2699661,
+    "ast_hash": "26a25ed15c7b719c20e15167d8e337ac",
+    "semantic_hash": ""
+  },
+  "docs/memoire/04-MCD-modele-conceptuel.md": {
+    "mtime": 1796477417.1907816,
+    "seen": 1796478064.2699661,
+    "ast_hash": "385b974ed4067054cf320f506219b5c3",
+    "semantic_hash": ""
+  },
+  "docs/memoire/05-MLD-modele-logique.md": {
+    "mtime": 1796476879.9082215,
+    "seen": 1796478064.2699661,
+    "ast_hash": "5d7f461aef4064d34b3339b4cb2d4d62",
+    "semantic_hash": ""
+  },
+  "docs/memoire/06-MPD-modele-physique.md": {
+    "mtime": 1796477005.7522259,
+    "seen": 1796478064.2699661,
+    "ast_hash": "ab4cfa6140158154f588c089b8e17944",
+    "semantic_hash": ""
+  },
+  "docs/memoire/07-MOT-modele-organisationnel.md": {
+    "mtime": 1796477005.9567401,
+    "seen": 1796478064.2699661,
+    "ast_hash": "f1466a2911252ce77371f0c9884f2c46",
+    "semantic_hash": ""
+  },
+  "docs/memoire/README.md": {
+    "mtime": 1796477113.8306835,
+    "seen": 1796478064.2699661,
+    "ast_hash": "718089b20c3f009e696467ec4196df53",
+    "semantic_hash": ""
+  },
+  "docs/video-commerciale.md": {
+    "mtime": 1796468867.3557062,
+    "seen": 1796478064.2719183,
+    "ast_hash": "97fd326e6972d5b948cb5b54b36e9e39",
+    "semantic_hash": ""
+  },
+  "frontend/package-lock.json": {
+    "mtime": 1796397428.3035038,
+    "seen": 1796478064.2719183,
+    "ast_hash": "a00c523671cebb6335c62cba89395218",
+    "semantic_hash": ""
+  },
+  "mobile/package-lock.json": {
+    "mtime": 1796394569.5380018,
+    "seen": 1796478064.2719183,
+    "ast_hash": "5a65704d58ffcbf659d23bc3e1c564d9",
+    "semantic_hash": ""
   }
 }
