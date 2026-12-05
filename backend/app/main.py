@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import get_settings
-from .routers import account, admin, auth, holds, public, push, shops, sound, team, ratings
+from .routers import account, admin, auth, holds, mechanic, public, push, ratings, shops, sound, team
 from .services.translation import localize, wants_arabic
 
 # Documentation de l'API (/docs, /redoc, /openapi.json) : fermée en production, elle décrirait toute l'API à un attaquant
@@ -99,7 +99,7 @@ async def arabic_content(request: Request, call_next):
 
 
 for r in (public.router, shops.router, holds.router, push.router, team.router, auth.router, account.router, sound.router,
-          sound.public, ratings.router, admin.router):
+          sound.public, ratings.router, mechanic.router, admin.router):
     app.include_router(r, prefix="/api/v1")
 
 

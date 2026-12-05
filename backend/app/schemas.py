@@ -30,6 +30,7 @@ class DiagnosisRequest(BaseModel):
     warning_lights: list[WarningLightIn] = Field(default_factory=list, max_length=14)
     engine_sound: list[EngineSoundIn] = Field(default_factory=list, max_length=3)
     mode: str = Field("full", pattern="^(full|classifier|retrieval)$")
+    mechanic_job_id: int | None = None   # voiture d'un client du mécanicien connecté (compte mécanicien)
     # True : répondre tout de suite avec le classifieur (`llm: "pending"`) ; le modèle de langage affine en
     # arrière-plan et le résultat se relit par GET /diagnosis/{id} jusqu'à `llm` != "pending".
     defer_llm: bool = False
@@ -293,6 +294,8 @@ class RegisterIn(BaseModel):
     password: str = Field(..., max_length=128)
     email: str | None = Field(None, max_length=160)
     commune_id: int = Field(..., gt=0)   # wilaya puis commune, obligatoires (tout le territoire, 05/12/2026)
+    # Type de compte choisi à l'inscription (05/12/2026) ; jamais administrateur par ce chemin
+    role: str = Field("driver", pattern="^(driver|mechanic|shop_owner)$")
     consent: bool = Field(False, validate_default=True)   # validé même absent : pas de compte sans consentement
 
     @field_validator("password")
@@ -415,6 +418,7 @@ class PartRequestIn(BaseModel):
     category_id: int
     variant_id: int | None = None
     session_id: int | None = None
+    mechanic_job_id: int | None = None   # demande d'un mécanicien pour la voiture d'un client
 
 
 class PartResponseIn(BaseModel):

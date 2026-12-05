@@ -15,6 +15,7 @@ import { useMyPosition } from "@/lib/position";
 import { photoForm, shrinkPhoto } from "@/lib/photo";
 import Loading from "@/components/Logo";
 import { StarsShow } from "@/components/Stars";
+import { jobStore } from "@/lib/mechanic";
 
 const ShopMap = dynamic(() => import("@/components/ShopMap"), { ssr: false });
 
@@ -105,7 +106,8 @@ function Shops() {
   async function broadcast() {
     try {
       const r = await api<{ id: number; token: string; notified_shops: number }>("/part-requests", {
-        method: "POST", json: { category_id: categoryId, variant_id: variantId ?? null, session_id: sessionId ?? null },
+        method: "POST", json: { category_id: categoryId, variant_id: variantId ?? null, session_id: sessionId ?? null,
+          mechanic_job_id: jobStore.get()?.id ?? null },   // mécanicien : demande rangée sur la fiche de la voiture
       });
       requestStore.add({ id: r.id, token: r.token });   // suivi des réponses, même sans compte
       if (photo) {

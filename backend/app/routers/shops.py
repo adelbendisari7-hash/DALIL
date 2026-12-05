@@ -46,6 +46,7 @@ from ..services import shop_onboarding as onboarding
 from ..services import garages, part_holds, price_history, push, ratings, shop_reviews, shop_stats
 from ..services import shop_team as team
 from ..services.geo import communes_of
+from .mechanic import garage_of, owned_job
 from ..services.media import InvalidImage, storage
 from ..services.recommendation import RECOMMENDABLE_STATUSES, category_lineage, offers, recommend, sells_condition
 
@@ -346,8 +347,12 @@ def _commit_shop(db: Session) -> None:
 
 
 @router.post("/shops", status_code=201)
-def shop_create(body: ShopIn, db: Session = Depends(get_db), user: User = Depends(require_role("shop_owner"))):
-    """Inscription en libre-service : la fiche attend la vérification par appel de l'administrateur."""
+def shop_create(body: ShopIn, db: Session = Depends(get_db),
+                user: User = Depends(require_role("shop_owner", "mechanic"))):
+    """Inscription en libre-service : la fiche attend la vérification par appel de l'administrateur. Un compte
+    mécanicien inscrit son garage (et seulement un garage)."""
+    if user.role == "mechanic" and body.shop_type != "garage":
+        raise HTTPException(403, "Un compte mécanicien inscrit un garage")
     data = body.model_dump(exclude={"brand_ids", "category_ids", "surveyor", "survey"})
     data["phone"] = normalize_phone(body.phone) if body.phone else user.phone
     data["whatsapp"] = normalize_phone(body.whatsapp) if body.whatsapp else data["phone"]
@@ -611,13 +616,16 @@ async def product_import(shop_id: int, file: UploadFile = File(...), dry_run: bo
 def part_request_create(body: PartRequestIn, db: Session = Depends(get_db), user: User | None = Depends(current_user_optional)):
     if not db.get(PartCategory, body.category_id):
         raise HTTPException(404, "Famille de pièces inconnue")
+    job = owned_job(db, body.mechanic_job_id, user)   # voiture d'un client : seulement celle du mécanicien connecté
     req = PartRequest(**body.model_dump(), user_id=user.id if user else None, token=secrets.token_urlsafe(16))
+    if job is not None and req.variant_id is None:
+        req.variant_id = job.variant_id
     db.add(req)
     db.flush()
     ancestors, _ = category_lineage(db, body.category_id)
     shop_ids = set(db.scalars(select(ShopCategory.shop_id).where(ShopCategory.category_id.in_(ancestors))))
-    if body.variant_id:
-        brand_id = db.get(VehicleVariant, body.variant_id).model.brand_id
+    if req.variant_id:
+        brand_id = db.get(VehicleVariant, req.variant_id).model.brand_id
         shop_ids &= set(db.scalars(select(ShopBrand.shop_id).where(ShopBrand.brand_id == brand_id)))
     owned = db.scalars(select(Shop).where(Shop.id.in_(shop_ids), Shop.status.in_(RECOMMENDABLE_STATUSES), Shop.owner_user_id.is_not(None)))
     n, notified = 0, []
@@ -660,8 +668,10 @@ def part_request_inbox(db: Session = Depends(get_db), user: User = Depends(curre
     for rr, req in rows:
         cat = db.get(PartCategory, req.category_id)
         v = db.get(VehicleVariant, req.variant_id) if req.variant_id else None
+        garage = garage_of(db, req.user_id) if req.mechanic_job_id and req.user_id else None
         out.append({"request_id": req.id, "shop_id": rr.shop_id, "part": cat.name_fr, "photo_url": req.photo_url,
                     "vehicle": f"{v.model.brand.name} {v.model.name} {v.engine}" if v else None,
+                    "from_garage": (garage.name if garage else "mécanicien") if req.mechanic_job_id else None,
                     "available": rr.available, "price": rr.price, "created_at": req.created_at.isoformat()})
     return out
 

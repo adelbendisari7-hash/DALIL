@@ -35,6 +35,13 @@ const ICONS: Record<string, React.ReactNode> = {
       <path d="M10 20v-5h4v5" />
     </svg>
   ),
+  mechanic: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      {/* Clé plate : le mécanicien et les voitures de ses clients */}
+      <path d="M14.7 6.3a4 4 0 0 0 5 5L21 13l-2 2-1.3-1.3a4 4 0 0 1-5-5L11 7l2-2z" />
+      <path d="m12.5 11.5-8 8a1.4 1.4 0 0 1-2-2l8-8" />
+    </svg>
+  ),
   account: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <circle cx="12" cy="8" r="4" />
@@ -153,7 +160,9 @@ export default function TopBar() {
         <nav className="nav">
           {link("/", "diagnose", t("nav.diagnose"), t("nav.diagnose"))}
           {link("/pieces", "parts", t("nav.parts"), t("nav.parts.short"))}
-          {link("/espace-magasin", "shop", t("nav.shop"), t("nav.shop.short"), pending)}
+          {user?.role === "mechanic"
+            ? link("/mecanicien", "mechanic", t("nav.mechanic"), t("nav.mechanic.short"), pending)
+            : link("/espace-magasin", "shop", t("nav.shop"), t("nav.shop.short"), pending)}
           {user?.role === "admin" && link("/admin", "admin", t("nav.admin"), t("nav.admin.short"))}
           {user
             ? link("/compte", "account", t("nav.account"), t("nav.account.short"), unseen + papers + prices,

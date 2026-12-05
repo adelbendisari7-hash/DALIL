@@ -14,6 +14,7 @@ import { api, ApiError, lastDiagnosis, session, store, type LastDiagnosis, type 
 import { t, locale } from "@/lib/i18n";
 import Loading, { LogoMark } from "@/components/Logo";
 import InstallApp from "@/components/InstallApp";
+import { jobStore, type ActiveJob } from "@/lib/mechanic";
 
 type Due = NonNullable<UserCar["maintenance_items"]>[number];
 function upkeepWhen(x: Due): string {
@@ -38,8 +39,14 @@ export default function Home() {
   // Client connecté avec des voitures : il choisit l'une d'elles (le diagnostic est rangé dans son historique)
   const [cars, setCars] = useState<UserCar[]>([]);
   const [car, setCar] = useState<number | "other">("other");
+  // Mécanicien : diagnostic pour la voiture d'un client (« Diagnostiquer » sur sa fiche, adresse /?job=…)
+  const [job, setJob] = useState<ActiveJob | null>(null);
   useEffect(() => {
-    if (!session.loggedIn()) return;
+    const id = Number(new URLSearchParams(window.location.search).get("job"));
+    const saved = jobStore.get();
+    if (id && saved?.id === id) setJob(saved);
+    else jobStore.clear();     // accueil ouvert normalement : plus de voiture de client en cours
+    if (!session.loggedIn() || (id && saved?.id === id)) return;
     api<UserCar[]>("/me/vehicles")
       .then((cs) => { setCars(cs); if (cs.length) setCar(cs[0].id); })
       .catch(() => undefined);
@@ -131,7 +138,10 @@ export default function Home() {
     try {
       const r = await api<{ session_id: number }>("/diagnosis", {
         method: "POST",
-        json: car !== "other"
+        json: job
+          ? { text, dtc_codes: codes, warning_lights: lights, engine_sound: heard, mechanic_job_id: job.id,
+              variant_id: job.variantId ? null : vehicle?.variantId ?? null, defer_llm: true }
+          : car !== "other"
           ? { text, dtc_codes: codes, warning_lights: lights, engine_sound: heard, user_vehicle_id: car, defer_llm: true }
           : { text, dtc_codes: codes, warning_lights: lights, engine_sound: heard, variant_id: vehicle?.variantId ?? null, defer_llm: true },
       });
@@ -146,6 +156,10 @@ export default function Home() {
     <form className="hero" onSubmit={submit} noValidate>
       <h1>{t("home.title")}</h1>
       <p className="lead">{t("home.lead")}</p>
+      {job && (
+        <p className="notice" role="status">{t("mechanic.forJob", { car: job.title })}{" "}
+          <Link href={`/mecanicien/${job.id}`}>{t("mechanic.back.car")}</Link></p>
+      )}
       {/* Accès d'urgence : un vrai bouton rouge, pleine largeur (choix de l'utilisateur, 04/12/2026) */}
       <Link className="roadside-entry" href="/panne" aria-label={`${t("roadside.entry")} : ${t("roadside.entry.help")}`}>
         <svg className="roadside-entry-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
@@ -323,7 +337,7 @@ export default function Home() {
             </div>
           </fieldset>
         )}
-        {car === "other" && <div style={cars.length ? { marginTop: "1rem" } : undefined}><VehiclePicker onChange={setVehicle} /></div>}
+        {car === "other" && !job?.variantId && <div style={cars.length ? { marginTop: "1rem" } : undefined}><VehiclePicker onChange={setVehicle} /></div>}
       </div>
 
       {/* 3. Le code défaut, pour qui en a un : replié, peu de conducteurs en ont un */}

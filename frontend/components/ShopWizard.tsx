@@ -12,10 +12,11 @@ const errText = (e: unknown) => (e instanceof ApiError && e.message ? e.message 
 
 /** Inscription d'un magasin en cinq étapes (objectif : moins de 3 minutes). L'étape « fiche déjà connue » propose de
  * revendiquer une fiche de l'équipe plutôt que de créer un doublon ; elle est sautée quand il n'y en a pas. */
-export default function ShopWizard({ defaultPhone, onDone, becomeOwner }: {
-  defaultPhone: string; onDone: (note?: string) => void; becomeOwner: () => Promise<void>;
+export default function ShopWizard({ defaultPhone, onDone, becomeOwner, garage }: {
+  defaultPhone: string; onDone: (note?: string) => void; becomeOwner: () => Promise<void>; garage?: boolean;
 }) {
-  const [v, setV] = useState<ShopFormValue>(() => normalizeShop({ phone: defaultPhone }));
+  // Compte mécanicien : c'est un garage (le serveur n'accepte que ce type pour lui)
+  const [v, setV] = useState<ShopFormValue>(() => normalizeShop({ phone: defaultPhone, ...(garage ? { shop_type: "garage" } : {}) }));
   const [step, setStep] = useState<Step>("identity");
   const [nearby, setNearby] = useState<Nearby[]>([]);
   const [error, setError] = useState("");

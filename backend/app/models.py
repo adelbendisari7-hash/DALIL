@@ -627,6 +627,8 @@ class DiagnosisSession(Base):
     variant_id: Mapped[int | None] = mapped_column(ForeignKey("vehicle_variants.id"))
     # Voiture du compte client concernée (historique par voiture) ; vidé si la voiture est retirée du compte
     user_vehicle_id: Mapped[int | None] = mapped_column(ForeignKey("user_vehicles.id", ondelete="SET NULL"))
+    # Voiture d'un client chez un mécanicien (compte mécanicien, migration 0031)
+    mechanic_job_id: Mapped[int | None] = mapped_column(ForeignKey("mechanic_jobs.id", ondelete="SET NULL"), index=True)
     input_text: Mapped[str] = mapped_column(Text)
     lang: Mapped[str] = mapped_column(String(5), default="fr")
     dtc_codes: Mapped[list] = mapped_column(JSON, default=list)
@@ -651,6 +653,8 @@ class PartRequest(Base):
     variant_id: Mapped[int | None] = mapped_column(ForeignKey("vehicle_variants.id"))
     category_id: Mapped[int] = mapped_column(ForeignKey("part_categories.id"))
     status: Mapped[str] = mapped_column(String(20), default="open")  # open|answered|closed
+    # Demande d'un mécanicien pour la voiture d'un client : les magasins voient le nom de son garage (migration 0031)
+    mechanic_job_id: Mapped[int | None] = mapped_column(ForeignKey("mechanic_jobs.id", ondelete="SET NULL"), index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     # Jeton secret pour suivre la demande sans compte (les identifiants se suivent : ils ne suffisent pas)
     token: Mapped[str | None] = mapped_column(String(32))
@@ -708,6 +712,25 @@ class Feedback(Base):
     # et par jour dans le score (section 6.4), pour qu'un magasin ne puisse pas gonfler le sien.
     client_hash: Mapped[str | None] = mapped_column(String(16), index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class MechanicJob(Base):
+    """Voiture d'un client chez un mécanicien (compte mécanicien, 05/12/2026) : matricule, modèle, panne, état.
+    Le mécanicien note le prénom du client seulement, jamais son numéro (décision du 05/12/2026). Diagnostics et
+    demandes de pièces faits pour cette voiture s'y rattachent : c'est son historique, qu'il relance en un clic."""
+    __tablename__ = "mechanic_jobs"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    mechanic_user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    plate: Mapped[str | None] = mapped_column(String(20))         # matricule normalisé (chiffres), facultatif
+    variant_id: Mapped[int | None] = mapped_column(ForeignKey("vehicle_variants.id"))
+    label: Mapped[str | None] = mapped_column(String(120))        # modèle tapé si absent du référentiel
+    client_first_name: Mapped[str | None] = mapped_column(String(60))
+    problem: Mapped[str | None] = mapped_column(String(500))
+    mileage_km: Mapped[int | None] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(String(10), default="open", index=True)   # open|done
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+    done_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class ShopRating(Base):

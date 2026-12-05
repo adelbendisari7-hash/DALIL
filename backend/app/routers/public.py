@@ -17,6 +17,7 @@ from ..schemas import AnswersRequest, DiagnosisRequest, VehicleRequestIn
 from ..security import client_hash, current_user_optional, diagnosis_limiter, feedback_limiter
 from ..services.catalog import search_categories
 from ..services.geo import wilaya_out
+from .mechanic import owned_job
 from ..services.diagnosis.llm import get_llm
 from ..services.diagnosis.pipeline import DiagnosisInput, run_diagnosis
 
@@ -207,6 +208,9 @@ def diagnosis(body: DiagnosisRequest, background: BackgroundTasks, db: Session =
         if not user or not uv or uv.user_id != user.id:
             raise HTTPException(404, "Voiture inconnue")
         variant_id = uv.variant_id or variant_id
+    job = owned_job(db, body.mechanic_job_id, user)   # voiture d'un client du mécanicien : son modèle par défaut
+    if job is not None and not variant_id:
+        variant_id = job.variant_id
     if variant_id and not db.get(VehicleVariant, variant_id):
         raise HTTPException(422, "Véhicule inconnu")
     lights = [w.model_dump() for w in body.warning_lights]
@@ -219,7 +223,7 @@ def diagnosis(body: DiagnosisRequest, background: BackgroundTasks, db: Session =
         result["vehicle"] = vehicle_label(uv)
     sess = DiagnosisSession(user_id=user.id if user else None, variant_id=variant_id, input_text=body.text,
                             access_token=secrets.token_urlsafe(16),
-                            user_vehicle_id=body.user_vehicle_id,
+                            user_vehicle_id=body.user_vehicle_id, mechanic_job_id=job.id if job else None,
                             lang=result["lang"], dtc_codes=body.dtc_codes, answers={}, warning_lights=lights, engine_sound=sound,
                             model_version=get_settings().model_version)
     saved = _save(db, sess, result, chunks)

@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session, object_session
 from ..config import get_settings
 from ..db import get_db
 from ..services.geo import place
-from ..models import (Commune, ShopRating, DiagnosisSession, NotificationSent, OtpCode, PartRequest, PlateReport, PriceWatch,
+from ..models import (Commune, MechanicJob, ShopRating, DiagnosisSession, NotificationSent, OtpCode, PartRequest, PlateReport, PriceWatch,
                       PushSubscription, Shop, ShopMember, User, UserVehicle)
 from ..services.media import storage
 from ..schemas import (LoginIn, MePatch, OtpRequest, OtpVerify, PasswordChange, RegisterIn, TotpCode, TotpDisableIn,
@@ -103,7 +103,8 @@ def register(body: RegisterIn, request: Request, response: Response, db: Session
         raise HTTPException(409, "Ce numéro a déjà un compte : connectez-vous avec votre mot de passe")
     if not db.get(Commune, body.commune_id):
         raise HTTPException(422, "Commune inconnue : choisissez votre wilaya puis votre commune")
-    user = User(phone=phone, role=_role_for(phone, verified=False), commune_id=body.commune_id)
+    role = _role_for(phone, verified=False)
+    user = User(phone=phone, role=role if role == "admin" else body.role, commune_id=body.commune_id)
     db.add(user)
     user.first_name, user.last_name = body.first_name, body.last_name
     user.name = f"{body.first_name} {body.last_name}"
@@ -363,6 +364,11 @@ def me_delete(response: Response, user: User = Depends(current_user), db: Sessio
         db.delete(w)
     for r in db.scalars(select(ShopRating).where(ShopRating.user_id == user.id)):     # ses avis sur les magasins
         db.delete(r)
+    for job in db.scalars(select(MechanicJob).where(MechanicJob.mechanic_user_id == user.id)):   # voitures des clients
+        for model in (DiagnosisSession, PartRequest):
+            for row in db.scalars(select(model).where(model.mechanic_job_id == job.id)):
+                row.mechanic_job_id = None
+        db.delete(job)
     for m in db.scalars(select(ShopMember).where(ShopMember.user_id == user.id)):   # quitte toutes les équipes
         db.delete(m)
     for model in (PushSubscription, NotificationSent):   # plus aucune notification sur ses téléphones

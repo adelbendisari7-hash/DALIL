@@ -1298,3 +1298,8 @@ html[lang="ar"] .card-title { font-weight: 700; }
 /* Codes de secours de la double authentification : deux colonnes, chiffres à chasse fixe, faciles à recopier */
 .backup-codes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.35rem 1rem; padding: 0; margin: 0.5rem 0; list-style: none; }
 .backup-codes code { font-size: 1.05rem; letter-spacing: 0.06em; }
+
+/* Compte mécanicien et type de compte (05/12/2026) */
+.job-row { display: flex; flex-direction: column; gap: 0.15rem; text-decoration: none; color: inherit; width: 100%; }
+.account-type { margin: 0 0 0.75rem; }
+.account-type-label { font-weight: 600; margin: 0 0 0.35rem; }

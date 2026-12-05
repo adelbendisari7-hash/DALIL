@@ -26,7 +26,7 @@ export default function AdminRatings() {
   }
   return (
     <>
-      <div className="sort-toggle" role="group" aria-label={t("admin.tab.ratings")}>
+      <div className="toggle sort-toggle" role="group" aria-label={t("admin.tab.ratings")}>
         {(["reported", "hidden"] as const).map((k) => (
           <button key={k} type="button" aria-pressed={status === k} onClick={() => setStatus(k)}>{t(`admin.ratings.${k}`)}</button>
         ))}

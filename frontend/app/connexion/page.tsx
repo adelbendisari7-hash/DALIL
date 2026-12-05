@@ -30,6 +30,10 @@ function Login() {
   const [f, setF] = useState({ first_name: "", last_name: "", phone: "", password: "", email: "" });
   const [consent, setConsent] = useState(false);
   const [communeId, setCommuneId] = useState<number | null>(null);   // wilaya puis commune, obligatoires
+  // Type de compte : automobiliste, mécanicien ou magasin (05/12/2026)
+  const typeParam = params.get("type");
+  const [role, setRole] = useState<"driver" | "mechanic" | "shop_owner">(
+    typeParam === "mechanic" ? "mechanic" : typeParam === "shop" || /^\/espace-magasin/.test(next) ? "shop_owner" : "driver");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   // Double authentification : code de l'application demandé après un mot de passe juste
@@ -39,7 +43,10 @@ function Login() {
   function go(user: User, registered: boolean) {
     // Compte client à compléter (prénom, nom) ou tout juste créé : page du compte (voitures), puis retour où il allait.
     // Pas pour l'espace magasin ni l'administration, qui ont leur propre parcours.
-    const ownFlow = /^\/(espace-magasin|admin)/.test(next);
+    const ownFlow = /^\/(espace-magasin|admin|mecanicien)/.test(next);
+    // Compte tout juste créé : chaque type de compte arrive dans son espace
+    if (registered && user.role === "mechanic" && !ownFlow) return router.push("/mecanicien");
+    if (registered && user.role === "shop_owner" && !ownFlow) return router.push("/espace-magasin");
     // Compte créé avant le 05/12/2026 sans commune : la wilaya et la commune sont demandées dans « Mon compte »
     if (!ownFlow && !user.place) {
       router.push(`/compte?lieu=1&next=${encodeURIComponent(next)}`);
@@ -57,7 +64,7 @@ function Login() {
     try {
       const r = mode === "login"
         ? await api<Saved>("/auth/login", { method: "POST", json: { phone: f.phone, password: f.password, totp: totp || null } })
-        : await api<Saved>("/auth/register", { method: "POST", json: { ...f, email: f.email || null, commune_id: communeId, consent } });
+        : await api<Saved>("/auth/register", { method: "POST", json: { ...f, email: f.email || null, commune_id: communeId, role, consent } });
       session.save(r.token, r.user);
       go(r.user, mode === "register");
     } catch (err) {
@@ -81,6 +88,16 @@ function Login() {
       </div>
       <form className="card" onSubmit={submit} noValidate>
         <p className="help" style={{ marginTop: 0 }}>{mode === "login" ? t("login.lead") : t("login.register.lead")}</p>
+        {mode === "register" && (
+          <div className="account-type">
+            <p className="account-type-label" id="account-type">{t("login.type")}</p>
+            <div className="toggle" role="group" aria-labelledby="account-type">
+              {(["driver", "mechanic", "shop_owner"] as const).map((k) => (
+                <button key={k} type="button" aria-pressed={role === k} onClick={() => setRole(k)}>{t(`login.type.${k}`)}</button>
+              ))}
+            </div>
+          </div>
+        )}
         {mode === "register" && (
           <div className="row">
             <div>

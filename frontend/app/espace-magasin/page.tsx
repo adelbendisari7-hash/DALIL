@@ -23,7 +23,7 @@ type Shop = Omit<ShopFormValue, "opening"> & {
   brands: { brand_id: number; confirmed_at: string | null }[]; categories: { category_id: number; confirmed_at: string | null }[];
 };
 type Inbox = { request_id: number; shop_id: number; part: string; vehicle: string | null; available: boolean | null;
-  photo_url?: string | null };
+  photo_url?: string | null; from_garage?: string | null };
 type Claim = { id: number; status: string; reason: string | null; shop: { id: number; name: string; commune: string | null } | null };
 
 const errMsg = (e: unknown) => (e instanceof ApiError && e.message ? e.message : t("common.error"));
@@ -49,7 +49,8 @@ export default function ShopSpace() {
 
   async function becomeOwner() {
     const u = session.user();
-    if (u && u.role !== "shop_owner" && u.role !== "admin") {
+    // Un mécanicien garde son compte : il inscrit son garage avec (05/12/2026)
+    if (u && u.role !== "shop_owner" && u.role !== "admin" && u.role !== "mechanic") {
       const r = await api<{ token: string; user: User }>("/auth/me", { method: "PATCH", json: { role: "shop_owner" } });
       session.save(r.token, r.user);
     }
@@ -90,7 +91,7 @@ export default function ShopSpace() {
         pending.length === 0 && (
           <>
             <p className="lead">{t("shop.lead")}</p>
-            <ShopWizard defaultPhone={user.phone} becomeOwner={becomeOwner}
+            <ShopWizard defaultPhone={user.phone} becomeOwner={becomeOwner} garage={user.role === "mechanic"}
               onDone={(msg) => { setNote(msg ?? ""); load(); }} />
           </>
         )
@@ -247,7 +248,8 @@ function ShopAdmin({ shop, onChange }: { shop: Shop; onChange: () => void }) {
                       <img src={r.photo_url} alt="" className="thumb" loading="lazy" />
                     </a>
                   )}
-                  <span><strong>{r.part}</strong>{r.vehicle ? `, ${r.vehicle}` : ""}</span>
+                  <span><strong>{r.part}</strong>{r.vehicle ? `, ${r.vehicle}` : ""}
+                    {r.from_garage && <><br /><span className="meta">{t("shop.inbox.garage", { name: r.from_garage })}</span></>}</span>
                 </span>
                 {r.available === null ? (
                   <span className="actions" style={{ marginTop: 0 }}>
