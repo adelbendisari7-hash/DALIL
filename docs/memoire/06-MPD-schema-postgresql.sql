@@ -787,6 +787,36 @@ CREATE TABLE product_fitments (
 	FOREIGN KEY(variant_id) REFERENCES vehicle_variants (id)
 );
 
+-- Diagnostic, demandes et retours : second_opinions
+CREATE TABLE second_opinions (
+	id SERIAL NOT NULL, 
+	session_id INTEGER NOT NULL, 
+	user_id INTEGER NOT NULL, 
+	wilaya_code VARCHAR(4), 
+	question VARCHAR(300), 
+	status VARCHAR(10) NOT NULL, 
+	mechanic_user_id INTEGER, 
+	verdict VARCHAR(10), 
+	fault_id INTEGER, 
+	category_id INTEGER, 
+	note VARCHAR(500), 
+	created_at TIMESTAMP WITH TIME ZONE NOT NULL, 
+	answered_at TIMESTAMP WITH TIME ZONE, 
+	seen_at TIMESTAMP WITH TIME ZONE, 
+	PRIMARY KEY (id), 
+	UNIQUE (session_id), 
+	FOREIGN KEY(session_id) REFERENCES diagnosis_sessions (id) ON DELETE CASCADE, 
+	FOREIGN KEY(user_id) REFERENCES users (id) ON DELETE CASCADE, 
+	FOREIGN KEY(wilaya_code) REFERENCES wilayas (code), 
+	FOREIGN KEY(mechanic_user_id) REFERENCES users (id) ON DELETE SET NULL, 
+	FOREIGN KEY(fault_id) REFERENCES faults (id), 
+	FOREIGN KEY(category_id) REFERENCES part_categories (id)
+);
+CREATE INDEX ix_second_opinions_mechanic_user_id ON second_opinions (mechanic_user_id);
+CREATE INDEX ix_second_opinions_status ON second_opinions (status);
+CREATE INDEX ix_second_opinions_user_id ON second_opinions (user_id);
+CREATE INDEX ix_second_opinions_wilaya_code ON second_opinions (wilaya_code);
+
 -- Diagnostic, demandes et retours : request_responses
 CREATE TABLE request_responses (
 	request_id INTEGER NOT NULL, 

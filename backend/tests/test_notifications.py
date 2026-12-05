@@ -76,20 +76,21 @@ def test_rappels_du_jour_une_seule_fois(client, db):
 
     # Pas encore abonné : rien
     daily(db)
-    assert not [m for m in ConsolePush.sent if m["user_id"] == _uid(client, h)]
+    # (le rappel de saison, s'il y en a un aujourd'hui, est testé à part : test_occasion_saisons_carnet.py)
+    assert not [m for m in ConsolePush.sent if m["user_id"] == _uid(client, h) and m["kind"] != "season.tip"]
     _sub(client, h, 4)
     assert daily(db, dry_run=True)["papers"] >= 1 and not ConsolePush.sent           # essai à blanc : rien d'envoyé
     daily(db)
-    mine = [m for m in ConsolePush.sent if m["user_id"] == _uid(client, h)]
+    mine = [m for m in ConsolePush.sent if m["user_id"] == _uid(client, h) and m["kind"] != "season.tip"]
     assert [m["kind"] for m in mine] == ["papers.soon"]
     assert mine[0]["title"] == "Assurance : plus que 5 jour(s)" and "Ma Clio" in mine[0]["body"]
     assert mine[0]["url"] == f"/compte?papiers={cid}"
     daily(db)                                                                          # rejoué : pas de doublon
-    assert len([m for m in ConsolePush.sent if m["user_id"] == _uid(client, h)]) == 1
+    assert len([m for m in ConsolePush.sent if m["user_id"] == _uid(client, h) and m["kind"] != "season.tip"]) == 1
     # Trois jours plus tard, palier « 1 jour » ; puis expiré
     daily(db, today=date.today() + timedelta(days=4))
     daily(db, today=date.today() + timedelta(days=6))
-    kinds = [m["kind"] for m in ConsolePush.sent if m["user_id"] == _uid(client, h)]
+    kinds = [m["kind"] for m in ConsolePush.sent if m["user_id"] == _uid(client, h) and m["kind"] != "season.tip"]
     assert kinds == ["papers.soon", "papers.soon", "papers.expired"]
 
 

@@ -51,6 +51,11 @@ MESSAGES: dict[str, dict[str, tuple[str, str]]] = {
                    "ar": ("انخفاض السعر", "{part}: {price} دج عند {shop}.")},
     "security.alert": {"fr": ("Alerte de sécurité", "{label} : {count} dans la dernière heure. Voir Admin > Sécurité."),
                        "ar": ("تنبيه أمني", "{label}: {count} في الساعة الأخيرة. انظر الإدارة > الأمان.")},
+    "opinion.new": {"fr": ("Avis demandé", "Un automobiliste demande votre avis sur un diagnostic : {vehicle}."),
+                    "ar": ("طلب رأي", "سائق يطلب رأيك في تشخيص: {vehicle}.")},
+    "opinion.answered": {"fr": ("Un mécanicien a répondu", "Son avis sur votre diagnostic vous attend."),
+                         "ar": ("ردّ ميكانيكي", "رأيه في تشخيصك في انتظارك.")},
+    "season.tip": {"fr": ("{title}", "{body}"), "ar": ("{title}", "{body}")},
     "test": {"fr": ("DALIL", "Les notifications fonctionnent sur ce téléphone."),
              "ar": ("دليل", "الإشعارات تعمل على هذا الهاتف.")},
 }

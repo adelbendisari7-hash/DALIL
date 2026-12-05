@@ -86,4 +86,18 @@ const cote = mot("mot-4-piece-mise-de-cote",
   [["e1", "o1"], ["o1", "o2"], ["o2", "o3"], ["o3", "o4"], ["o4", "o5", { label: "confirmée" }], ["o5", "o6"], ["o6", "o7"]],
   [[185, "Jour J"], [450, "dès que le magasin\nlit la demande"], [710, "avant l'heure\nlimite"], [1010, "à l'heure limite"]]);
 
-export const diagrammes = [diagnostic, inscription, demande, cote];
+const avis = mot("mot-5-deuxieme-avis",
+  ["Automobiliste (client)", "DALIL (serveur)", "Mécanicien"], 1000,
+  [
+    ["e1", 0, 80, "Diagnostic obtenu", ["avec un compte"], "E"],
+    ["o1", 0, 185, "Demander l'avis d'un mécanicien", ["question facultative ;", "3 demandes en attente au plus"], "C"],
+    ["o2", 1, 320, "Adresser la demande", ["mécaniciens de la wilaya du client,", "sans son nom ni son numéro"], "A"],
+    ["o3", 2, 450, "Lire le cas et répondre", ["confirmer, autre cause ou pièce,", "ou « il faut voir la voiture »"], "C"],
+    ["o4", 1, 590, "Enregistrer l'avis", ["le premier qui répond l'emporte ;", "client prévenu"], "A"],
+    ["o5", 0, 720, "Lire l'avis", ["et le garage du mécanicien", "s'il est vérifié"], "C"],
+    ["o6", 1, 870, "Proposer un exemple d'entraînement", ["relu par l'équipe avant usage"], "A"],
+  ],
+  [["e1", "o1"], ["o1", "o2"], ["o2", "o3", { label: "notification" }], ["o3", "o4"], ["o4", "o5"], ["o4", "o6"]],
+  [[185, "Jour J"], [450, "dès lecture ;\ntoutes les wilayas\naprès 24 h"], [870, "export\n(app.export_retours)"]]);
+
+export const diagrammes = [diagnostic, inscription, demande, cote, avis];

@@ -2,7 +2,7 @@
 
 Le MLD traduit le MCD (`04-MCD-modele-conceptuel.md`) en relations. Il est écrit avec les noms réels des tables et des colonnes de la base, pour qu'on retrouve chaque relation dans le code (`backend/app/models.py`) et dans le script du MPD (`06-MPD-schema-postgresql.sql`).
 
-**50 relations**, **78 clés étrangères**. Généré par `docs/memoire/sources/generer_mld_mpd.py` à partir du code : à relancer après chaque migration.
+**51 relations**, **84 clés étrangères**. Généré par `docs/memoire/sources/generer_mld_mpd.py` à partir du code : à relancer après chaque migration.
 
 ## Notation
 
@@ -41,6 +41,7 @@ Le MLD traduit le MCD (`04-MCD-modele-conceptuel.md`) en relations. Il est écri
 | DIAGNOSTIC ; « lancer », « concerner », « porter sur » | `diagnosis_sessions (user_id, user_vehicle_id, mechanic_job_id ; variant_id, non dessiné)` |
 | DEMANDE DE PIÈCE ; « émettre », « être issue de », « porter sur » ; association « répondre » | `part_requests ; request_responses` |
 | DOSSIER MÉCANICIEN ; « suivre » | `mechanic_jobs (mechanic_user_id)` |
+| DEUXIÈME AVIS ; « porter sur » (le diagnostic), « donner » (le mécanicien) | `second_opinions (session_id unique, mechanic_user_id ; user_id, wilaya_code, fault_id, category_id, non dessinés : l'auteur est celui qui a lancé le diagnostic, la wilaya est la sienne)` |
 | association « suivre le prix » (prix de référence) | `price_watches (user_id, category_id ; variant_id facultatif)` |
 | SIGNALEMENT DE MATRICULE ; « signaler » | `plate_reports (reporter_user_id)` |
 | Données hors MCD : base de connaissances, historique et traces d'usage | `knowledge_chunks, price_points, contact_events, feedback, shop_events, search_events, shop_activity, vehicle_requests` |
@@ -352,3 +353,14 @@ Le MLD traduit le MCD (`04-MCD-modele-conceptuel.md`) en relations. Il est écri
 - *Voiture d'un client chez un mécanicien.*
 - `mechanic_user_id` -> `users.id`, obligatoire, suppression : CASCADE
 - `variant_id` -> `vehicle_variants.id`
+
+**second_opinions** (<ins>id</ins>, #session_id, #user_id, #wilaya_code, question, status, #mechanic_user_id, verdict, #fault_id, #category_id, note, created_at, answered_at, seen_at)
+
+- *Deuxième avis d'un mécanicien sur un diagnostic.*
+- `session_id` -> `diagnosis_sessions.id`, obligatoire, suppression : CASCADE
+- `user_id` -> `users.id`, obligatoire, suppression : CASCADE
+- `wilaya_code` -> `wilayas.code`
+- `mechanic_user_id` -> `users.id`, suppression : SET NULL
+- `fault_id` -> `faults.id`
+- `category_id` -> `part_categories.id`
+- `session_id` unique

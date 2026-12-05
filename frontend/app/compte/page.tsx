@@ -23,6 +23,7 @@ import { placeName } from "@/lib/territoire";
 type HistoryItem = {
   session_id: number; created_at: string; text: string; user_vehicle_id: number | null; status: string | null;
   top: { name: string; part: string } | null;
+  opinion?: { status: "open" | "answered"; new: boolean } | null;   // avis d'un mécanicien demandé
 };
 type Saved = { token: string; user: User };
 
@@ -351,9 +352,36 @@ function CarDash({ c, open, setOpen, onEdit, onRemove, reload }: {
         <button type="button" className="link-btn" aria-expanded={open === "sell"} aria-controls={panelId} onClick={() => toggle("sell")}>
           {t("transfer.button")}
         </button>
+        <Link className="link-btn" href={`/compte/carnet/${c.id}`}>{t("booklet.button")}</Link>
         <button type="button" className="link-btn is-danger" onClick={onRemove}>{t("account.cars.remove")}</button>
       </div>
     </li>
+  );
+}
+
+type Season = { id: string; title: string; body: string; items: string[] };
+
+/** Rappel de la saison en cours (vents de sable, chaleurs, pluies, froid), au-dessus des voitures ; replié pour
+ * l'année une fois lu. */
+function SeasonTip() {
+  const [season, setSeason] = useState<Season | null>(null);
+  useEffect(() => {
+    api<{ season?: Season | null }>("/me/alerts", { background: true }).then((r) => {
+      const s = r.season;
+      if (s && localStorage.getItem(`dalil.saison.${s.id}.${new Date().getFullYear()}`) !== "1") setSeason(s);
+    }).catch(() => undefined);
+  }, []);
+  if (!season) return null;
+  function hide() {
+    try { localStorage.setItem(`dalil.saison.${season!.id}.${new Date().getFullYear()}`, "1"); } catch { /* indisponible */ }
+    setSeason(null);
+  }
+  return (
+    <div className="card season-tip" role="note">
+      <strong>{season.title}</strong>
+      <p>{season.body}</p>
+      <button type="button" className="link-btn" onClick={hide}>{t("season.hide")}</button>
+    </div>
   );
 }
 
@@ -384,6 +412,7 @@ function Cars({ cars, reload, openUpkeep, openPapers, openRecalls }: { cars: Use
 
   return (
     <>
+      {cars.length > 0 && <SeasonTip />}
       {cars.length === 0 && editing === null && <p className="help">{t("account.cars.empty")}</p>}
       <ul className="car-list">
         {cars.map((c) => (editing !== "new" && editing?.id === c.id ? (
@@ -436,6 +465,11 @@ function History({ cars }: { cars: UserCar[] }) {
                 <span className="meta">
                   {new Date(h.created_at).toLocaleDateString(locale())}{c ? ` · ${c.nickname || c.display}` : ""} · « {h.text} »
                 </span>
+                {h.opinion && (
+                  <span className={`tag-opinion${h.opinion.new ? " is-new" : ""}`}>
+                    {t(h.opinion.status === "open" ? "account.history.opinion.open" : h.opinion.new ? "account.history.opinion.new" : "account.history.opinion.done")}
+                  </span>
+                )}
               </span>
             </li>
           );

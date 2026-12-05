@@ -1,0 +1,54 @@
+{
+  "_note": "Points à vérifier avant d'acheter une voiture d'occasion (fonction « Vérifier une voiture d'occasion », 05/12/2026). Rédigé par l'équipe DALIL à partir des conseils courants, aucune donnée externe. `level` : « grave » (problème qui doit faire renoncer ou faire expertiser la voiture), « negocier » (à faire réparer ou à déduire du prix). `tool` : outil de DALIL qui aide à vérifier ce point (diagnostic par les voyants, bruit du moteur). Ce n'est pas une expertise : l'avis d'un mécanicien reste recommandé.",
+  "sections": [
+    {"id": "papiers", "name": "Papiers", "items": [
+      {"id": "carte-grise", "level": "grave", "text": "Carte grise au nom du vendeur",
+       "why": "Sinon, la vente ne pourra pas se faire en règle."},
+      {"id": "chassis", "level": "grave", "text": "Même numéro de châssis sur la carte grise et sur la voiture",
+       "why": "Un numéro qui ne correspond pas est un signal d'alarme."},
+      {"id": "controle", "level": "negocier", "text": "Contrôle technique valable",
+       "why": "Lisez les défauts notés sur le dernier procès-verbal."},
+      {"id": "factures", "level": "negocier", "text": "Factures ou carnet d'entretien",
+       "why": "Ils prouvent l'entretien et le kilométrage."}
+    ]},
+    {"id": "exterieur", "name": "Extérieur", "items": [
+      {"id": "ecarts", "level": "grave", "text": "Écarts réguliers entre les portes, le capot et le coffre",
+       "why": "Des écarts irréguliers trahissent souvent un accident réparé."},
+      {"id": "peinture", "level": "negocier", "text": "Peinture de la même teinte partout",
+       "why": "Une teinte différente signale une pièce repeinte."},
+      {"id": "rouille", "level": "negocier", "text": "Pas de rouille sous les portes ni dans les passages de roue",
+       "why": "La rouille revient vite et coûte cher à traiter."},
+      {"id": "pneus", "level": "negocier", "text": "Pneus usés de la même façon",
+       "why": "Une usure d'un seul côté indique un défaut de parallélisme ou de train avant."}
+    ]},
+    {"id": "moteur", "name": "Moteur, à froid", "items": [
+      {"id": "froid", "level": "negocier", "text": "Moteur froid à votre arrivée",
+       "why": "Un moteur déjà chaud peut cacher un démarrage difficile."},
+      {"id": "fumee", "level": "grave", "text": "Démarrage franc, sans fumée épaisse",
+       "why": "Fumée bleue : huile brûlée. Blanche, épaisse et qui dure : liquide de refroidissement."},
+      {"id": "voyants", "level": "grave", "text": "Tous les voyants s'éteignent après le démarrage",
+       "why": "Un voyant reste allumé : touchez-le dans le diagnostic de DALIL.", "tool": "lights"},
+      {"id": "huile", "level": "grave", "text": "Huile au bon niveau, ni mousseuse ni couleur café au lait",
+       "why": "Une huile mousseuse peut signaler un joint de culasse."},
+      {"id": "fuites", "level": "negocier", "text": "Pas de fuite sous la voiture",
+       "why": "Regardez le sol à l'endroit où elle était garée."},
+      {"id": "bruit", "level": "negocier", "text": "Bruit du moteur régulier, sans claquement",
+       "why": "Faites écouter le bruit à DALIL.", "tool": "sound"}
+    ]},
+    {"id": "essai", "name": "Essai sur la route", "items": [
+      {"id": "embrayage", "level": "negocier", "text": "L'embrayage ne patine pas en montée",
+       "why": "Un embrayage usé coûte cher à remplacer."},
+      {"id": "vitesses", "level": "negocier", "text": "Les vitesses passent sans craquer",
+       "why": "Un craquement peut annoncer une boîte de vitesses fatiguée."},
+      {"id": "freins", "level": "negocier", "text": "Freinage droit, sans vibration",
+       "why": "Disques voilés ou plaquettes usées : à déduire du prix."},
+      {"id": "direction", "level": "negocier", "text": "Volant droit, la voiture garde sa ligne",
+       "why": "Sinon : parallélisme, rotule ou train avant à vérifier."},
+      {"id": "clim", "level": "negocier", "text": "La climatisation refroidit",
+       "why": "Indispensable l'été ; une recharge ne suffit pas toujours."},
+      {"id": "suspension", "level": "negocier", "text": "Pas de claquement sur les bosses",
+       "why": "Amortisseurs, silentblocs ou biellettes à changer."}
+    ]}
+  ],
+  "important_maintenance": ["distribution"]
+}

@@ -15,11 +15,12 @@ from sqlalchemy.orm import Session
 
 from ..db import get_db
 from ..models import (ContactEvent, DiagnosisSession, FuelFill, MaintenanceRecord, MaintenanceVisit, PartRequest, PlateReport,
-                      PartCategory, PriceWatch, RequestResponse, Shop, User, UserVehicle, VehicleDocument,
+                      PartCategory, PriceWatch, RequestResponse, SecondOpinion, Shop, User, UserVehicle, VehicleDocument,
                       VehicleVariant)
 from ..schemas import PlateReportIn, VehicleIn, VehiclePatch, format_plate, normalize_plate
 from ..security import client_hash, current_user, feedback_limiter, login_limiter
-from ..services import expenses, fuel, maintenance, price_history, price_watch, recalls, vehicle_papers, vehicle_transfer
+from ..services import (expenses, fuel, maintenance, price_history, price_watch, recalls, seasons, vehicle_papers,
+                        vehicle_transfer)
 from ..services.recommendation import RECOMMENDABLE_STATUSES
 
 router = APIRouter(prefix="/me")
@@ -149,12 +150,18 @@ def diagnoses(vehicle_id: int | None = None, user: User = Depends(current_user),
     if vehicle_id is not None:
         q = q.where(DiagnosisSession.user_vehicle_id == _own(db, user, vehicle_id).id)
     out = []
-    for s in db.scalars(q.order_by(DiagnosisSession.id.desc()).limit(50)):
+    rows = list(db.scalars(q.order_by(DiagnosisSession.id.desc()).limit(50)))
+    opinions = {o.session_id: o for o in db.scalars(select(SecondOpinion).where(
+        SecondOpinion.session_id.in_([s.id for s in rows]), SecondOpinion.status != "cancelled"))} if rows else {}
+    for s in rows:
         causes = (s.result_json or {}).get("causes", [])
+        op = opinions.get(s.id)
         out.append({"session_id": s.id, "created_at": s.created_at, "text": s.input_text[:160],
                     "dtc_codes": s.dtc_codes or [], "user_vehicle_id": s.user_vehicle_id,
                     "status": (s.result_json or {}).get("status"),
-                    "top": {"name": causes[0]["name"], "part": causes[0]["part"]["name"]} if causes else None})
+                    "top": {"name": causes[0]["name"], "part": causes[0]["part"]["name"]} if causes else None,
+                    # avis d'un mécanicien : en attente, ou répondu (et lu ou non)
+                    "opinion": {"status": op.status, "new": op.status == "answered" and op.seen_at is None} if op else None})
     return out
 
 
@@ -386,6 +393,32 @@ def vehicle_recalls(vehicle_id: int, user: User = Depends(current_user), db: Ses
             "source": "RappelConso (DGCCRF), Licence Ouverte v2.0"}
 
 
+@router.get("/vehicles/{vehicle_id}/booklet")
+def vehicle_booklet(vehicle_id: int, prices: bool = True, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Carnet de la voiture à imprimer ou à enregistrer en PDF (05/12/2026) : la voiture, le carnet d'entretien, les
+    prochains entretiens, le contrôle technique et l'assurance, les pleins et le bilan des dépenses. `prices=false` :
+    sans aucun montant ni remarque (version à montrer à un acheteur). Ni le numéro ni le nom du client."""
+    car = _own(db, user, vehicle_id)
+    visits = list(db.scalars(select(MaintenanceVisit).where(MaintenanceVisit.user_vehicle_id == car.id)
+                             .order_by(MaintenanceVisit.done_on.desc(), MaintenanceVisit.id.desc())))
+    docs = [vehicle_papers.doc_out(d) for d in vehicle_papers.history(db, car)]
+    upcoming = [{k: x[k] for k in ("item", "name", "status", "next_km", "next_date", "every_km", "every_months")}
+                for x in maintenance.schedule(db, car) if x["status"] in ("due", "check", "soon", "ok")]
+    fills = fuel.summary(db, car)
+    out = {"vehicle": vehicle_out(car), "generated_on": date.today().isoformat(), "prices": prices,
+           "visits": [visit_out(v, db) for v in visits], "papers": docs, "upcoming": upcoming,
+           "fuel": {"count": len(fills["fills"]), "average": fills["average"], "last": fills["last"]},
+           "recalls": len(recalls.for_car(db, car))}
+    if prices:
+        out["fuel"]["spent_12_months"] = fills["spent_12_months"]
+        out["expenses"] = expenses.summary(db, car)
+    else:   # version pour un acheteur : aucun montant, aucune remarque, ni assureur
+        for v in out["visits"]:
+            v["price"], v["note"] = None, None
+        out["papers"] = [{**d, "price": None, "note": None, "provider": None} for d in docs if d["kind"] == "controle"]
+    return out
+
+
 # --- Magasins contactés (pour le carnet) -------------------------------------
 
 def _naive(d: datetime) -> datetime:
@@ -480,9 +513,13 @@ def paper_delete(vehicle_id: int, doc_id: int, user: User = Depends(current_user
 def alerts(user: User = Depends(current_user), db: Session = Depends(get_db)):
     """Repère de l'onglet Compte : papiers qui finissent dans 30 jours au plus ou expirés, entretiens à faire."""
     cars = list(db.scalars(select(UserVehicle).where(UserVehicle.user_id == user.id)))
+    opinions = len(list(db.scalars(select(SecondOpinion.id).where(
+        SecondOpinion.user_id == user.id, SecondOpinion.status == "answered", SecondOpinion.seen_at.is_(None)))))
     return {"papers": sum(len(vehicle_papers.alerts(db, c)) for c in cars),
             "maintenance": sum(maintenance.due_count(db, c) for c in cars),
-            "prices": price_watch.alert_count(db, user)}
+            "prices": price_watch.alert_count(db, user), "opinions": opinions,
+            # rappel de la saison en cours (vents de sable, chaleurs, pluies, froid), pour qui a une voiture
+            "season": seasons.current() if cars else None}
 
 
 # --- Prix suivis -------------------------------------------------------------

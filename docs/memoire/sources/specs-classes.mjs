@@ -44,7 +44,7 @@ export const DOMAINES = [
     suffixe: "e-diagnostic-demandes-retours",
     titre: "Diagnostic, demandes de pièces, contacts et retours",
     colonnes: [["users", "mechanic_jobs", "vehicle_requests"], ["user_vehicles", "diagnosis_sessions", "vehicle_variants"],
-      ["part_requests", "contact_events", "feedback"], ["part_categories", "request_responses", "shops"]],
+      ["part_requests", "contact_events", "feedback", "second_opinions"], ["part_categories", "request_responses", "shops"]],
     courts: ["users", "vehicle_variants", "user_vehicles", "part_categories", "shops"],
     compose: ["request_responses.request_id"],
     // Allégé pour la lecture (le MPD montre toutes les clés) : contexte recopié dans les contacts et les retours
@@ -99,6 +99,7 @@ const vue = {
     c("ShopMember", "ShopMember", ["!id", "accès, statut"], { x: 1480, y: 518 }),
     c("Product", "Product", ["!id", "titre, référence OEM", "état, prix, en stock"], { x: 1480, y: 680 }),
     c("PartHold", "PartHold", ["!id", "code de retrait, jusqu'à", "statut"], { x: 1792, y: 680 }),
+    c("SecondOpinion", "SecondOpinion", ["!id", "question, verdict, conseil", "statut"], { x: 520, y: 92 }),
     c("ShopRating", "ShopRating", ["!id", "étoiles, accueil, avis", "vérifié, réponse"], { x: 1152, y: 748 }),
   ],
   edges: [
@@ -135,6 +136,7 @@ const vue = {
     { from: "Product", to: "VehicleVariant", fromLabel: "*", toLabel: "*", label: "compatible avec" },
     { from: "PartHold", to: "Product", fromLabel: "*", toLabel: "0..1" },
     { from: "ShopRating", to: "Shop", fromLabel: "*", toLabel: "1" },
+    { from: "SecondOpinion", to: "DiagnosisSession", fromLabel: "0..1", toLabel: "1", label: "porte sur" },
   ],
 };
 

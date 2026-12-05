@@ -15,6 +15,8 @@ Sur la page de résultat, « Oui » confirme la première cause proposée ; « N
 - **Données personnelles** : numéros et adresses e-mail masqués dans le texte et le commentaire ; ni l'utilisateur
   ni l'empreinte du client ne sont exportés. Le fichier reste hors git (data/processed/).
 - **Rejouable** : un exemple par diagnostic (le dernier retour l'emporte), même sortie à base égale.
+- **Avis des mécaniciens** (05/12/2026) : chaque deuxième avis répondu avec une panne ou une pièce donne aussi une
+  ligne {id: "avis:N", source: "avis_mecanicien", ...}. Le mécanicien n'a pas vu la voiture : à relire de même.
 """
 from __future__ import annotations
 
@@ -27,7 +29,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .config import get_settings
-from .models import DiagnosisSession, Fault, FaultPart, Feedback, PartCategory
+from .models import DiagnosisSession, Fault, FaultPart, Feedback, PartCategory, SecondOpinion
 
 PHONE = re.compile(r"(?:\+|00)?\d[\d .\-/]{7,}\d")
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
@@ -84,6 +86,23 @@ def export(db: Session) -> tuple[list[dict], dict]:
                      "correct": bool(fb.diagnosis_correct), "comment": scrub(fb.comment or "") or None,
                      "model_version": sess.model_version if sess else None, "verifie": False})
         stats["exportes"] += 1
+    stats["avis_mecaniciens"] = 0
+    faults = {f.id: f.slug for f in db.scalars(select(Fault))}
+    for op in db.scalars(select(SecondOpinion).where(SecondOpinion.status == "answered",
+                                                     SecondOpinion.verdict.in_(("confirm", "other")))
+                         .order_by(SecondOpinion.id)):
+        sess = db.get(DiagnosisSession, op.session_id)
+        text = scrub(sess.input_text if sess else "")
+        part, fault = cats.get(op.category_id), faults.get(op.fault_id)
+        if len(text.split()) < MIN_WORDS or not part:
+            continue
+        if fault is None and len(principal.get(part, [])) == 1:
+            fault = principal[part][0]
+        rows.append({"id": f"avis:{op.id}", "text": text, "part": part, "fault": fault,
+                     "correct": op.verdict == "confirm", "comment": scrub(op.note or "") or None,
+                     "model_version": sess.model_version if sess else None, "source": "avis_mecanicien",
+                     "verifie": False})
+        stats["avis_mecaniciens"] += 1
     return rows, stats
 
 

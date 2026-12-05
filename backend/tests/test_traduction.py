@@ -30,6 +30,10 @@ def _french_texts() -> list[str]:
         out += [it["name"], it["why"]]
     for c in _seed("dtc_fr.json")["codes"]:
         out += [c["title_fr"]] + c.get("causes", []) + c.get("symptoms", [])
+    for sec in _seed("occasion.json")["sections"]:   # voiture d'occasion (05/12/2026)
+        out += [sec["name"]] + [x for it in sec["items"] for x in (it["text"], it["why"])]
+    for season in _seed("saisons.json")["seasons"]:   # rappels de saison
+        out += [season["title"], season["body"]]
     out += [v["name"] for v in SPECIALTIES.values()]
     out += [safety.DISCLAIMER, safety.DO_NOT_DRIVE, safety.TOO_SHORT, safety.UNKNOWN, pipeline.AR_NOT_UNDERSTOOD]
     return out

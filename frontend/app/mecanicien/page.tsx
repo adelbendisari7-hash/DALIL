@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import Loading from "@/components/Logo";
+import MechanicOpinions from "@/components/MechanicOpinions";
 import VehiclePicker from "@/components/VehiclePicker";
 import { api, ApiError, session, type User, type Vehicle } from "@/lib/api";
 import { t } from "@/lib/i18n";
@@ -120,6 +121,7 @@ export default function MechanicPage() {
           ))}
         </ul>
       )}
+      <MechanicOpinions />
     </section>
   );
 }

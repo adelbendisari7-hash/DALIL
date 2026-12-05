@@ -39,6 +39,8 @@
 - **Questions de précision** quand deux causes sont trop proches ; réponse « je ne sais pas » sous un seuil de confiance.
 - **Règles de sûreté** : freinage, direction, odeur de carburant, surchauffe affichent « ne roulez pas » en premier ; chaque résultat rappelle qu'il s'agit d'une aide.
 - **Darija** (lettres latines et arabes) reconnue par un lexique avant toute la chaîne.
+- **Écouter le résultat** à voix haute (voix du téléphone, français ou arabe).
+- **Deuxième avis d'un mécanicien** : le client (avec un compte) envoie son diagnostic aux mécaniciens de sa wilaya, sans son nom ni son numéro ; le premier qui répond confirme la cause ou en nomme une autre. Chaque réponse devient un vrai exemple candidat pour l'entraînement, à relire.
 - **Trois niveaux de réponse** pour la pièce : famille de pièce (toujours), référence trouvée dans une table, référence confirmée par un magasin. Une référence n'est jamais produite par un modèle.
 
 ### 4.2 Pièces et magasins
@@ -56,7 +58,9 @@
 - **Rappels des constructeurs** (RappelConso) pour le modèle de la voiture.
 - **Demande de pièce diffusée** aux magasins qui vendent la marque et la famille (photo facultative) ; **pièce mise de côté** avec un code de retrait (le magasin voit le prénom, jamais le numéro).
 - **Prix suivis**, **notes et avis** sur les magasins (avis « vérifié » après un vrai contact), **notifications** sur le téléphone.
-- **Carnet transmis à l'acheteur** lors d'une revente ; suppression du compte.
+- **Carnet transmis à l'acheteur** lors d'une revente ; **carnet en PDF** (complet, ou sans prix pour un acheteur) ; suppression du compte.
+- **Rappels de saison** (vents de sable, chaleurs, premières pluies, froid), une fois par an.
+- **Vérifier une voiture d'occasion** avant d'acheter (sans compte) : points à regarder sur place, entretiens qui ont dû être faits au kilométrage annoncé, rappels du constructeur ; verdict « grave », « à négocier » ou « rien d'inquiétant ».
 - Page **« En panne sur la route »** : consignes de sécurité, garages et dépanneurs proches, position à partager.
 
 ### 4.4 Espace magasin
@@ -69,7 +73,7 @@
 
 ### 4.5 Mécanicien et administration
 
-- **Mécanicien** : dossiers des voitures de ses clients, diagnostics et demandes de pièces rattachés à chaque voiture, relance en un clic, fiche du garage.
+- **Mécanicien** : dossiers des voitures de ses clients, diagnostics et demandes de pièces rattachés à chaque voiture, relance en un clic, fiche du garage ; **avis demandés** par les automobilistes de sa wilaya (ouverts à toutes les wilayas après 24 h).
 - **Administration** : validation ou rejet des magasins, revendications, fusion des doublons, import CSV et OpenStreetMap (62 lieux d'Oran importés en brouillons), saisie terrain, import des références de pièces, modération des avis, signalements de matricules, indicateurs, journal des actions et journal de sécurité.
 
 ### 4.6 Sécurité et données personnelles
@@ -105,7 +109,7 @@ Mots de passe chiffrés (scrypt), double authentification obligatoire pour l'adm
 | --- | --- |
 | Interface | Next.js et TypeScript, site installable (PWA), carte Leaflet sur fond OpenStreetMap, application Android Capacitor |
 | API | Python, FastAPI (documentation OpenAPI automatique), environ 150 points d'entrée |
-| Base de données | PostgreSQL + PostGIS (positions) + pgvector (vecteurs de recherche) ; SQLite en local et dans les tests ; SQLAlchemy et 31 migrations Alembic |
+| Base de données | PostgreSQL + PostGIS (positions) + pgvector (vecteurs de recherche) ; SQLite en local et dans les tests ; SQLAlchemy et 32 migrations Alembic |
 | IA | scikit-learn, Transformers, Qwen3-Embedding, reclasseur, llama.cpp pour le modèle de langage, ONNX pour les sons ; entraînements sur Kaggle |
 | Déploiement | Docker Compose ; lanceur Windows ; tunnel Cloudflare pour une démonstration en ligne |
 
@@ -119,7 +123,7 @@ Mots de passe chiffrés (scrypt), double authentification obligatoire pour l'adm
 | Inscription d'un magasin en moins de 3 min, produit en moins de 30 s | Parcours prévu pour ; à chronométrer sur le terrain |
 | Textes de l'interface dans des fichiers de traduction | Français et arabe |
 | Traçabilité de l'IA | Chaque diagnostic garde la version du modèle, les passages utilisés et le résultat |
-| Qualité | 303 tests de l'API, 14 scénarios de bout en bout, intégration continue |
+| Qualité | 399 tests de l'API, 15 fichiers de scénarios de bout en bout, intégration continue |
 
 ## 9. Ce qui reste à faire
 
@@ -132,9 +136,9 @@ Mots de passe chiffrés (scrypt), double authentification obligatoire pour l'adm
 
 | Élément | Nombre |
 | --- | ---: |
-| Tables de la base | 50 |
-| Clés étrangères | 78 |
-| Migrations | 31 |
-| Tests automatiques de l'API | 303 |
-| Scénarios de bout en bout (navigateur) | 14 |
+| Tables de la base | 51 |
+| Clés étrangères | 84 |
+| Migrations | 32 |
+| Tests automatiques de l'API | 399 |
+| Fichiers de scénarios de bout en bout (navigateur) | 15 |
 | Wilayas couvertes | 69 |

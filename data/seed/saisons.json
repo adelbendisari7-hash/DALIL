@@ -1,0 +1,17 @@
+{
+  "_note": "Rappels de saison envoyés une fois par an aux clients qui ont une voiture dans leur compte et ont activé les notifications (05/12/2026). Rédigé par l'équipe DALIL pour le climat algérien, aucune donnée externe. `from` et `to` : jour et mois (MM-JJ) entre lesquels le rappel part, le premier jour où les rappels du jour tournent ; `items` : entretiens du référentiel concernés (data/seed/maintenance.json), affichés dans le compte.",
+  "seasons": [
+    {"id": "sable", "from": "03-01", "to": "04-15", "items": ["filtre-air", "filtre-habitacle"],
+     "title": "Saison des vents de sable",
+     "body": "Faites vérifier le filtre à air et le filtre d'habitacle : le sable les bouche vite."},
+    {"id": "ete", "from": "05-15", "to": "06-30", "items": ["refroidissement", "batterie"],
+     "title": "Avant les grosses chaleurs",
+     "body": "Vérifiez le liquide de refroidissement, la climatisation, la batterie et la pression des pneus."},
+    {"id": "pluies", "from": "09-15", "to": "10-31", "items": ["plaquettes"],
+     "title": "Avant les premières pluies",
+     "body": "Vérifiez les essuie-glaces, les pneus, les freins et les phares."},
+    {"id": "hiver", "from": "11-15", "to": "12-31", "items": ["batterie", "refroidissement"],
+     "title": "Avant le froid",
+     "body": "Vérifiez la batterie, l'antigel et, sur un diesel, les bougies de préchauffage."}
+  ]
+}

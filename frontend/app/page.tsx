@@ -373,6 +373,10 @@ export default function Home() {
         <p>{t("home.mechanic")}</p>
         <Link href="/pieces">{t("home.mechanic.link")}</Link>
       </div>
+      <div className="aside-link">
+        <p>{t("home.used")}</p>
+        <Link href="/occasion">{t("home.used.link")}</Link>
+      </div>
       <InstallApp />
     </form>
   );

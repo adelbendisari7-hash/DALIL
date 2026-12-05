@@ -5,7 +5,8 @@
 
 - papiers (contrôle technique, assurance) : à 30, 7 et 1 jours de la fin, puis expirés (chaque palier une fois) ;
 - entretien à faire : une fois par mois tant qu'il reste à faire ;
-- prix suivis : une fois par nouveau prix plus bas.
+- prix suivis : une fois par nouveau prix plus bas ;
+- saison (vents de sable, chaleurs, pluies, froid) : une fois par an, aux clients qui ont une voiture.
 Rejouable : un rappel déjà envoyé n'est jamais renvoyé (table notifications_sent).
 """
 from __future__ import annotations
@@ -21,7 +22,7 @@ from sqlalchemy.orm import Session
 
 from .models import PushSubscription, User, UserVehicle
 from .security import purge_security_data
-from .services import maintenance, price_watch, push, vehicle_papers
+from .services import maintenance, price_watch, push, seasons, vehicle_papers
 
 log = logging.getLogger("dalil.notifications")
 DOCS = {"controle": "Contrôle technique", "assurance": "Assurance"}
@@ -34,8 +35,9 @@ def _bucket(days_left: int) -> str:
 def run(db: Session, today: date | None = None, dry_run: bool = False) -> dict:
     from .routers.account import vehicle_label
     today = today or date.today()
-    counts = {"papers": 0, "maintenance": 0, "prices": 0}
+    counts = {"papers": 0, "maintenance": 0, "prices": 0, "season": 0}
     user_ids = sorted(set(db.scalars(select(PushSubscription.user_id))))
+    season = seasons.current(today)
 
     def send(uid: int, key: str, kind: str, url: str, **values) -> None:
         if dry_run:
@@ -50,6 +52,10 @@ def run(db: Session, today: date | None = None, dry_run: bool = False) -> dict:
 
     for uid in user_ids:
         user = db.get(User, uid)
+        has_car = db.scalar(select(UserVehicle.id).where(UserVehicle.user_id == uid).limit(1)) is not None
+        if season and has_car:
+            send(uid, f"saison:{season['id']}:{today.year}", "season.tip", "/compte", title=season["title"],
+                 body=season["body"])
         for car in db.scalars(select(UserVehicle).where(UserVehicle.user_id == uid)):
             name = car.nickname or vehicle_label(car)
             for p in vehicle_papers.alerts(db, car, today):

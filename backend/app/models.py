@@ -733,6 +733,31 @@ class MechanicJob(Base):
     done_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
+class SecondOpinion(Base):
+    """Deuxième avis d'un mécanicien sur un diagnostic (05/12/2026).
+
+    Le client (avec un compte) envoie son diagnostic ; les mécaniciens de sa wilaya le voient sans rien savoir de lui
+    (ni nom, ni numéro : le texte, la voiture, les codes, les voyants, le bruit et les causes proposées par DALIL). Le
+    premier qui répond confirme la première cause ou nomme une autre panne ou pièce. Chaque réponse devient un vrai
+    exemple candidat pour l'entraînement (`python -m app.export_retours`), à relire comme les autres : le mécanicien
+    n'a pas vu la voiture."""
+    __tablename__ = "second_opinions"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    session_id: Mapped[int] = mapped_column(ForeignKey("diagnosis_sessions.id", ondelete="CASCADE"), unique=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    wilaya_code: Mapped[str | None] = mapped_column(ForeignKey("wilayas.code"), index=True)
+    question: Mapped[str | None] = mapped_column(String(300))
+    status: Mapped[str] = mapped_column(String(10), default="open", index=True)   # open|answered|cancelled
+    mechanic_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), index=True)
+    verdict: Mapped[str | None] = mapped_column(String(10))                       # confirm|other|unsure
+    fault_id: Mapped[int | None] = mapped_column(ForeignKey("faults.id"))
+    category_id: Mapped[int | None] = mapped_column(ForeignKey("part_categories.id"))
+    note: Mapped[str | None] = mapped_column(String(500))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    answered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))   # réponse lue par le client
+
+
 class ShopRating(Base):
     """Note en étoiles (1 à 5) et avis d'un client sur un magasin, une casse ou un garage (05/12/2026).
 

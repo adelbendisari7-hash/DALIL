@@ -3950,5 +3950,150 @@
    }
   ],
   "unique": []
+ },
+ {
+  "name": "second_opinions",
+  "class": "SecondOpinion",
+  "group": "Diagnostic, demandes et retours",
+  "desc": "Deuxième avis d'un mécanicien sur un diagnostic",
+  "columns": [
+   {
+    "name": "id",
+    "type": "INTEGER",
+    "pk": true,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "session_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": false,
+    "unique": true,
+    "fk": {
+     "table": "diagnosis_sessions",
+     "column": "id",
+     "ondelete": "CASCADE"
+    }
+   },
+   {
+    "name": "user_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": {
+     "table": "users",
+     "column": "id",
+     "ondelete": "CASCADE"
+    }
+   },
+   {
+    "name": "wilaya_code",
+    "type": "VARCHAR(4)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": {
+     "table": "wilayas",
+     "column": "code",
+     "ondelete": null
+    }
+   },
+   {
+    "name": "question",
+    "type": "VARCHAR(300)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "status",
+    "type": "VARCHAR(10)",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "mechanic_user_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": {
+     "table": "users",
+     "column": "id",
+     "ondelete": "SET NULL"
+    }
+   },
+   {
+    "name": "verdict",
+    "type": "VARCHAR(10)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "fault_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": {
+     "table": "faults",
+     "column": "id",
+     "ondelete": null
+    }
+   },
+   {
+    "name": "category_id",
+    "type": "INTEGER",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": {
+     "table": "part_categories",
+     "column": "id",
+     "ondelete": null
+    }
+   },
+   {
+    "name": "note",
+    "type": "VARCHAR(500)",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "created_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": false,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "answered_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   },
+   {
+    "name": "seen_at",
+    "type": "TIMESTAMP WITH TIME ZONE",
+    "pk": false,
+    "nullable": true,
+    "unique": false,
+    "fk": null
+   }
+  ],
+  "unique": []
  }
 ]

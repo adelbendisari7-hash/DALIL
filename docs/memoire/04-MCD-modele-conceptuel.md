@@ -38,11 +38,12 @@ La cardinalité `0,2` de « avoir pour empreinte » vient de la règle du code :
 | RG7 | Un client donne au plus un avis par magasin ; l'avis est « vérifié » s'il a vraiment eu affaire au magasin. |
 | RG8 | Une pièce mise de côté concerne un client et un magasin ; le magasin voit le prénom et un code de retrait, jamais le numéro. |
 | RG9 | Un mécanicien suit des dossiers de voitures de clients avec le prénom du client seulement. |
+| RG9 bis | Un diagnostic fait l'objet d'au plus un deuxième avis ; l'auteur de la demande est celui qui a lancé le diagnostic (un compte est exigé). Un avis est donné par un seul mécanicien, le premier qui répond, jamais par l'auteur lui-même ; il ne voit ni le nom ni le numéro du client. Un client attend au plus trois avis à la fois. |
 | RG10 | Tout passage de la base de connaissances porte une licence. |
 
 ## Boucles (cycles) du modèle
 
-**Dans la base, aucune dépendance circulaire.** Le graphe des 78 clés étrangères a été contrôlé : aucune boucle entre tables. Les tables se créent donc dans un ordre simple (celui du script du MPD), sans contrainte ajoutée après coup. La seule référence à soi-même est la hiérarchie des familles de pièces (`part_categories.parent_id`). Elle peut être vide, ce qui permet les familles de premier niveau.
+**Dans la base, aucune dépendance circulaire.** Le graphe des 84 clés étrangères a été contrôlé : aucune boucle entre tables. Les tables se créent donc dans un ordre simple (celui du script du MPD), sans contrainte ajoutée après coup. La seule référence à soi-même est la hiérarchie des familles de pièces (`part_categories.parent_id`). Elle peut être vide, ce qui permet les familles de premier niveau.
 
 **Dans le MCD, quelques boucles d'associations existent, et aucune n'est redondante.** Pour chacune, on a vérifié qu'aucune association ne se déduit des autres :
 
@@ -57,5 +58,6 @@ La cardinalité `0,2` de « avoir pour empreinte » vient de la règle du code :
 **Deux liens doubles, voulus et tenus cohérents par le code :**
 - **OPÉRATION → concerner → VOITURE**, alors que l'opération rejoint aussi la voiture par son PASSAGE AU GARAGE. Le lien direct sert pour les opérations notées sans passage, et pour le calcul des échéances. Quand une opération a un passage, le code lui donne toujours la voiture de ce passage (`routers/account.py`).
 - **DIAGNOSTIC → porter sur → DOSSIER MÉCANICIEN**, alors que le diagnostic rejoint aussi le mécanicien par « lancer ». Le code refuse qu'un diagnostic ou une demande cite le dossier d'un autre mécanicien (`owned_job`, `routers/mechanic.py`).
+- **DEUXIÈME AVIS → porter sur → DIAGNOSTIC → lancer → UTILISATEUR**, et dans la base `second_opinions.user_id` mène aussi à l'utilisateur. Ce n'est pas une seconde information : c'est le même compte, recopié pour retrouver vite les demandes d'un client et les effacer avec son compte. Le code ne crée une demande que pour un diagnostic du compte connecté (`_own_session`, `routers/opinions.py`).
 
 Le passage au MLD (règles appliquées et correspondance entité par entité) est dans `05-MLD-modele-logique.md`.

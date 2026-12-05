@@ -44,7 +44,7 @@ export const OPS = {
   Product: ["+ confirmer_prix()"],
   PricePoint: ["+ enregistrer(produit)"],
   UserVehicle: ["+ schedule() : Liste", "+ due_items() : Liste", "+ papers_status() : Dict", "+ expenses() : Dict",
-    "+ recalls() : Liste"],
+    "+ recalls() : Liste", "+ booklet(avec_prix) : Dict"],
   VehicleTransfer: ["+ create() : code", "+ preview(code)", "+ accept(code, matricule)"],
   FuelFill: ["+ segments() : Liste", "+ rise() : Booléen"],
   VehicleDocument: ["+ status() : Chaîne", "+ alerts() : Liste"],
@@ -54,6 +54,7 @@ export const OPS = {
   DiagnosisSession: ["+ run_diagnosis(texte, véhicule, codes) : Dict", "+ affiner(réponses)"],
   PartRequest: ["+ diffuser()", "+ marquer_vue()"],
   MechanicJob: ["+ relancer_diagnostic()", "+ terminer()"],
+  SecondOpinion: ["+ request(diagnostic, question)", "+ answer(mécanicien, verdict, panne, pièce)", "+ cancel()"],
   SearchEvent: ["+ demand_near(position) : Liste", "+ unserved() : Liste"],
 };
 

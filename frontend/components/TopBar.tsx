@@ -64,6 +64,7 @@ export default function TopBar() {
   const [pending, setPending] = useState(0);
   const [unseen, setUnseen] = useState(0);
   const [papers, setPapers] = useState(0);
+  const [opinions, setOpinions] = useState(0);   // avis de mécaniciens reçus, pas encore lus
   const [prices, setPrices] = useState(0);
   // Une requête au serveur dure plus de 300 ms : l'écrou du logo tourne jusqu'à la fin de la dernière
   const [loading, setLoading] = useState(false);
@@ -93,10 +94,10 @@ export default function TopBar() {
 
   // Contrôle technique ou assurance qui finit dans 30 jours au plus, ou expiré : repère sur l'onglet Compte aussi
   useEffect(() => {
-    if (!user) { setPrices(0); return setPapers(0); }
+    if (!user) { setPrices(0); setOpinions(0); return setPapers(0); }
     let stop = false;
-    const read = () => api<{ papers: number; prices?: number }>("/me/alerts", { background: true })
-      .then((r) => { if (!stop) { setPapers(r.papers); setPrices(r.prices ?? 0); } }).catch(() => undefined);
+    const read = () => api<{ papers: number; prices?: number; opinions?: number }>("/me/alerts", { background: true })
+      .then((r) => { if (!stop) { setPapers(r.papers); setPrices(r.prices ?? 0); setOpinions(r.opinions ?? 0); } }).catch(() => undefined);
     read();
     window.addEventListener("dalil-alerts", read);
     return () => { stop = true; window.removeEventListener("dalil-alerts", read); };
@@ -165,9 +166,9 @@ export default function TopBar() {
             : link("/espace-magasin", "shop", t("nav.shop"), t("nav.shop.short"), pending)}
           {user?.role === "admin" && link("/admin", "admin", t("nav.admin"), t("nav.admin.short"))}
           {user
-            ? link("/compte", "account", t("nav.account"), t("nav.account.short"), unseen + papers + prices,
+            ? link("/compte", "account", t("nav.account"), t("nav.account.short"), unseen + papers + prices + opinions,
               [unseen && t("nav.unseen", { n: unseen }), papers && t("nav.papers", { n: papers }),
-               prices && t("nav.prices", { n: prices })].filter(Boolean).join(", "))
+               prices && t("nav.prices", { n: prices }), opinions && t("nav.opinions", { n: opinions })].filter(Boolean).join(", "))
             : link("/connexion", "account", t("nav.login"), t("nav.login"))}
         </nav>
       </div>

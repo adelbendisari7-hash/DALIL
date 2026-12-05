@@ -1,6 +1,6 @@
 # DALIL : diagrammes de classes (UML)
 
-Les classes sont celles du code (`backend/app/models.py`, une classe par table, 50 en tout). Les diagrammes détaillés sont **générés à partir du code** : attributs, types, multiplicités et associations sont exactement ceux de la base. Images PNG et SVG dans `images/`.
+Les classes sont celles du code (`backend/app/models.py`, une classe par table, 51 en tout). Les diagrammes détaillés sont **générés à partir du code** : attributs, types, multiplicités et associations sont exactement ceux de la base. Images PNG et SVG dans `images/`.
 
 **Notation.**
 - Attribut : `- nom : Type`, `[0..1]` s'il peut être vide ; l'identifiant est souligné. Les clés étrangères ne sont pas recopiées en attributs : elles sont représentées par les associations.

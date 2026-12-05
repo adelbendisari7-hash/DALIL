@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import { api, ApiError, lastDiagnosis } from "@/lib/api";
 import { t, locale } from "@/lib/i18n";
 import Loading, { LogoMark } from "@/components/Logo";
+import ReadAloud from "@/components/ReadAloud";
+import SecondOpinion from "@/components/SecondOpinion";
 
 type Part = { category_id: number; slug: string; name: string };
 type Ref = { oem_ref: string; part_brand: string | null; level: number; source: string };
@@ -166,6 +168,16 @@ function DiagnosisFeedback({ r }: { r: Result }) {
   );
 }
 
+/** Ce que lit « Écouter » : le conseil de sûreté d'abord, puis la cause la plus probable et la pièce à vérifier. */
+function spoken(r: Result): string {
+  const out: string[] = [];
+  if (r.safety.do_not_drive && r.safety.message) out.push(r.safety.message);
+  const c = r.causes[0];
+  if (r.status === "unknown" || !c) out.push(r.message ?? "");
+  else out.push(`${t("result.title")}. ${c.name}. ${c.explanation || c.description}`, `${t("result.part")} : ${c.part.name}.`);
+  return out.filter(Boolean).join(" ");
+}
+
 export default function DiagnosticResult() {
   const { id } = useParams<{ id: string }>();
   const [r, setR] = useState<Result | null>(null);
@@ -235,6 +247,7 @@ export default function DiagnosticResult() {
       )}
       {r.llm === "pending" && <p className="notice notice-loading" role="status"><LogoMark spinning />{t("result.refining")}</p>}
       {r.safety.do_not_drive && <div className="danger" role="alert">{r.safety.message}</div>}
+      {r.llm !== "pending" && <ReadAloud text={spoken(r)} />}
 
       {r.dtc.length > 0 && (
         <section>
@@ -317,6 +330,7 @@ export default function DiagnosticResult() {
           </ol>
           <div className="card">
             <DiagnosisFeedback r={r} />
+            {!offline && r.causes.length > 0 && <SecondOpinion sessionId={r.session_id} firstCause={r.causes[0].name} />}
             <ShareButton r={r} />
           </div>
         </section>

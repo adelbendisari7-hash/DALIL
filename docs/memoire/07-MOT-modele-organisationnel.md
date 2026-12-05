@@ -1,6 +1,6 @@
 # DALIL : modèle organisationnel des traitements (MOT, Merise)
 
-Le MOT dit **qui fait quoi, où et quand** : chaque opération est placée dans la colonne du poste qui l'exécute, dans l'ordre du temps (de haut en bas). Quatre processus principaux sont décrits ; les détails viennent du code.
+Le MOT dit **qui fait quoi, où et quand** : chaque opération est placée dans la colonne du poste qui l'exécute, dans l'ordre du temps (de haut en bas). Cinq processus principaux sont décrits ; les détails viennent du code.
 
 **Nature des opérations.**
 - **Conversationnelle** (bleu) : l'utilisateur et DALIL ensemble, à l'écran.
@@ -65,3 +65,16 @@ Ovale jaune : événement déclencheur. Flèche : enchaînement, avec la conditi
 | 5 | Retirer la pièce en donnant le code | Client | Manuelle | Avant l'heure limite | Pièce retirée |
 | 6 | Noter « retirée » ou « pas venu » | Magasin | Conversationnelle | Au retrait | État final |
 | 7 | Clore la mise de côté (expirée d'office après l'heure) | DALIL | Automatique | Heure limite | Mise de côté close |
+
+## 5. Deuxième avis d'un mécanicien
+
+![MOT : deuxième avis d'un mécanicien](images/mot-5-deuxieme-avis.png)
+
+| N° | Opération | Poste | Nature | Moment | Résultat |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Demander l'avis d'un mécanicien sur un diagnostic (question facultative ; 3 demandes en attente au plus) | Client | Conversationnelle | Jour J | Demande créée |
+| 2 | Adresser la demande aux mécaniciens de la wilaya du client, sans son nom ni son numéro | DALIL | Automatique | Aussitôt | Mécaniciens prévenus ; toutes les wilayas après 24 h sans réponse |
+| 3 | Lire le cas et répondre (confirmer, autre cause ou pièce, ou « il faut voir la voiture ») | Mécanicien | Conversationnelle | Dès lecture | Réponse saisie |
+| 4 | Enregistrer l'avis (le premier qui répond l'emporte) | DALIL | Automatique | Aussitôt | Client prévenu |
+| 5 | Lire l'avis, et le garage du mécanicien s'il est vérifié | Client | Conversationnelle | Ensuite | Avis lu |
+| 6 | Proposer l'avis comme exemple d'entraînement (`python -m app.export_retours`) | DALIL | Automatique | À l'export | Exemple candidat, relu par l'équipe avant usage |

@@ -91,6 +91,7 @@ GROUPES: list[tuple[str, list[tuple[str, str]]]] = [
         ("feedback", "Retours : pièce trouvée, diagnostic juste"),
         ("vehicle_requests", "Véhicules absents du référentiel, demandés par les utilisateurs"),
         ("mechanic_jobs", "Voiture d'un client chez un mécanicien"),
+        ("second_opinions", "Deuxième avis d'un mécanicien sur un diagnostic"),
     ]),
 ]
 
@@ -268,6 +269,9 @@ CORRESPONDANCE = [
     ("DEMANDE DE PIÈCE ; « émettre », « être issue de », « porter sur » ; association « répondre »",
      "part_requests ; request_responses"),
     ("DOSSIER MÉCANICIEN ; « suivre »", "mechanic_jobs (mechanic_user_id)"),
+    ("DEUXIÈME AVIS ; « porter sur » (le diagnostic), « donner » (le mécanicien)",
+     "second_opinions (session_id unique, mechanic_user_id ; user_id, wilaya_code, fault_id, category_id, non dessinés : "
+     "l'auteur est celui qui a lancé le diagnostic, la wilaya est la sienne)"),
     ("association « suivre le prix » (prix de référence)", "price_watches (user_id, category_id ; variant_id facultatif)"),
     ("SIGNALEMENT DE MATRICULE ; « signaler »", "plate_reports (reporter_user_id)"),
     ("Données hors MCD : base de connaissances, historique et traces d'usage",

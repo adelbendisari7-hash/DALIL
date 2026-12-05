@@ -3,16 +3,16 @@
 | Fichier | Contenu |
 | --- | --- |
 | `DALIL-chapitres-techniques.docx` | Chapitres techniques du mémoire |
-| `DALIL-conception-UML-Merise.docx` | **Tout ce qui suit dans un seul document Word**, diagrammes intégrés (36 pages), prêt à copier dans le mémoire |
+| `DALIL-conception-UML-Merise.docx` | **Tout ce qui suit dans un seul document Word**, diagrammes intégrés, prêt à copier dans le mémoire |
 | `01-cahier-des-charges-allege.md` | Cahier des charges en version courte et bilan de ce qui a été réalisé |
 | `02-diagrammes-cas-d-utilisation.md` | Cas d'utilisation (UML) : vue globale et un diagramme par acteur, description textuelle du cas principal |
 | `03-diagrammes-de-classes.md` | Diagrammes de classes (UML) : vue d'ensemble et cinq domaines détaillés |
 | `04-MCD-modele-conceptuel.md` | MCD (Merise) en trois vues, règles de gestion |
-| `05-MLD-modele-logique.md` | MLD : les 50 relations, clés primaires et étrangères, passage du MCD au MLD |
+| `05-MLD-modele-logique.md` | MLD : les 51 relations, clés primaires et étrangères, passage du MCD au MLD |
 | `06-MPD-modele-physique.md` | MPD : diagrammes des tables PostgreSQL, choix physiques |
 | `06-MPD-schema-postgresql.sql` | MPD : script SQL complet de la base |
-| `07-MOT-modele-organisationnel.md` | MOT (Merise) : quatre processus, par poste et dans le temps |
-| `images/` | Les 24 diagrammes en PNG (pour Word) et en SVG (vectoriel) |
+| `07-MOT-modele-organisationnel.md` | MOT (Merise) : cinq processus, par poste et dans le temps |
+| `images/` | Les 25 diagrammes en PNG (pour Word) et en SVG (vectoriel) |
 | `sources/` | Ce qui produit les diagrammes et les documents (voir ci-dessous) |
 
 ## Les diagrammes
@@ -23,9 +23,9 @@
 | Classes | `classes-0` (vue d'ensemble), `classes-a` à `classes-e` |
 | MCD | `mcd-1` à `mcd-3` |
 | MPD | `mpd-a` à `mpd-e` |
-| MOT | `mot-1` à `mot-4` |
+| MOT | `mot-1` à `mot-5` |
 
-Les diagrammes de classes, le MLD et le MPD sont **produits à partir du code** (`backend/app/models.py`) : ils décrivent exactement la base actuelle (50 tables, 78 clés étrangères, migration 0031). Les cas d'utilisation, le MCD et le MOT sont dessinés à la main, d'après les écrans et les routes de l'API.
+Les diagrammes de classes, le MLD et le MPD sont **produits à partir du code** (`backend/app/models.py`) : ils décrivent exactement la base actuelle (51 tables, 84 clés étrangères, migration 0032). Les cas d'utilisation, le MCD et le MOT sont dessinés à la main, d'après les écrans et les routes de l'API.
 
 ## Régénérer (après une migration ou un changement)
 

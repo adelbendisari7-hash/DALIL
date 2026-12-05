@@ -109,6 +109,10 @@ const client = {
     E("famille", "FAMILLE DE PIÈCE", ["!id_famille", "…"], -40, 240, court),
     E("signal", "SIGNALEMENT DE MATRICULE", ["!id_signalement", "matricule", "message", "statut", "date_traitement"], -80, 30),
     R("signaler", "signaler", 130, 270),
+    R("porterAvis", "porter sur", 470, 1230),
+    E("avis", "DEUXIÈME AVIS", ["!id_avis", "question", "statut", "verdict", "conseil", "date", "date_réponse", "date_lecture"], 680, 1450),
+    R("donner", "donner", 300, 1650),
+    E("meca", "UTILISATEUR (mécanicien)", ["!id_utilisateur", "…"], -60, 1650, court),
   ],
   edges: [
     P("voiture", "posseder", "1,1"), P("user", "posseder", "0,n"),
@@ -130,6 +134,8 @@ const client = {
     P("dossier", "suivre", "1,1"), P("user", "suivre", "0,n"),
     P("user", "suivrePrix", "0,n"), P("famille", "suivrePrix", "0,n"),
     P("signal", "signaler", "0,1"), P("user", "signaler", "0,n"),
+    P("avis", "porterAvis", "1,1"), P("diag", "porterAvis", "0,1"),
+    P("avis", "donner", "0,1"), P("meca", "donner", "0,n"),
   ],
 };
 
