@@ -34,6 +34,9 @@ from .safety import DISCLAIMER, FIRE_LATER, TOO_SHORT, UNKNOWN, cleared_systems,
 # "sound" : bruit du moteur reconnu par le modèle des sons (sounds.py), moins sûr qu'un voyant.
 # "sign" : le texte nomme la panne ou la pièce (signs.py) ; indispensable aux pannes que le classifieur n'a pas apprises.
 MIX = {"clf": 0.6, "ret": 0.2, "dtc": 0.5, "light": 0.5, "sound": 0.35, "sign": 0.6}
+# Un long message cite souvent une pièce en passant (« 180 000 km au compteur », « le calculateur a été changé ») : le poids
+# d'une pièce nommée y diminue, de sa pleine valeur jusqu'à 8 mots à cette part à partir de 30 mots.
+SIGN_LONG, SIGN_WORDS = 0.25, (8, 30)
 MIN_SHOWN = 0.05
 MIN_RETRIEVAL_SIM = 0.15  # réglé sur data/test/dev_fr_synthetique.jsonl, index des fiches de référence seulement
 # Seuil du garde-fou par vecteurs (recherche hybride). Réglé sur data/test/dev_fr_synthetique.jsonl + 20 cas de démo :
@@ -92,6 +95,12 @@ def shorten_query(text: str, max_chars: int) -> str:
         return text
     cut = text[:max_chars]
     return cut[:cut.rfind(" ")] if " " in cut else cut
+
+
+def sign_weight(text: str) -> float:
+    """Part du poids gardée par les pièces nommées, selon la longueur du message."""
+    low, high = SIGN_WORDS
+    return 1.0 - (1.0 - SIGN_LONG) * min(1.0, max(0.0, (len(text.split()) - low) / (high - low)))
 
 
 def non_fault_question(text: str) -> bool:
@@ -355,7 +364,7 @@ def run_diagnosis(db: Session, inp: DiagnosisInput, mode: str = "full", use_llm:
     if ret:
         weights["ret"] *= min(1.0, ret_best / RET_FULL_SIM[search_index.name]) * min(1.0, ret_coverage / RET_FULL_COVERAGE)
     if sign_scores:
-        weights["sign"] *= max(sign_scores.values())
+        weights["sign"] *= max(sign_scores.values()) * sign_weight(text)
     total_w = sum(weights[k] for k, d in components.items() if d)
     mix: dict[str, float] = {}
     for k, d in components.items():

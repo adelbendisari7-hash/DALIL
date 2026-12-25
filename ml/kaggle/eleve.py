@@ -15,8 +15,10 @@ import json
 import math
 import os
 import random
+import re
 import shutil
 import time
+import unicodedata
 from collections import Counter
 
 import numpy as np
@@ -47,6 +49,22 @@ def lire_corpus(dossier):
                 with ouvrir(os.path.join(racine, nom), "rt", encoding="utf-8") as f:
                     return f.read().split("\n")
     raise SystemExit(f"corpus absent de {dossier}")
+
+
+def bruiter(texte, rnd):
+    """Écrit le texte comme sur un téléphone : sans accents, sans ponctuation, avec une faute de frappe de temps en temps."""
+    if rnd.random() < 0.6:
+        texte = "".join(c for c in unicodedata.normalize("NFKD", texte) if not unicodedata.combining(c))
+    if rnd.random() < 0.6:
+        texte = texte.lower()
+    if rnd.random() < 0.5:
+        texte = re.sub(r"\s+", " ", re.sub(r"[.,;:!?'’()-]", " ", texte)).strip()
+    mots = texte.split(" ")
+    for i, m in enumerate(mots):
+        if len(m) > 4 and rnd.random() < 0.05:
+            k = rnd.randrange(1, len(m) - 1)
+            mots[i] = rnd.choice([m[:k] + m[k + 1:], m[:k] + m[k] + m[k:], m[:k] + m[k + 1] + m[k] + m[k + 2:]])
+    return " ".join(mots)
 
 
 def lots_par_longueur(longueurs, taille, rnd):
@@ -111,6 +129,7 @@ def main():
     ap.add_argument("--graine", type=int, default=13)
     ap.add_argument("--equilibre", type=float, default=0.25, help="0 = fréquences des forums, 1 = toutes les pièces à égalité")
     ap.add_argument("--poids_min", type=float, default=0.0, help="0.45 = sans les étiquettes « probables » (comparaison)")
+    ap.add_argument("--bruit", type=float, default=0.0, help="part des textes réécrits à chaque époque comme sur un téléphone")
     ap.add_argument("--essai", type=int, default=0, help="essai du code sur N textes")
     a = ap.parse_args()
     entree = next(r for r, _, f in os.walk(os.environ.get("ELEVE_ENTREE", "/kaggle/input")) if "train.jsonl" in f and "pieces.json" in f)
@@ -193,6 +212,9 @@ def main():
     historique, meilleur = [], -1.0
     for ep in range(a.epoques):
         t0, cumul = time.time(), 0.0
+        if a.bruit:
+            enc = tok([bruiter(r["texte"], rnd) if rnd.random() < a.bruit else r["texte"] for r in train],
+                      truncation=True, max_length=MAX_LEN)["input_ids"]
         for k, lot in enumerate(lots_par_longueur([len(x) for x in enc], a.taille, rnd)):
             b = tok.pad({"input_ids": [enc[i] for i in lot]}, return_tensors="pt").to(CARTE)
             y, w = torch.tensor(cibles[lot]).to(CARTE), torch.tensor(poids[lot]).to(CARTE)

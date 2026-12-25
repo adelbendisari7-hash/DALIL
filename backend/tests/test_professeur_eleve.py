@@ -101,6 +101,12 @@ def test_melange_par_panne_et_selon_la_longueur(tmp_path):
     assert m.weights_for("mot " * 19) == pytest.approx([0.6, 0.4])
     court, long = m.predict_proba("mot " * 5), m.predict_proba("mot " * 60)
     assert court["batterie_hs"] > 0.85 and long["alternateur_hs"] > long["batterie_hs"]
+    # une panne que l'ancien modèle n'a jamais vue n'est pas étouffée par lui dans un long message ; court, il décide seul
+    eleve2 = Fixe("part", {"batterie": 0.2, "neiman": 0.8})
+    m = C.BlendedClassifier([ancien, eleve2], [0.2, 0.8], {}, short=(1.0, 8, 30),
+                            part_fault={"batterie": "batterie_hs", "neiman": "neiman_hs"})
+    assert m.unknown_to_first == {"neiman_hs"}
+    assert m.predict_proba("mot " * 60)["neiman_hs"] > 0.75 and m.predict_proba("mot " * 5)["neiman_hs"] < 0.01
 
 
 def test_chaque_piece_a_une_panne_pour_le_melange():
@@ -143,10 +149,51 @@ def test_causes_autre_rattrapees_par_nom_exact():
     assert P.rattraper({"piece": "autre", "autre": "Support-moteur"})["piece"] == "support-moteur"
     assert P.rattraper({"piece": "autre", "autre": "Débitmètre d'air"})["piece"] == "debitmetre"
     # un mot en commun ne suffit pas : une durite d'air n'est pas une durite d'eau
-    assert P.rattraper({"piece": "autre", "autre": "durite d'air"})["piece"] == "autre"
+    assert P.rattraper({"piece": "autre", "autre": "durite d'air"})["piece"] == "durite-air-turbo"
+    assert P.rattraper({"piece": "autre", "autre": "durite de retour d'huile du turbo"})["piece"] == "autre"
     assert P.rattraper({"piece": "batterie", "autre": "support moteur"})["piece"] == "batterie"
     from pipeline.taxonomy_map import taxonomy
-    assert set(P.RATTRAPAGE) <= set(taxonomy()["parent"])
+    assert set(P.RATTRAPAGE) | {p for p, _ in P.NOUVELLES} <= set(taxonomy()["parent"])
+
+
+@pytest.mark.parametrize("nom,piece", [
+    ("Neiman", "neiman"), ("contacteur de démarrage", "neiman"), ("comodo de phare", "commodo"), ("servo-frein", "servofrein"),
+    ("contacteur de feux stop", "contacteur-frein"), ("contacteur de frein à main", "autre"), ("bloc ABS", "bloc-abs"),
+    ("tête de Delco", "allumeur"), ("interrupteur", "autre"), ("capteur de niveau d'huile", "autre"),
+    ("géométrie du train avant", "autre"), ("poussoirs hydrauliques", "moteur-interne"), ("poulie d'alternateur", "autre"),
+    ("électrovanne de pompe", "autre"), ("calculateur de direction assistée", "direction-electrique"),
+    ("ampoule tableau de bord", "autre"), ("autoradio", "autre")])
+def test_pieces_ajoutees_retrouvees_dans_autre(nom, piece):
+    assert P.rattraper({"piece": "autre", "autre": nom})["piece"] == piece
+
+
+def test_textes_courts_utiles_seulement():
+    q = "Bruit de claquement au freinage. Bonjour, j'ai une Clio qui claque"
+    assert P.courts(q, "Ma voiture claque au freinage avant, et le volant vibre fort en descente.") == [
+        "Bruit de claquement au freinage", "Ma voiture claque au freinage avant"]
+    assert P.courts("Problème Clio 2. Bonjour, elle cale", "") == []       # rien sur la panne
+    assert P.courts("Elle cale au feu rouge", "Elle cale.") == []            # pas de titre : la question est déjà courte
+
+
+def test_fautes_simulees_gardent_la_phrase():
+    import ast
+    import random
+    import re
+    import unicodedata
+    arbre = ast.parse((ROOT / "ml" / "kaggle" / "eleve.py").read_text(encoding="utf-8"))   # sans charger torch
+    f = [n for n in arbre.body if getattr(n, "name", "") == "bruiter"]
+    espace = {"re": re, "unicodedata": unicodedata}
+    exec(compile(ast.Module(f, []), "eleve", "exec"), espace)
+    rnd, texte = random.Random(1), "Ma voiture démarre difficilement à froid, le voyant clignote."
+    sorties = [espace["bruiter"](texte, rnd) for _ in range(40)]
+    assert len(set(sorties)) > 5 and all(len(s.split()) == len(texte.split()) for s in sorties)
+
+
+def test_piece_nommee_pese_moins_dans_un_long_message():
+    from app.services.diagnosis import pipeline
+    assert pipeline.sign_weight("le neiman est bloqué") == 1.0
+    assert pipeline.sign_weight("mot " * 60) == pipeline.SIGN_LONG
+    assert pipeline.SIGN_LONG < pipeline.sign_weight("mot " * 19) < 1.0
 
 
 def test_resume_sans_symptome_reconnu():

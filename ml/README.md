@@ -430,5 +430,28 @@ quatre n'est pas dans les trois premières réponses ; 51 cas neufs font une mar
 d'Oran.
 
 **Retour en arrière :** `OLD_MODEL=1` dans `DEMARRER-DALIL.bat` (l'ancien est aussi repris si un fichier manque).
-**Suite :** lire les 42 683 discussions restantes (`07_professeur_c`, puis `d` et `e`), refaire le jeu de l'élève, comparer de la
-même façon.
+
+**Pièces absentes de la liste (25/12/2026, soir).** Sur 59 421 pannes trouvées par le professeur (carnets a, b, c), 14 939
+(25 %, et 32 % des confirmées) venaient d'une pièce que DALIL ne connaissait pas : aucun modèle ne pouvait les trouver, et les
+jeux de contrôle, limités aux pièces de la liste, ne le montraient pas. 24 pièces et leurs pannes ajoutées (neiman, ventilateur
+d'habitacle, commodo, serrures, lève-vitre, contacteur de frein, servofrein, durites d'air...) : 105 pièces, 103 pannes. Les
+réponses « autre » déjà lues sont rattachées par leur nom (`NOUVELLES`, `ml/preparer_eleve.py`) : il en reste 11 %. Nouveau
+contrôle `neuves` : 23 discussions mises de côté, relues à la main (`data/test_prive/controle_pieces_neuves.jsonl`, hors git).
+
+En attendant la version 6, les pièces ajoutées ne sont reconnues que si le message les nomme. Un long message cite souvent une
+pièce en passant : le poids des pièces nommées y descend à un quart (`SIGN_LONG`), réglé sur 400 questions de validation (top-3 :
+232 -> 242). Les pannes inconnues de l'ancien modèle ne sont plus étouffées par lui dans le mélange. Recherche par mots-clés :
+
+| Jeu | Version 5, avant | Avec les 24 pièces |
+| --- | ---: | ---: |
+| 359 vrais cas (anciennes pièces) | 45,7 / 75,5 % | 46,8 / 73,8 % (écart dans la marge) |
+| 51 cas neufs (anciennes pièces) | 43,1 / 68,6 % | 43,1 / 68,6 % |
+| 23 cas des pièces ajoutées | 0 / 0 (impossible) | 2 / 7 cas |
+| 149 phrases courtes, du premier coup | 137 | 137 |
+
+Recherche hybride (celle du lanceur) : cas neufs 19 -> 23 sur 51 en premier, 35 -> 36 dans les trois ; pièces ajoutées 2 et 9 sur 23 ;
+phrases courtes et refus inchangés. Les 359 vrais cas n'ont pas été remesurés dans ce mode.
+
+**Version 6, préparée :** lecture des 27 743 dernières discussions avec la liste élargie (`07_professeur_d` et `e`), textes courts
+ajoutés au jeu de l'élève (titres, premier symptôme du résumé, poids 0,35) et fautes de frappe simulées pendant l'apprentissage
+(`--bruit`), pour que les élèves comprennent aussi les messages de cinq mots.

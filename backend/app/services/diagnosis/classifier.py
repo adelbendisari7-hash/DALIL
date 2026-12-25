@@ -206,11 +206,25 @@ class BlendedClassifier:
         self.members, self.weights, self.main_part = members, [float(w) for w in weights], main_part
         self.version = version or "+".join(str(m.version) for m in members)
         name = self.part_fault if part_fault else main_part
-        self.labels: list[str] = sorted({name.get(x, x) for m in members for x in m.labels} - {"autre"})
+        seen = [{name.get(x, x) for x in m.labels} - {"autre"} for m in members]
+        self.labels: list[str] = sorted(set().union(*seen))
+        self.unknown_to_first = set(self.labels) - seen[0]
 
     def predict_proba(self, text: str) -> dict[str, float]:
         proba = self._fault_proba if self.part_fault else self._part_proba
-        return blend([proba(m, text) for m in self.members], self.weights_for(text))
+        dists, weights = [proba(m, text) for m in self.members], self.weights_for(text)
+        return blend([self._completed(dists, sum(weights[1:]) / (sum(self.weights[1:]) or 1.0)), *dists[1:]], weights)
+
+    def _completed(self, dists: list[dict[str, float]], share: float) -> dict[str, float]:
+        """L'ancien modèle n'a jamais vu certaines pannes : il n'en dit rien, au lieu de les exclure. Elles reçoivent la
+        probabilité que leur donnent les autres modèles, et les siennes se partagent le reste. `share` : 0 pour un texte
+        court, où il décide seul ; 1 pour un texte long."""
+        if not self.unknown_to_first or len(dists) < 2:
+            return dists[0]
+        others = blend(dists[1:], [w / sum(self.weights[1:]) for w in self.weights[1:]])
+        missing = {k: share * others[k] for k in self.unknown_to_first if k in others}
+        rest = 1.0 - sum(missing.values())
+        return {**{k: v * rest for k, v in dists[0].items()}, **missing}
 
     def _part_proba(self, model, text: str) -> dict[str, float]:
         return part_proba(model, text, self.main_part)

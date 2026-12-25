@@ -19,7 +19,7 @@ SPECIALTIES: dict[str, dict] = {
     "freinage-suspension": {"name": "Freinage et suspension", "families": ["freinage", "suspension", "train-roulant", "direction"]},
     "moteur-distribution": {"name": "Moteur et distribution", "families": ["moteur", "distribution", "refroidissement", "filtration"]},
     "diesel-injection": {"name": "Diesel et injection", "families": ["alimentation", "allumage", "gestion-moteur"]},
-    "electricite": {"name": "Électricité auto", "families": ["electricite", "allumage"]},
+    "electricite": {"name": "Électricité auto", "families": ["electricite", "habitacle", "allumage"]},
     "diagnostic-electronique": {"name": "Diagnostic électronique (valise)", "families": ["gestion-moteur", "electricite"]},
     "embrayage-boite": {"name": "Embrayage et boîte de vitesses", "families": ["transmission", "train-roulant"]},
     "climatisation": {"name": "Climatisation", "families": ["climatisation"]},

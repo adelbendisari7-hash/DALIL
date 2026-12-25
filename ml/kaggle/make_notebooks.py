@@ -772,6 +772,7 @@ PLAN = [("a_lire.jsonl", 0, 13605), ("a_lire_en.jsonl", 0, 9590), ("a_lire.jsonl
         ("a_lire_en.jsonl", 9590, None), ("a_lire.jsonl", 48966, None)]
 # Seconde vague : ce que les carnets a et b n'ont pas eu le temps de lire (42 683 discussions, dans cet ordre)
 SUITE = [("a_lire_plus.jsonl", 0, None), ("a_lire_en.jsonl", 10356, None), ("a_lire.jsonl", 48966, None)]
+RESTE = [("a_lire.jsonl", 55461, None)]   # ce que c n'a pas lu
 
 
 def professeur(juge: str, essais: list[tuple], lot: tuple | None = None, heures: float = 11.2,
@@ -818,11 +819,12 @@ fils = [threading.Thread(target=carte, args=(k, e)) for k, e in enumerate(PAR_CA
 
 NOTEBOOKS = {
     # deux élèves en même temps : l'un lit d'abord les forums (mots masqués), l'autre part du modèle français tel quel ;
-    # puis deux comparaisons depuis le modèle déjà adapté : sans les étiquettes « probables », et pièces rares renforcées
-    "08_eleve": eleve([["--modele almanach/camembertv2-base --nom v2 --adaptation 1 --epoques 5",
-                        "--modele /tmp/v2_adapte --nom v2_surs --epoques 5 --poids_min 0.45"],
-                       ["--modele almanach/camembertav2-base --nom av2 --epoques 5 --lr 3e-5",
-                        "--modele /tmp/v2_adapte --nom v2_rares --epoques 5 --equilibre 0.5"]]),
+    # les fautes de frappe simulées (--bruit) sont comparées à un apprentissage sans elles, et une seconde graine est essayée
+    # (première comparaison du 25/12/2026 : les étiquettes « probables » aident, renforcer les pièces rares n'apporte rien)
+    "08_eleve": eleve([["--modele almanach/camembertv2-base --nom v2 --adaptation 1 --epoques 5 --bruit 0.35",
+                        "--modele /tmp/v2_adapte --nom v2_net --epoques 5"],
+                       ["--modele almanach/camembertav2-base --nom av2 --epoques 5 --lr 3e-5 --bruit 0.35",
+                        "--modele almanach/camembertav2-base --nom av2_b --epoques 5 --lr 3e-5 --bruit 0.35 --graine 29"]]),
     "07_professeur_essai_tpu": professeur_tpu([("direct", None, 0, 300), ("reflechi", "low", 0, 300)], heures=2.5),
     # calibrage : 300 cas déjà vérifiés à la main, avec et sans preuve recopiée
     "07_professeur_essai_qwen4": professeur("qwen4", [("preuve", 16, True, 0, 300), ("sans", 24, False, 0, 300)], heures=1.5),
@@ -831,6 +833,9 @@ NOTEBOOKS = {
     "07_professeur_a": professeur("gemma4", [("a", 16, True, 0, None)], lot=(0, 2), plan=PLAN),
     "07_professeur_b": professeur("gemma4", [("b", 16, True, 0, None)], lot=(1, 2), plan=PLAN),
     "07_professeur_c": professeur("gemma4", [("c", 16, True, 0, None)], heures=4.85, plan=SUITE),   # fin du quota du 25/12
+    # troisième vague (26/12/2026) : le reste, avec les 24 pièces ajoutées à la liste
+    "07_professeur_d": professeur("gemma4", [("d", 16, True, 0, None)], lot=(0, 2), plan=RESTE),
+    "07_professeur_e": professeur("gemma4", [("e", 16, True, 0, None)], lot=(1, 2), plan=RESTE),
     "07_professeur_tpu": professeur_tpu([("complet", None, 0, None)], heures=8.6, plan=PLAN),
     "01_traduction": NB_TRANSLATE,
     "02_encodeur_fr": encoder("fr"),          # variante B sur textes traduits (après le carnet 01)

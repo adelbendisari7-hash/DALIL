@@ -47,7 +47,7 @@
 
 ### 4.2 Pièces et magasins
 
-- Taxonomie des pièces (15 familles, 81 sous-familles, synonymes) et recherche directe par nom ou par référence.
+- Taxonomie des pièces (16 familles, 105 sous-familles, synonymes) et recherche directe par nom ou par référence.
 - **Liste et carte des magasins** sans choisir de pièce, du plus près au plus loin ou par wilaya.
 - **Score des magasins** (cinq signaux : produit compatible au catalogue, marque, famille de pièce, proximité, fiabilité), avec un poids léger pour les avis à partir de 3 avis vérifiés. La raison du classement est affichée.
 - **Comparaison des prix**, carte et liste, tri « du plus près », lien « Itinéraire », contact par **appel** ou **WhatsApp** (message prérempli avec véhicule et pièce).
@@ -127,7 +127,7 @@ Mots de passe chiffrés (scrypt), double authentification obligatoire pour l'adm
 | Inscription d'un magasin en moins de 3 min, produit en moins de 30 s | Parcours prévu pour ; à chronométrer sur le terrain |
 | Textes de l'interface dans des fichiers de traduction | Français et arabe |
 | Traçabilité de l'IA | Chaque diagnostic garde la version du modèle, les passages utilisés et le résultat |
-| Qualité | 577 tests de l'API, 17 fichiers de scénarios de bout en bout, intégration continue |
+| Qualité | 635 tests de l'API, 17 fichiers de scénarios de bout en bout, intégration continue |
 
 ## 9. Ce qui reste à faire
 

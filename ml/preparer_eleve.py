@@ -6,7 +6,8 @@
     -> data/processed/eleve/bilan.json               ce qui a été gardé et écarté
 
 Chaque discussion lue par le professeur donne jusqu'à deux textes : la question du forum telle quelle, et les symptômes
-résumés en une ou deux phrases (longueur habituelle des questions posées à DALIL). La réponse à apprendre est souple : la
+résumés en une ou deux phrases (longueur habituelle des questions posées à DALIL). S'y ajoutent, avec un poids faible, deux
+textes courts (titre de la discussion, premier symptôme du résumé) : les conducteurs écrivent souvent cinq mots. La réponse à apprendre est souple : la
 pièce trouvée, plus une petite part pour les autres pièces à vérifier.
 
 Garde-fous : les discussions « controle » et les jeux de test (data/test_prive/, data/test/) ne sont jamais prises ; un
@@ -23,6 +24,7 @@ import re
 import sys
 import unicodedata
 from collections import Counter, defaultdict
+from functools import lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -37,7 +39,7 @@ DISCUSSIONS = ROOT / "data" / "processed" / "discussions"
 OUT = ROOT / "data" / "processed" / "eleve"
 VERIFIES = ROOT / "data" / "processed" / "forums_causes_verifiees_v4.jsonl"
 EXEMPLES = ROOT / "data" / "seed" / "diagnosis_examples_fr.jsonl"
-POIDS = {"verifie": 2.0, "confirmee": 1.0, "probable": 0.35, "resume": 0.7, "resume_en": 0.5, "fiche": 1.0}
+POIDS = {"verifie": 2.0, "confirmee": 1.0, "probable": 0.35, "resume": 0.7, "resume_en": 0.5, "fiche": 1.0, "court": 0.35}
 PART_AUTRES = 0.15       # part de la réponse laissée aux autres pièces à vérifier
 VAL_POUR_MILLE = 50
 
@@ -67,19 +69,57 @@ RATTRAPAGE = {
     "sonde-lambda": "sonde lambda", "flexible-frein": "flexible de frein", "capteur-arbre-came": "capteur arbre a cames",
     "filtre-carburant": "filtre a gasoil|filtre a carburant", "biellette-stabilisatrice": "barre stabilisatrice",
     "regulateur-pression": "regulateur de pression", "silencieux": "silencieux", "liquide-frein": "liquide de frein",
-    "joints-queue-soupape": "joints de soupapes|joints de soupape", "capteur-abs": "capteur abs",
+    "joints-queue-soupape": "joints de soupapes|joints de soupape|joints de queue de soupape", "capteur-abs": "capteur abs",
+    "fusibles-cosses": "centrale clignotante|faisceau electrique", "vase-expansion": "bouchon de vase|bouchon de vase d expansion",
+    "radiateur-chauffage": "radiateur de chauffage", "sonde-temperature": "sonde de temperature|thermocontact", "radiateur": "radiateur",
+    "durite-carburant": "durite de carburant",
 }
+# Pièces ajoutées à la liste le 25/12/2026, après la première lecture (carnets a, b, c) : le professeur les avait écrites en
+# toutes lettres dans « autre ». Motifs sur le nom seul, du plus précis au plus général ; le premier qui convient gagne.
+NOUVELLES = [(piece, re.compile(motif)) for piece, motif in (
+    ("direction-electrique", r"colonne de direction|direction assistee.*electrique|(module|moteur|calculateur|boitier).*direction"),
+    ("bloc-abs", r"\b(bloc|module|calculateur|boitier|pompe)\b.*\babs\b|^bloc hydraulique$"),
+    ("servofrein", r"servo ?frein|master ?vac|assistance de frein|^(joint |support )?(de )?pompe a (vide|depression)$"),
+    ("contacteur-frein", r"(contacteur|interrupteur).*\b(frein|stop)\b(?!.* main| de parking)|capteur de pedale de frein"),
+    ("neiman", r"neiman|(contacteur|contact).*\b(cle|allumage|demarrage)\b|barillet de contact|antivol de direction"),
+    ("antidemarrage-cle", r"anti ?demarrage|transpondeur|\bcles?\b|telecommande|immobili|carte (mains|de demar)"),
+    ("leve-vitre", r"leve ?(vitre|glace)|vitre electrique|moteur de vitre|(cable|mecanisme|interrupteur).*vitre"),
+    ("essuie-glace", r"essuie|lave ?glace"),
+    ("serrure-porte", r"serrure|centralisation|verrouillage|poignee|fermeture centralisee"),
+    ("commodo", r"com+od[oe]|warning|commande.*(clignotant|phare)"),
+    ("ventilation-habitacle", r"pulseur|resistance (de |du |d )?(ventil|chauffage)|(moteur|module|commande|relais) (de |du )?ventilation|"
+                              r"ventilateur.*(chauffage|habitacle|interieur)"),
+    ("jauge-carburant", r"(jauge|sonde|flotteur|capteur de niveau)(?!.*(huile|gaz|optique|additif|temperature|lambda|pression)).*"
+                        r"(carburant|essence|gas ?oil|reservoir|niveau)"),
+    ("capteur-pression-huile", r"(capteur|sonde|contacteur).*pression.*huile|mano\w*.*huile"),
+    ("capteur-vitesse", r"capteur de vitesse$|capteur de vitesse (du )?vehicule|prise tachy"),
+    ("compteur", r"^(?!ampoule|retro).*(compteur(?! de vidange)|tableau de bord|combine)"),
+    ("allumeur", r"\ballumeur|\bdelco|faisceau (d allumage|de bougie|haute)|(fils?|cables?) (de |d )(bougie|allumage|haute)|"
+                 r"module d allumage|\brupteur|vis platinee|^tete d allumage"),
+    ("carburateur", r"carburateur|gicleur"),
+    ("poulie-damper", r"damper|poulie (de )?vilebrequin|^poulie$"),
+    ("commande-vitesses", r"tringlerie(?!.*embrayage)|levier de vitesse|(cable|commande|biellette|selecteur)s?.*(vitesse|boite|selection)"),
+    ("joints-huile", r"joints? sp[iy]|carter|refroidisseur d huile|echangeur.*huile|reniflard|fuite d huile|joints? de vilebrequin|"
+                     r"bouchon de vidange"),
+    ("durite-air-turbo", r"(durite|tuyau|tube|flexible|conduit|manchon)(?!.*(graissage|huile)).*(turbo|air|admission|depression|vide|suralim)|"
+                         r"prise d air|intercooler|joint.*admission"),
+    ("electrovanne-turbo", r"electrovanne.*(turbo|purge|canister|n75|suralim)|^electrovanne$|wastegate|geometrie (variable|du turbo)"),
+    ("moteur-interne", r"^(?!.*(courroie|capteur|silentbloc|poulie|electrovanne)).*(soupape|bielles?\b|coussinet|poussoir|"
+                       r"arbres? a cames?|vilebrequin|piston|culbuteur|pompe a huile|linguet)|^(bloc )?moteur( casse| hs| serre)?$"),
+    ("calculateur", r"calculateur(?!.*(airbag|clim))|\b(ecu|bsi|bsm|uch|ecm|pcm)\b|boitier electronique"),
+)]
 PAR_NOM = {nom: piece for piece, noms in RATTRAPAGE.items() for nom in noms.split("|")}
 # résumés où le professeur dit qu'il n'y a rien à résumer
 SANS_SYMPTOME = re.compile(r"^(l.auteur|le conducteur|l.utilisateur)\b|ne décrit pas|aucun symptôme (décrit|précis|mentionné)", re.I)
 
 
 def rattraper(avis: dict) -> dict:
-    """« autre » + nom exact d'une pièce de la liste -> cette pièce."""
+    """« autre » + nom écrit d'une pièce de la liste -> cette pièce."""
     if avis.get("piece") != "autre":
         return avis
     nom = unicodedata.normalize("NFKD", (avis.get("autre") or "").lower()).encode("ascii", "ignore").decode()
-    piece = PAR_NOM.get(re.sub(r"[^a-z0-9]+", " ", nom).strip())
+    nom = re.sub(r"[^a-z0-9]+", " ", nom).strip()
+    piece = PAR_NOM.get(nom) or next((p for p, motif in NOUVELLES if motif.search(nom)), None)
     return {**avis, "piece": piece} if piece else avis
 
 
@@ -98,6 +138,31 @@ def cible(piece: str, possibles: list[str]) -> dict[str, float]:
     poids = [3, 2, 1][:len(autres)]
     out = {p: round(PART_AUTRES * w / sum(poids), 4) for p, w in zip(autres, poids)}
     return {piece: 1.0 - sum(out.values()), **out}
+
+
+VIDES = set("""probleme problemes prob pb pbs panne pannes souci soucis question questions aide help sos urgent besoin svp merci
+bonjour salut avis conseil conseils voiture auto vehicule moteur diesel essence hdi tdi dci cdi avec sans pour dans mon mon ma mes sur
+une des les qui que est pas plus apres depuis quand comment pourquoi tres""".split())
+
+
+@lru_cache
+def mots_vehicules() -> frozenset[str]:
+    """Marques et modèles : « problème clio 2 » ne dit rien de la panne."""
+    marques = json.loads((ROOT / "data" / "seed" / "vehicles.json").read_text(encoding="utf-8"))
+    return frozenset(w for w in re.findall(r"[a-z0-9]+", norm(json.dumps(marques, ensure_ascii=False))) if len(w) > 2)
+
+
+def courts(question: str, resume: str) -> list[str]:
+    """Titre de la discussion et premier symptôme du résumé, s'ils disent quelque chose de la panne."""
+    out = []
+    titre = question.split(". ")[0].strip()
+    utiles = [w for w in re.findall(r"[a-z]{3,}", norm(titre)) if w not in VIDES and w not in mots_vehicules()]
+    if titre != question and 2 <= len(titre.split()) <= 12 and len(set(utiles)) >= 2:
+        out.append(titre)
+    debut = re.split(r", | et (?=le |la |les |un |une |l'|elle |il )|(?<=[.;!?])\s", resume)[0].strip(" .,;")
+    if 5 <= len(debut.split()) <= 10 and len(resume.split()) > len(debut.split()) + 3:
+        out.append(debut)
+    return out
 
 
 def fusionner(avis: list[dict]) -> dict | None:
@@ -170,11 +235,14 @@ def main() -> None:
         elif resume:
             poids = f["poids"] * POIDS["resume" if francais else "resume_en"]
             ajouter(resume, f["cible"], poids, "resume" if francais else "resume_en", r["id"], val)
+        if francais and not val:
+            for texte in courts(r["question"], "" if SANS_SYMPTOME.search(resume) else resume):
+                ajouter(texte, f["cible"], f["poids"] * POIDS["court"], "court", r["id"])
     f2p = {f["slug"]: max(f["parts"].items(), key=lambda x: x[1])[0]
            for f in json.loads((ROOT / "data" / "seed" / "faults.json").read_text(encoding="utf-8"))["faults"]}
     for r in lire(EXEMPLES):
         ajouter(r["text"], {f2p[r["fault"]]: 1.0}, POIDS["fiche"], "fiche", f"fiche:{r['fault']}")
-    assert set(RATTRAPAGE) <= pieces, set(RATTRAPAGE) - pieces
+    assert (connues := set(RATTRAPAGE) | {p for p, _ in NOUVELLES}) <= pieces, connues - pieces
     inconnues = {p for x in lignes for p in x["cible"]} - pieces - {"autre"}
     if inconnues:
         raise SystemExit(f"pièces hors de la liste : {inconnues}")
