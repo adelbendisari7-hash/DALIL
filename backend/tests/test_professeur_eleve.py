@@ -8,6 +8,7 @@ for d in ("ml", "ml/kaggle", "data"):
     sys.path.insert(0, str(ROOT / d))
 
 import joblib  # noqa: E402
+import pytest  # noqa: E402
 
 import assembler_melange as M  # noqa: E402
 import preparer_anglais as A  # noqa: E402
@@ -82,6 +83,29 @@ def test_melange_des_classifieurs(tmp_path):
     p = m.predict_proba("la batterie est à plat")
     assert m.target == "part" and m.labels == ["alternateur", "batterie"] and "v1" in m.version and "v2" in m.version
     assert abs(sum(p.values()) - 1) < 1e-6 and p["batterie"] > p["alternateur"]
+
+
+def test_melange_par_panne_et_selon_la_longueur(tmp_path):
+    """Texte court : l'ancien modèle décide ; texte long : les élèves. Réponse directement en pannes."""
+    class Fixe:
+        def __init__(self, target, probs):
+            self.target, self.probs, self.labels, self.version = target, probs, list(probs), target
+        def predict_proba(self, text):
+            return self.probs
+    ancien = Fixe("fault", {"batterie_hs": 0.9, "alternateur_hs": 0.1})
+    eleve = Fixe("part", {"batterie": 0.1, "alternateur": 0.6, "autre": 0.3})
+    m = C.BlendedClassifier([ancien, eleve], [0.2, 0.8], {"batterie_hs": "batterie", "alternateur_hs": "alternateur"},
+                            short=(1.0, 8, 30), part_fault={"batterie": "batterie_hs", "alternateur": "alternateur_hs"})
+    assert m.target == "fault" and m.labels == ["alternateur_hs", "batterie_hs"]
+    assert m.weights_for("mot " * 5) == [1.0, 0.0] and m.weights_for("mot " * 60) == pytest.approx([0.2, 0.8])
+    assert m.weights_for("mot " * 19) == pytest.approx([0.6, 0.4])
+    court, long = m.predict_proba("mot " * 5), m.predict_proba("mot " * 60)
+    assert court["batterie_hs"] > 0.85 and long["alternateur_hs"] > long["batterie_hs"]
+
+
+def test_chaque_piece_a_une_panne_pour_le_melange():
+    from pipeline.taxonomy_map import taxonomy
+    assert set(M.pannes_des_pieces()) == set(taxonomy()["parent"])
 
 
 def test_le_jeu_de_l_eleve_ignore_les_cas_mis_de_cote(tmp_path, monkeypatch, capsys):

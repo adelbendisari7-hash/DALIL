@@ -33,7 +33,7 @@ avec sa licence. `knowledge_chunks.license` est obligatoire en base.
 | NHTSA, plaintes 2020 à 2026 (fichiers complets) | `ml/preparer_anglais.py` ← `raw/nhtsa/flat/` | Domaine public (US) | Entraînement de l'élève (25/12/2026) | Seulement les plaintes qui racontent une réparation ou un diagnostic. Le professeur en tire la pièce et réécrit les symptômes en français : textes produits par un modèle, moins comptés, jamais utilisés pour mesurer |
 | MQA, partie largus.fr (Hugging Face `clips/mqa`) | `ml/preparer_mqa.py` → `raw/mqa/largus_absents.jsonl` | CC0 pour le corpus ; textes couverts par l'accord déclaré de L'Argus | Entraînement de l'élève (25/12/2026) | 3 083 discussions absentes de notre base. Les autres forums français du corpus sont exclus (voir plus bas) |
 | Modèle « professeur » Gemma 4 26B-A4B (`unsloth/gemma-4-26B-A4B-it-qat-GGUF`) | `ml/kaggle/professeur.py` | Apache 2.0 | Étiquetage (25/12/2026) | Lit les discussions sur Kaggle (jeu privé, textes anonymisés). Essayés aussi : Qwen4-35B-A3B et Qwen3.8-27B, Apache 2.0 |
-| Modèles « élèves » CamemBERT v2 et CamemBERTa v2 (`almanach/camembertv2-base`, `almanach/camembertav2-base`) | `ml/kaggle/eleve.py` | MIT | En cours (25/12/2026) | Affinés sur nos données ; poids hors git |
+| Modèles « élèves » CamemBERT v2 et CamemBERTa v2 (`almanach/camembertv2-base`, `almanach/camembertav2-base`) | `ml/kaggle/eleve.py` | MIT | En service (25/12/2026) | Affinés sur nos données ; poids hors git |
 
 Pipeline complet, rejouable : `python data/pipeline/run.py all` (voir `data/processed/report.md`).
 

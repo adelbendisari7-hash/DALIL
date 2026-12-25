@@ -361,7 +361,7 @@ par le défaut de chargement du reclassement au démarrage. Les 6 fiches ne font
 en top-1 et un perdu en top-3 sur le contrôle L'Argus (pompe à carburant, ctl035), rien d'autre ne bouge. Fiches
 gardées : elles sont nécessaires aux voyants ABS, airbag, pneus, ESP et FAP.
 
-## Professeur et élève : nouveau modèle français (25/12/2026, en cours)
+## Professeur et élève : nouveau modèle français (25/12/2026, en service)
 
 **Pourquoi.** Le classifieur en service a appris de 892 cas vérifiés à la main ; 31 des 81 pièces n'en ont aucun. Les deux
 forums contiennent pourtant 83 204 discussions utilisables, où la cause est souvent écrite plus loin que la question : dans
@@ -392,3 +392,43 @@ du rangement (joint d'injecteur, poulie d'alternateur, faux contact sur un capte
 
 **Point de départ à battre** (`ml/evaluer_eleve.py`, classifieur seul, sans recherche ni règles) : 359 vrais cas jamais
 appris, bonne pièce en premier 40,9 % (intervalle à 95 % : 36 à 46), dans les trois premières 65,2 %.
+
+**Lecture et apprentissage.** 60 031 discussions lues, 14 595 pannes confirmées ; jeu de l'élève : 81 325 textes, 949 pour
+la validation. Classifieur seul, bonne pièce en premier / dans les trois premières :
+
+| Classifieur seul | 359 vrais cas | 51 cas neufs |
+| --- | ---: | ---: |
+| Ancien modèle | 41 / 65 % | 25 / 43 % |
+| CamemBERT v2 (`v2`) | 45 / 77 % | 43 / 73 % |
+| CamemBERTa v2 (`av2`) | 44 / 79 % | 43 / 69 % |
+| `v2` sans les pannes seulement « probables » | 39 / 68 % | 39 / 71 % |
+| `v2`, pièces rares renforcées | 43 / 76 % | 49 / 75 % |
+| **Mélange retenu** (ancien 0,15, `v2` 0,425, `av2` 0,425) | **49 / 80 %** | **43 / 73 %** |
+
+Les pannes « probables » aident : lire le reste des discussions est utile. Les modèles compressés (int8) perdent trop
+(42 -> 35 %) et ne sont pas utilisés : 446 Mo par élève.
+
+**Le mélange** (`ml/artifacts/melange_v5.joblib`, `BlendedClassifier`) : moyenne géométrique au niveau de la panne. Les élèves
+ont appris de longs messages de forum et sont moins bons sur les phrases brèves : jusqu'à 8 mots, l'ancien modèle décide
+seul ; sa part descend ensuite jusqu'à 0,15 à 30 mots. Parts et seuils choisis sur la validation et les phrases écrites par
+l'équipe ; les deux contrôles de vrais cas n'ont servi qu'à constater.
+
+**Chaîne complète, recherche hybride (celle du lanceur), 79 pannes, sans modèle de langage :**
+
+| Jeu | Ancien, 1re / 3 premières | Nouveau, 1re / 3 premières | Écart (intervalle à 95 %) |
+| --- | ---: | ---: | --- |
+| 359 vrais cas de forums | 37,9 / 61,0 % | **45,1 / 75,8 %** | +7,2 [1,9 ; 12,5] / +14,8 [10,0 ; 19,5] |
+| 51 cas neufs | 21,6 / 47,1 % | **37,3 / 68,6 %** | +15,7 [3,9 ; 27,5] / +21,6 [7,8 ; 35,3] |
+| 54 cas écrits par l'équipe (nombre) | 50 / 53 | 50 / 53 | aucun |
+| 50 phrases de réglage (nombre) | 46 / 47 | 46 / 47 | aucun |
+| 45 phrases de l'audit d'Oran (nombre) | 41 / 42 | 41 / 42 | aucun |
+
+Refus des textes hors sujet inchangés (18 sur 18) ; vrais cas sans réponse : 16 -> 4. En recherche par mots-clés seule :
+36,2 / 59,1 % -> 45,7 / 75,5 % et 25,5 / 47,1 % -> 43,1 / 68,6 %. Coût : 1,3 Go de mémoire, 4 s de chargement, 0,3 à 0,6 s par
+question (diagnostic complet sur le portable : 4,7 à 6,1 s sur 8 longs messages, contre 3,8 à 5,0 s). **Limites :** français seulement (la darija reste à l'ancien modèle et à ses règles) ; une vraie panne de forum sur
+quatre n'est pas dans les trois premières réponses ; 51 cas neufs font une marge large ; le chiffre du mémoire reste à venir
+d'Oran.
+
+**Retour en arrière :** `OLD_MODEL=1` dans `DEMARRER-DALIL.bat` (l'ancien est aussi repris si un fichier manque).
+**Suite :** lire les 42 683 discussions restantes (`07_professeur_c`, puis `d` et `e`), refaire le jeu de l'élève, comparer de la
+même façon.

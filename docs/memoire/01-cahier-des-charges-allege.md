@@ -96,7 +96,8 @@ Mots de passe chiffrés (scrypt), double authentification obligatoire pour l'adm
 | C. Recherche + modèle de langage affiné | 82 % | 20 s |
 | D. Chaîne complète + modèle de langage affiné | 88 % | 20 à 46 s |
 
-- **En service** : un classifieur à deux niveaux (le modèle de référence propose, un modèle de familles appris sur de vrais cas de forums reclasse). Le modèle de langage affiné (Qwen3-4B + LoRA, entraîné sur Kaggle) reste une option : il ne gagne pas assez en précision pour ses 20 à 46 secondes sur le processeur d'un portable, alors que le cahier demande moins de 10 secondes.
+- **En service** : un mélange de trois classifieurs. Un classifieur à deux niveaux (le modèle de référence propose, un modèle de familles appris sur de vrais cas de forums reclasse) décide seul sur les phrases courtes ; deux modèles français de type CamemBERT prennent le relais sur les descriptions détaillées. Ils ont été entraînés par la méthode « professeur et élève » : un grand modèle ouvert a lu 60 031 discussions de forums et donné la pièce en cause, les petits modèles ont appris à la trouver depuis la question seule. Sur 359 vrais cas jamais appris, la bonne pièce est en premier dans 45 % des cas (38 % avant) et dans les trois premières dans 76 % (61 % avant).
+- **Modèle de langage** : le modèle de langage affiné (Qwen3-4B + LoRA, entraîné sur Kaggle) reste une option : il ne gagne pas assez en précision pour ses 20 à 46 secondes sur le processeur d'un portable, alors que le cahier demande moins de 10 secondes.
 - **Sons du moteur** : modèle général exporté en ONNX, plus une empreinte propre à chaque voiture.
 - **Chiffre du mémoire** : il viendra du jeu de test d'Oran (cas réels annotés par des mécaniciens), qui ne sert jamais à entraîner.
 
@@ -126,7 +127,7 @@ Mots de passe chiffrés (scrypt), double authentification obligatoire pour l'adm
 | Inscription d'un magasin en moins de 3 min, produit en moins de 30 s | Parcours prévu pour ; à chronométrer sur le terrain |
 | Textes de l'interface dans des fichiers de traduction | Français et arabe |
 | Traçabilité de l'IA | Chaque diagnostic garde la version du modèle, les passages utilisés et le résultat |
-| Qualité | 575 tests de l'API, 17 fichiers de scénarios de bout en bout, intégration continue |
+| Qualité | 577 tests de l'API, 17 fichiers de scénarios de bout en bout, intégration continue |
 
 ## 9. Ce qui reste à faire
 

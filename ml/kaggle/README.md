@@ -72,7 +72,10 @@ Commandes avec `ml/kaggle/.venv/Scripts/python ml/kaggle/kaggle_run.py` ; `KAGGL
    gardé). Le journal affiche des lignes « TÉMOIN » : les réponses aux 300 cas vérifiés, pour mesurer sans attendre la fin.
    `07_professeur_tpu` : même lecture avec Qwen3.8-27B sur TPU, si Kaggle en attribue un.
 3. `output 07_professeur_a`, puis `python ml/evaluer_professeur.py ...` et `python ml/preparer_eleve.py ...`.
-4. `dataset-eleve`, `push 08_eleve`, `output 08_eleve` : un dossier ONNX par élève.
+   Suite de la lecture : `07_professeur_c`, puis `d` et `e` (discussions restantes, plan `SUITE` de `make_notebooks.py`).
+4. `dataset-eleve`, `push 08_eleve`, `output 08_eleve` : un dossier ONNX par élève, à copier dans `ml/artifacts/eleve/`.
+5. `python ml/evaluer_eleve.py`, puis `python ml/assembler_melange.py` (exemple en tête du script) : le fichier que lit
+   l'application.
 
 Essai du code d'entraînement sur le PC, sans carte graphique : variables `ELEVE_ENTREE`, `ELEVE_SORTIE`, `ELEVE_TMP` et
 option `--essai 16`.

@@ -770,6 +770,8 @@ print(json.dumps(res, ensure_ascii=False, indent=1))'''),
 # rares, discussions où l'auteur revient, reste des cas anglais, puis discussions sans retour de l'auteur
 PLAN = [("a_lire.jsonl", 0, 13605), ("a_lire_en.jsonl", 0, 9590), ("a_lire.jsonl", 13605, 48966),
         ("a_lire_en.jsonl", 9590, None), ("a_lire.jsonl", 48966, None)]
+# Seconde vague : ce que les carnets a et b n'ont pas eu le temps de lire (42 683 discussions, dans cet ordre)
+SUITE = [("a_lire_plus.jsonl", 0, None), ("a_lire_en.jsonl", 10356, None), ("a_lire.jsonl", 48966, None)]
 
 
 def professeur(juge: str, essais: list[tuple], lot: tuple | None = None, heures: float = 11.2,
@@ -828,6 +830,7 @@ NOTEBOOKS = {
     # lecture complète, partagée entre deux carnets (numéros pairs et impairs)
     "07_professeur_a": professeur("gemma4", [("a", 16, True, 0, None)], lot=(0, 2), plan=PLAN),
     "07_professeur_b": professeur("gemma4", [("b", 16, True, 0, None)], lot=(1, 2), plan=PLAN),
+    "07_professeur_c": professeur("gemma4", [("c", 16, True, 0, None)], heures=4.85, plan=SUITE),   # fin du quota du 25/12
     "07_professeur_tpu": professeur_tpu([("complet", None, 0, None)], heures=8.6, plan=PLAN),
     "01_traduction": NB_TRANSLATE,
     "02_encodeur_fr": encoder("fr"),          # variante B sur textes traduits (après le carnet 01)

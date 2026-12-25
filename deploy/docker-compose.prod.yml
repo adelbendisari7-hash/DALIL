@@ -31,8 +31,9 @@ services:
       DALIL_ADMIN_PHONES: ${DALIL_ADMIN_PHONES:-}
       DALIL_SEED_ARGS: --no-demo
       DALIL_RETRIEVAL_MODE: hybrid
-      DALIL_CLASSIFIER_PATH: /app/ml/artifacts/famille_rerank_a0.25.joblib
-      DALIL_MODEL_VERSION: ${DALIL_MODEL_VERSION:-tfidf-lr-reels-forums+familles-largus-techniconnexion-a0.25}
+      # copier aussi famille_rerank_a0.25.joblib, eleve/v2 et eleve/av2 (0,9 Go) ; ancien modèle : famille_rerank_a0.25.joblib
+      DALIL_CLASSIFIER_PATH: /app/ml/artifacts/melange_v5.joblib
+      DALIL_MODEL_VERSION: ${DALIL_MODEL_VERSION:-v5-eleves-20261225}
       DALIL_LLM_PROVIDER: none
       DALIL_DATA_DIR: /app/data
       DALIL_MEDIA_DIR: /app/uploads

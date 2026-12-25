@@ -43,7 +43,7 @@ DISCUSSIONS_SLUG = "dalil-discussions"   # discussions anonymisées (ml/preparer
 ELEVE_SLUG = "dalil-eleve"               # jeu d'entraînement de l'élève (ml/preparer_eleve.py)
 NOTEBOOKS = {
     **{f"07_professeur_{x}": {"slug": f"dalil-07-professeur-{x.replace('_', '-')}", "outputs": ["etiquettes_*.jsonl"],
-                              "base": DISCUSSIONS_SLUG} for x in ("essai_qwen4", "essai_gemma4", "a", "b")},
+                              "base": DISCUSSIONS_SLUG} for x in ("essai_qwen4", "essai_gemma4", "a", "b", "c", "d", "e")},
     **{f"07_professeur_{x}": {"slug": f"dalil-07-professeur-{x.replace('_', '-')}", "outputs": ["etiquettes_*.jsonl", "vllm.log"],
                               "base": DISCUSSIONS_SLUG, "tpu": True} for x in ("essai_tpu", "tpu")},
     "08_eleve": {"slug": "dalil-08-eleve", "outputs": ["*.onnx", "*.json", "*.npz", "*.log"], "base": ELEVE_SLUG},
