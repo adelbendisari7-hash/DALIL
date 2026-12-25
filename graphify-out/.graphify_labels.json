@@ -1,6 +1,5 @@
 {
   "4": "Pipeline de données : traduction et chargement (2)",
-  "6": "Classifieur à deux niveaux",
   "7": "Pipeline : outils communs",
   "10": "Recherche dense (index de vecteurs)",
   "16": "Tests de l'API",
@@ -30,7 +29,6 @@
   "79": "Cahier des charges",
   "81": "Production : variables d'environnement",
   "82": "Configuration TypeScript",
-  "84": "Adresses (Nominatim) et tests d'inscription",
   "87": "Essais à Oran (protocole)",
   "104": "Lecture d'archives en flux",
   "110": "Plan côté magasin",
@@ -38,8 +36,6 @@
   "112": "Tests Android",
   "115": "Sauvegardes chiffrées",
   "116": "Dependabot",
-  "117": "Bruits au diagnostic",
-  "119": "Entraînement des sons",
   "125": "Production : durcissement des conteneurs",
   "126": "Son du moteur et vecteurs (2) (2)",
   "127": "Icônes Android",

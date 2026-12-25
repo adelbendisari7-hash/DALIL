@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 from functools import lru_cache
 from pathlib import Path
 
@@ -165,12 +166,51 @@ class FamilyRerankedClassifier:
         return {label: v / total for label, v in scores.items()}
 
 
+def part_proba(model, text: str, main_part: dict[str, str]) -> dict[str, float]:
+    """Réponse d'un classifieur ramenée aux pièces de la liste (« autre » retiré), quelle que soit sa cible."""
+    probs = model.predict_proba(text)
+    if model.target != "part":
+        by_part: dict[str, float] = {}
+        for fault, p in probs.items():
+            if fault in main_part:
+                by_part[main_part[fault]] = by_part.get(main_part[fault], 0.0) + p
+        probs = by_part
+    probs = {k: v for k, v in probs.items() if k != "autre"}
+    total = sum(probs.values()) or 1.0
+    return {k: v / total for k, v in probs.items()}
+
+
+def blend(dists: list[dict[str, float]], weights: list[float]) -> dict[str, float]:
+    """Moyenne géométrique : une pièce doit convenir un peu à tous les modèles pour rester en tête."""
+    keys = {k for d in dists for k in d}
+    scores = {k: math.exp(sum(w * math.log(d.get(k, 0.0) + 1e-4) for d, w in zip(dists, weights))) for k in keys}
+    total = sum(scores.values()) or 1.0
+    return {k: v / total for k, v in scores.items()}
+
+
+class BlendedClassifier:
+    """Mélange de classifieurs (ml/assembler_melange.py) : l'ancien modèle et les « élèves » appris sur les forums."""
+
+    target = "part"
+
+    def __init__(self, members: list, weights: list[float], main_part: dict[str, str], version: str | None = None):
+        self.members, self.weights, self.main_part = members, [float(w) for w in weights], main_part
+        self.version = version or "+".join(str(m.version) for m in members)
+        self.labels: list[str] = sorted({main_part.get(x, x) for m in members for x in m.labels} - {"autre"})
+
+    def predict_proba(self, text: str) -> dict[str, float]:
+        return blend([part_proba(m, text, self.main_part) for m in self.members], self.weights)
+
+
 def load_classifier(path: Path):
     """Charge un classifieur : fichier .joblib (pipeline seul, dict avec target/version, ou classifieur à deux
-    niveaux « family_rerank ») ou dossier ONNX."""
+    niveaux « family_rerank », mélange « blend ») ou dossier ONNX."""
     if path.is_dir():
         return OnnxEncoderClassifier(path)
     obj = joblib.load(path)
+    if isinstance(obj, dict) and obj.get("kind") == "blend":   # chemins des membres relatifs au fichier
+        members = [load_classifier((path.parent / m["path"]).resolve()) for m in obj["members"]]
+        return BlendedClassifier(members, [m["weight"] for m in obj["members"]], obj["main_part"], obj.get("version"))
     if isinstance(obj, dict) and obj.get("kind") == "family_rerank":
         if obj.get("base_onnx"):   # premier niveau ONNX (CamemBERT-pièces), dossier relatif au fichier .joblib
             base = OnnxEncoderClassifier((path.parent / obj["base_onnx"]).resolve())

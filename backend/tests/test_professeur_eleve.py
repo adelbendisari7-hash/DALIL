@@ -7,11 +7,14 @@ ROOT = Path(__file__).resolve().parents[2]
 for d in ("ml", "ml/kaggle", "data"):
     sys.path.insert(0, str(ROOT / d))
 
-import evaluer_eleve as E  # noqa: E402
+import joblib  # noqa: E402
+
+import assembler_melange as M  # noqa: E402
 import preparer_anglais as A  # noqa: E402
 import preparer_discussions as D  # noqa: E402
 import preparer_eleve as P  # noqa: E402
 import professeur as T  # noqa: E402
+from app.services.diagnosis import classifier as C  # noqa: E402
 
 FAMILLES = json.loads((ROOT / "data" / "seed" / "part_categories.json").read_text(encoding="utf-8"))["families"]
 PIECES = [{"slug": c["slug"], "nom": c["name_fr"]} for f in FAMILLES for c in f["children"]]
@@ -65,9 +68,20 @@ def test_cas_anglais_ranges_par_piece_rare():
     assert [r[0] for r in ordre] == ["3", "2"] and premiers == 1
 
 
-def test_melange_des_classifieurs():
-    m = E.melanger([{"batterie": 0.9, "alternateur": 0.1}, {"batterie": 0.2, "alternateur": 0.8}], [0.5, 0.5])
-    assert abs(sum(m.values()) - 1) < 1e-6 and m["batterie"] > m["alternateur"]
+def test_melange_des_classifieurs(tmp_path):
+    """Un modèle de pannes et un modèle de pièces se mélangent ; « autre » ne compte pas ; le fichier se recharge."""
+    textes = ["la batterie est à plat", "le voyant batterie reste allumé"] * 6
+    pannes = C.FaultClassifier(C.build_pipeline().fit(textes, ["batterie_hs", "alternateur_hs"] * 6), "fault", "v1")
+    pieces = C.FaultClassifier(C.build_pipeline().fit(textes + ["bip"] * 6, ["batterie", "alternateur"] * 6 + ["autre"] * 6), "part", "v2")
+    piece_de = {"batterie_hs": "batterie", "alternateur_hs": "alternateur"}
+    assert set(C.part_proba(pieces, "bip", piece_de)) == {"batterie", "alternateur"}
+    for nom, m in (("a", pannes), ("b", pieces)):
+        joblib.dump({"pipeline": m.pipeline, "target": m.target, "version": m.version}, tmp_path / f"{nom}.joblib")
+    M.assembler([(tmp_path / "a.joblib", 0.4), (tmp_path / "b.joblib", 0.6)], tmp_path / "sous" / "m.joblib", piece_de)
+    m = C.load_classifier(tmp_path / "sous" / "m.joblib")
+    p = m.predict_proba("la batterie est à plat")
+    assert m.target == "part" and m.labels == ["alternateur", "batterie"] and "v1" in m.version and "v2" in m.version
+    assert abs(sum(p.values()) - 1) < 1e-6 and p["batterie"] > p["alternateur"]
 
 
 def test_le_jeu_de_l_eleve_ignore_les_cas_mis_de_cote(tmp_path, monkeypatch, capsys):

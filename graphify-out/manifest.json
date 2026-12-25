@@ -114,10 +114,10 @@
     "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
   },
   "backend/app/services/diagnosis/classifier.py": {
-    "mtime": 1795743900.7810578,
-    "seen": 1796422475.2936957,
-    "ast_hash": "678f38a4e5d4adaedf37e485c393009a",
-    "semantic_hash": "678f38a4e5d4adaedf37e485c393009a"
+    "mtime": 1798162828.6976275,
+    "seen": 1798162940.0553174,
+    "ast_hash": "12474468802d3a8a25625a0dcf7173a6",
+    "semantic_hash": ""
   },
   "backend/app/services/diagnosis/llm.py": {
     "mtime": 1796423816.006684,
@@ -516,9 +516,9 @@
     "semantic_hash": "03263e7873691ddebc97b6f9d7c278ad"
   },
   "CLAUDE.md": {
-    "mtime": 1798162611.7823439,
-    "seen": 1798162744.999765,
-    "ast_hash": "cfe7786026fa90f5b5903b1f8b474f27",
+    "mtime": 1798162872.9563239,
+    "seen": 1798162940.0553174,
+    "ast_hash": "8e89a95a5acad5aef4aacb2a67bdf1e1",
     "semantic_hash": ""
   },
   "README.md": {
@@ -3336,15 +3336,15 @@
     "semantic_hash": ""
   },
   "backend/tests/test_professeur_eleve.py": {
-    "mtime": 1798162639.2974682,
-    "seen": 1798162744.999765,
-    "ast_hash": "bef6c926d128077078a69117e2ce835d",
+    "mtime": 1798162821.4004295,
+    "seen": 1798162940.0553174,
+    "ast_hash": "d9e97de0db415dbc565c75679b47ef10",
     "semantic_hash": ""
   },
   "ml/evaluer_eleve.py": {
-    "mtime": 1798162306.483647,
-    "seen": 1798162744.999765,
-    "ast_hash": "92e6b445609dbf96e057c4d7731a16c8",
+    "mtime": 1798162828.7517865,
+    "seen": 1798162940.0553174,
+    "ast_hash": "21d01170bb41e8faa1f1014d72dc0876",
     "semantic_hash": ""
   },
   "ml/evaluer_professeur.py": {
@@ -3393,6 +3393,12 @@
     "mtime": 1798162524.6142597,
     "seen": 1798162744.999765,
     "ast_hash": "94974aa39f8116af46faf90b881d7287",
+    "semantic_hash": ""
+  },
+  "ml/assembler_melange.py": {
+    "mtime": 1798162821.4038055,
+    "seen": 1798162940.0553174,
+    "ast_hash": "0c893b55c1e2cc88730ef80427afa905",
     "semantic_hash": ""
   },
   "frontend/package-lock.json": {
