@@ -212,11 +212,11 @@ export default function ShopForm({
 /** Pour l'API : champs vides retirés ; avec des horaires structurés, le texte est recalculé par le serveur. */
 export function cleanShop(v: ShopFormValue) {
   // commune déduite de la position par le serveur : on ne l'envoie que si elle est connue
-  const { opening, hours, commune_id, ...rest } = v;
+  const { opening, hours: _shown, commune_id, ...rest } = v;   // `hours` : texte affiché (traduit en arabe), jamais renvoyé
   return {
     ...rest,
     ...(commune_id ? { commune_id } : {}),
     phone: v.phone || null, whatsapp: v.whatsapp || null, address: v.address || null, landmark: v.landmark || null,
-    ...(opening ? { opening: cleanOpening(opening) } : { hours: hours || null }),
+    ...(opening ? { opening: cleanOpening(opening) } : {}),
   };
 }

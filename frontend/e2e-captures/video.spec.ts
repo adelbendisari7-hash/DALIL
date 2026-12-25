@@ -125,8 +125,8 @@ print(sid)
   await etape("avis", async () => {
     const card = page.locator(".ratings");
     await card.getByRole("button", { name: "Donner mon avis" }).click();
-    await card.getByRole("group", { name: "Votre note" }).getByRole("radio", { name: "5 étoile(s)" }).check();
-    await card.getByRole("group", { name: "Accueil du vendeur" }).getByRole("radio", { name: "5 étoile(s)" }).check();
+    await card.getByRole("group", { name: "Votre note" }).getByRole("radio", { name: "5 étoiles" }).check();
+    await card.getByRole("group", { name: "Accueil du vendeur" }).getByRole("radio", { name: "5 étoiles" }).check();
     await card.getByLabel("Votre avis").fill("Pièce trouvée tout de suite, bon prix et vendeur très accueillant.");
     await card.scrollIntoViewIfNeeded();
     await card.screenshot({ path: `${OUT}/09-avis-saisie.png` });
@@ -176,7 +176,7 @@ print(sid)
   await etape("carnet", async () => {
     await page.request.post(`${BASE}/api/v1/me/vehicles/${car.id}/maintenance`, { headers, data: {
       items: ["vidange", "filtre-air"], km: 91500, price: 18500, place: "Garage du quartier", note: "Huile 5W40" } });
-    const iso = (d: number) => new Date(Date.now() + d * 86_400_000).toISOString().slice(0, 10);
+    const iso = (d: number) => new Date(Date.now() + 3_600_000 + d * 86_400_000).toISOString().slice(0, 10);
     await page.request.post(`${BASE}/api/v1/me/vehicles/${car.id}/papers`, { headers, data: {
       kind: "assurance", done_on: iso(-360), valid_until: iso(5), provider: "Assureur" } });
     await page.request.post(`${BASE}/api/v1/me/vehicles/${car.id}/papers`, { headers, data: {

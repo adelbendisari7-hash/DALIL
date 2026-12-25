@@ -3,7 +3,7 @@ import qrcode from "qrcode-generator";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { api } from "@/lib/api";
-import { t } from "@/lib/i18n";
+import { iso, t } from "@/lib/i18n";
 import Loading from "@/components/Logo";
 
 type Shop = { id: number; name: string; address: string | null; landmark: string | null; commune: string | null;
@@ -50,7 +50,7 @@ function Poster() {
         {shop.verified && <p className="badge-verified">{t("shop.verified")}</p>}
         <Qr text={url} />
         <p className="poster-scan">{t("shop.poster.scan")}</p>
-        <p className="poster-meta">{[shop.address, shop.landmark, shop.commune].filter(Boolean).join(" · ")}</p>
+        <p className="poster-meta">{[shop.address, shop.landmark, shop.commune].filter(Boolean).map(iso).join(" · ")}</p>
         {shop.hours && <p className="poster-meta">{shop.hours}</p>}
         <p className="poster-url">{url.replace(/^https?:\/\//, "")}</p>
       </article>

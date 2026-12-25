@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import LoadError from "@/components/LoadError";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiError, session } from "@/lib/api";
 import { t, locale, fmtDA } from "@/lib/i18n";
@@ -66,8 +67,13 @@ export function HoldButton({ productId, shopId }: { productId: number; shopId: n
 /** Client (« Mes demandes ») : pièces demandées de côté, état, code de retrait, annulation. */
 export function MyHolds() {
   const [list, setList] = useState<Hold[] | null>(null);
-  const load = useCallback(() => { api<Hold[]>("/me/holds").then(setList).catch(() => setList([])); }, []);
+  const [failed, setFailed] = useState(false);
+  const load = useCallback(() => {
+    setFailed(false);
+    api<Hold[]>("/me/holds").then(setList).catch(() => setFailed(true));
+  }, []);
   useEffect(() => { load(); }, [load]);
+  if (!list && failed) return <LoadError retry={load} />;
   if (!list || list.length === 0) return null;
 
   async function cancel(h: Hold) {
@@ -111,8 +117,10 @@ export function MyHolds() {
 export function ShopHolds({ shopId }: { shopId: number }) {
   const [list, setList] = useState<Hold[] | null>(null);
   const [error, setError] = useState("");
+  const [failed, setFailed] = useState(false);
   const load = useCallback(() => {
-    api<Hold[]>(`/shops/${shopId}/holds`).then(setList).catch(() => setList(null));
+    setFailed(false);
+    api<Hold[]>(`/shops/${shopId}/holds`).then(setList).catch(() => setFailed(true));
   }, [shopId]);
   useEffect(() => { load(); }, [load]);
 
@@ -126,7 +134,7 @@ export function ShopHolds({ shopId }: { shopId: number }) {
     }
     load();
   }
-  if (!list) return null;
+  if (!list) return failed ? <LoadError retry={load} /> : null;
   const active = list.filter((h) => h.status === "pending" || h.status === "confirmed");
   const past = list.filter((h) => h.status !== "pending" && h.status !== "confirmed").slice(0, 10);
   return (

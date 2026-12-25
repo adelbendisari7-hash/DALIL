@@ -86,12 +86,31 @@ export function safeNext(raw: string | null | undefined, fallback = "/"): string
   return raw;
 }
 
+/** Tout ce qui parle de la personne et reste dans le navigateur : dernier diagnostic, vérification d'une voiture
+ * d'occasion, voiture, demandes, fiche client ouverte. Un téléphone prêté ou revendu ne montre plus rien. */
+const PERSONAL = ["dalil.diag-tokens", "dalil.last", "dalil.occasion", "dalil.requests", "dalil.vehicle", "dalil.job"];
+export function forgetDevice() {
+  for (const k of PERSONAL) write(k, null);
+}
+
+/** Numéro de l'appareil, tiré au hasard : l'API distingue les clients d'une même adresse (réseau mobile). Il ne dit rien
+ * de la personne et n'est gardé par l'API que sous forme d'empreinte. */
+function deviceId(): string {
+  let id = read("dalil.device");
+  if (!id) {
+    id = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
+    write("dalil.device", id);
+    if (read("dalil.device") !== id) return "";   // stockage refusé : l'adresse seule compte
+  }
+  return id;
+}
+
 /** Déconnexion : le jeton est annulé côté serveur (une copie volée ne sert plus), puis tout ce qui est propre au
  * compte quitte l'appareil (session, jetons des diagnostics, listes gardées hors ligne). */
 export async function logout(): Promise<void> {
   if (session.loggedIn() || session.token()) await api("/auth/logout", { method: "POST" }).catch(() => undefined);
   session.clear();
-  write("dalil.diag-tokens", null);
+  forgetDevice();
   try {
     for (const k of await caches.keys()) if (k.startsWith("dalil-data")) await caches.delete(k);
   } catch { /* pas de cache (navigateur ancien) */ }
@@ -133,6 +152,20 @@ function withDiagToken(path: string): string {
   const tok = m ? diagTokens()[m[1]] : undefined;
   return tok ? `${path}${path.includes("?") ? "&" : "?"}token=${encodeURIComponent(tok)}` : path;
 }
+export const diagToken = (id: number): string | null => diagTokens()[String(id)] ?? null;
+
+/** Lien à envoyer à son mécanicien : l'accès voyage après le « # », que le navigateur n'envoie à aucun serveur. */
+export function diagnosisLink(id: number): string {
+  const tok = diagToken(id);
+  return `${window.location.origin}/diagnostic/${id}${tok ? `#acces=${encodeURIComponent(tok)}&v=1` : ""}`;
+}
+/** Diagnostic ouvert par ce lien : l'accès est gardé sur ce téléphone, puis retiré de l'adresse. */
+export function takeDiagnosisLink(id: number): void {
+  const tok = new URLSearchParams(window.location.hash.slice(1)).get("acces");
+  if (!tok) return;
+  if (/^[\w-]{10,64}$/.test(tok)) keepDiagToken({ session_id: id, access_token: tok });
+  window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+}
 function keepDiagToken(data: unknown) {
   const d = data as { session_id?: number; access_token?: string };
   if (!d?.session_id || !d.access_token) return;
@@ -164,6 +197,8 @@ async function request<T>(path: string, init: RequestInit & { json?: unknown; ba
   // Requête du site : l'API n'accepte le cookie de session pour une modification qu'avec cet en-tête, qu'un autre site
   // ne peut pas ajouter (protection CSRF)
   headers.set("X-DALIL-CSRF", "1");
+  const device = deviceId();
+  if (device) headers.set("X-Dalil-Device", device);
   // Interface en arabe : le serveur traduit ses propres textes (pannes, pièces, conseils) dans ses réponses
   if (getLang() === "ar") headers.set("X-Lang", "ar");
   let body = init.body;
@@ -179,7 +214,10 @@ async function request<T>(path: string, init: RequestInit & { json?: unknown; ba
     throw new ApiError(0, "");
   }
   if (res.status === 204) return undefined as T;
-  const data = await res.json().catch(() => ({}));
+  const data = await res.json().catch(() => {
+    if (res.ok) throw new ApiError(0, "");   // « OK » sans JSON (portail Wi-Fi, page de secours) : comme sans réseau
+    return {};
+  });
   // Jeton refusé (session terminée : mot de passe changé, déconnexion de tous les appareils, compte supprimé) :
   // l'appareil n'est plus connecté.
   if (res.status === 401 && (token || session.loggedIn()) && !/^\/auth\/(login|register|otp)/.test(path)) session.clear();
@@ -231,7 +269,8 @@ export const lastDiagnosis = {
   get: (): LastDiagnosis | null => {
     try { return JSON.parse(read("dalil.last") || "null") as LastDiagnosis | null; } catch { return null; }
   },
-  saveResult: (id: number, result: unknown) => {
+  saveResult: (id: number, full: unknown) => {
+    const { access_token: _token, ...result } = full as Record<string, unknown>;   // gardé à part, voir diagTokens
     const cur = lastDiagnosis.get();
     const keep = cur && cur.id === id ? cur.shops : undefined;   // les magasins du même diagnostic restent
     write("dalil.last", JSON.stringify({ id, savedAt: new Date().toISOString(), result, shops: keep }));

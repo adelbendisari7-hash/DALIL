@@ -1,8 +1,9 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { today } from "@/lib/day";
 import { api, ApiError, type UserCar } from "@/lib/api";
-import { t, locale, fmtDA, fmtKm } from "@/lib/i18n";
+import { iso, t, locale, fmtDA, fmtKm } from "@/lib/i18n";
 import Loading from "@/components/Logo";
 
 export type FuelRise = { last: number; usual: number; pct: number };
@@ -17,7 +18,6 @@ type Data = {
 type Draft = { done_on: string; km: string; liters: string; price: string; full: boolean; station: string };
 
 const day = (iso: string) => new Date(iso).toLocaleDateString(locale());
-const today = () => new Date().toISOString().slice(0, 10);
 const num = (n: number, digits = 1) => n.toLocaleString(locale(), { maximumFractionDigits: digits });
 export const lPer100 = (n: number) => t("fuel.lPer100", { n: num(n) });
 
@@ -171,7 +171,7 @@ export default function Fuel({ car, onChange }: { car: UserCar; onChange: () => 
                     {[f.l_per_100 != null && lPer100(f.l_per_100), !f.full && t("fuel.partial"),
                       f.price != null && fmtDA(f.price),
                       f.price_per_liter != null && t("fuel.perLiter", { n: num(f.price_per_liter, 2) }), f.station]
-                      .filter(Boolean).join(" · ")}
+                      .filter(Boolean).map(iso).join(" · ")}
                   </span>
                   <div className="actions" style={{ marginTop: "0.3rem" }}>
                     <button type="button" className="chip" onClick={() => setOpen(f)}>{t("carnet.edit")}</button>

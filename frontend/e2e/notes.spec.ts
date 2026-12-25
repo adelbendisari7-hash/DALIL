@@ -27,8 +27,8 @@ test("noter un magasin : étoiles, accueil, avis ; moyenne affichée ; avis modi
   await card.getByRole("button", { name: "Donner mon avis" }).click();
   await card.getByRole("button", { name: "Publier mon avis" }).click();
   await expect(card.getByRole("alert")).toHaveText("Choisissez de 1 à 5 étoiles.");
-  await card.getByRole("group", { name: "Votre note" }).getByRole("radio", { name: "4 étoile(s)" }).check();
-  await card.getByRole("group", { name: "Accueil du vendeur" }).getByRole("radio", { name: "5 étoile(s)" }).check();
+  await card.getByRole("group", { name: "Votre note" }).getByRole("radio", { name: "4 étoiles" }).check();
+  await card.getByRole("group", { name: "Accueil du vendeur" }).getByRole("radio", { name: "5 étoiles" }).check();
   await card.getByLabel("Votre avis").fill("Pièce trouvée, appelez le 0661 22 33 44");
   await card.getByRole("button", { name: "Publier mon avis" }).click();
   await expect(card.getByRole("status")).toHaveText("Merci, votre avis est enregistré.");
@@ -38,7 +38,7 @@ test("noter un magasin : étoiles, accueil, avis ; moyenne affichée ; avis modi
   await expect(mine).toContainText("Accueil du vendeur : 5/5");
   await expect(card.locator(".rating-summary")).toBeVisible();
   // Modifier son avis
-  await card.getByRole("group", { name: "Votre note" }).getByRole("radio", { name: "2 étoile(s)" }).check();
+  await card.getByRole("group", { name: "Votre note" }).getByRole("radio", { name: "2 étoiles" }).check();
   await card.getByRole("button", { name: "Modifier mon avis" }).click();
   await expect(card.getByRole("status")).toHaveText("Merci, votre avis est enregistré.");
   await expect(card.getByRole("img", { name: /^2,0 sur 5/ }).or(card.getByLabel(/^2,0 sur 5/)).first()).toBeVisible();

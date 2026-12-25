@@ -30,6 +30,8 @@ test("un utilisateur supprime son compte depuis « Mon compte »", async ({ page
 
   page.once("dialog", (d) => d.accept()); // confirmation « action définitive »
   await page.locator("summary", { hasText: "Supprimer mon compte" }).click();   // ligne repliée de « Compte et sécurité »
+  await expect(page.getByRole("button", { name: "Supprimer mon compte" })).toBeDisabled();       // mot de passe demandé
+  await page.getByLabel("Votre mot de passe, pour confirmer").fill("motdepasse-e2e");
   await page.getByRole("button", { name: "Supprimer mon compte" }).click();
   await expect(page.getByText("Votre compte a été supprimé.")).toBeVisible();
   await expect(page.getByRole("link", { name: "Connexion" })).toBeVisible(); // menu : déconnecté
@@ -75,7 +77,10 @@ async function ajouterVoiture(page: Page, matricule: string) {
   if (!(await chosen.isVisible())) await engine.selectOption({ index: 1 }, { timeout: 3000 }).catch(() => undefined);
   await expect(chosen).toBeVisible();
   await page.getByLabel("Kilométrage").fill("85000");
+  // Réponse du serveur attendue (acceptée ou refusée) : la suite lit la liste des voitures
+  const saved = page.waitForResponse((r) => r.request().method() === "POST" && r.url().endsWith("/me/vehicles"));
   await page.getByRole("button", { name: "Enregistrer la voiture" }).click();
+  await saved;
 }
 
 test("compte client : créé après la connexion, une voiture ajoutée, diagnostic rangé dans l'historique", async ({ page }) => {
@@ -196,7 +201,7 @@ test("carnet d'entretien : un passage avec plusieurs opérations, prix, kilomét
   await expect(carnet).toContainText("Rien de noté pour l'instant");
 });
 
-const isoIn = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+const isoIn = (days: number) => new Date(Date.now() + 3_600_000 + days * 86_400_000).toISOString().slice(0, 10);
 
 test("papiers : assurance qui finit dans 5 jours -> rappel urgent, agenda, renouvellement", async ({ page }) => {
   await inscrire(page, phone(), "Sofiane", "Papiers", "/compte");
@@ -227,7 +232,7 @@ test("papiers : assurance qui finit dans 5 jours -> rappel urgent, agenda, renou
   await expect(banner).toContainText("Assurance");
   await expect(banner).toContainText("finit dans 5 jours");
   await expect(banner.getByRole("button", { name: "Plus tard" })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: /Mon compte \(1 papiers à renouveler\)/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Mon compte \(1 papier à renouveler\)/ })).toBeVisible();
 
   // Renouvelée pour un an : plus de rappel
   await banner.getByRole("link").first().click();
@@ -246,7 +251,10 @@ test("carnet : passage relié à un magasin DALIL contacté, lien vers sa fiche"
   await ajouterVoiture(page, plate());
   const shops = await (await page.request.get("/api/v1/shops")).json();
   const shop = shops[0];
-  expect((await page.request.post("/api/v1/contact-events", { data: { shop_id: shop.id, channel: "call" } })).status()).toBe(201);
+  // Contact pris depuis ce téléphone : même numéro d'appareil que les pages
+  const device = await page.evaluate(() => localStorage.getItem("dalil.device") ?? "");
+  expect((await page.request.post("/api/v1/contact-events", { data: { shop_id: shop.id, channel: "call" },
+    headers: { "X-Dalil-Device": device } })).status()).toBe(201);
   await page.reload();
   await page.getByRole("button", { name: "Entretien" }).click();
   const carnet = page.locator(".carnet");
@@ -311,7 +319,7 @@ if not c.execute("select 1 from knowledge_chunks where source = 'rappelconso'").
   await ajouterVoiture(page, plate());   // Renault Clio 4
   await page.goto("/");
   const banner = page.locator(".recall-banner");
-  await expect(banner).toContainText("1 rappels publiés pour ce modèle");
+  await expect(banner).toContainText("1 rappel publié pour ce modèle");
   await banner.getByRole("link").first().click();
   const panel = page.locator(".recalls");
   await expect(panel).toContainText("ceinture arrière peut se détacher");
@@ -347,7 +355,7 @@ test("revente : le vendeur donne un code, l'acheteur reprend la voiture et son c
   await page.getByLabel("Code du vendeur").fill(code);
   await page.getByLabel("Matricule de la voiture achetée").fill(p);
   await page.getByRole("button", { name: "Vérifier" }).click();
-  await expect(page.locator(".transfer-preview")).toContainText("1 passages au garage");
+  await expect(page.locator(".transfer-preview")).toContainText("1 passage au garage");
   await expect(page.locator(".transfer-preview")).toContainText("Sans les prix payés");
   await page.getByRole("button", { name: "Reprendre la voiture et son carnet" }).click();
   await expect(page.locator(".plate", { hasText: p })).toBeVisible();

@@ -13,6 +13,8 @@ import { t, locale } from "@/lib/i18n";
 import ShopWeekly from "@/components/ShopWeekly";
 import { ShopHolds } from "@/components/Holds";
 import Loading from "@/components/Logo";
+import LoadError from "@/components/LoadError";
+import { parsePrice } from "@/lib/price";
 import ShopRatingsStaff from "@/components/ShopRatingsStaff";
 
 type Shop = Omit<ShopFormValue, "opening"> & {
@@ -35,14 +37,21 @@ export default function ShopSpace() {
   const [shops, setShops] = useState<Shop[] | null>(null);
   const [claims, setClaims] = useState<Claim[]>([]);
   const [note, setNote] = useState("");
+  const [failed, setFailed] = useState(false);
 
   const load = useCallback(async () => {
     const u = session.user();
     setUser(u);
     setReady(true);
     if (!u) return;
-    setShops(await api<Shop[]>("/shops/mine").catch(() => []));
-    setClaims(await api<Claim[]>("/shops/claims/mine").catch(() => []));
+    setFailed(false);
+    try {   // une panne n'est jamais « pas encore de magasin » : l'inscription serait proposée une seconde fois
+      const [mine, asked] = await Promise.all([api<Shop[]>("/shops/mine"), api<Claim[]>("/shops/claims/mine")]);
+      setShops(mine);
+      setClaims(asked);
+    } catch {
+      setFailed(true);
+    }
   }, []);
 
   useEffect(() => { load(); }, [load]);
@@ -72,7 +81,7 @@ export default function ShopSpace() {
       </section>
     );
   }
-  if (shops === null) return <Loading />;
+  if (shops === null) return failed ? <section><h1>{t("shop.title")}</h1><LoadError retry={load} /></section> : <Loading />;
 
   const pending = claims.filter((c) => c.status === "pending");
   return (
@@ -123,7 +132,7 @@ function ShopStatus({ shop, onChange, canEdit }: { shop: Shop; onChange: () => v
   return (
     <div className={`card status-card is-${shop.status}`}>
       <div className="status-head">
-        <h2 className="card-title" style={{ margin: 0 }}>{shop.name}</h2>
+        <h2 className="card-title" style={{ margin: 0 }}><bdi>{shop.name}</bdi></h2>
         {shop.verified && <span className="badge-verified">{t("shop.verified")}</span>}
       </div>
       <p className="help">
@@ -170,6 +179,33 @@ function ShopStatus({ shop, onChange, canEdit }: { shop: Shop; onChange: () => v
   );
 }
 
+/** « Disponible » : le prix, facultatif, puis l'envoi. « Annuler » n'envoie rien. */
+function AnswerPrice({ onSend, onCancel }: { onSend: (price: number | null) => Promise<void>; onCancel: () => void }) {
+  const [raw, setRaw] = useState("");
+  const [bad, setBad] = useState(false);
+  const [busy, setBusy] = useState(false);
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    const price = parsePrice(raw);
+    if (price === undefined) return setBad(true);
+    setBusy(true);
+    await onSend(price);
+    setBusy(false);
+  }
+  return (
+    <form className="answer-form" onSubmit={submit} noValidate>
+      <label htmlFor="answer-price">{t("shop.inbox.price")}</label>
+      <input id="answer-price" inputMode="decimal" autoComplete="off" autoFocus maxLength={20} value={raw}
+        aria-invalid={bad} onChange={(e) => { setRaw(e.target.value); setBad(false); }} />
+      {bad && <p className="err" role="alert">{t("shop.inbox.price.bad")}</p>}
+      <div className="actions">
+        <button className="btn" disabled={busy}>{t("shop.inbox.price.send")}</button>
+        <button type="button" className="btn btn-ghost" onClick={onCancel}>{t("common.cancel")}</button>
+      </div>
+    </form>
+  );
+}
+
 function ShopAdmin({ shop, onChange }: { shop: Shop; onChange: () => void }) {
   type Tab = "inbox" | "catalog" | "stats" | "ratings" | "profile" | "team";
   const can = (p: string) => shop.my_permissions.includes(p);
@@ -180,23 +216,28 @@ function ShopAdmin({ shop, onChange }: { shop: Shop; onChange: () => void }) {
   ].filter(Boolean)) as Tab[];
   const [tab, setTab] = useState<Tab>(tabs[0] ?? "inbox");
   const [count, setCount] = useState<number | null>(null);
-  const [inbox, setInbox] = useState<Inbox[]>([]);
+  const [inbox, setInbox] = useState<Inbox[] | null>(null);
+  const [inboxFailed, setInboxFailed] = useState(false);
+  const [pricing, setPricing] = useState<number | null>(null);   // demande à laquelle on répond « Disponible »
+  const [answerErr, setAnswerErr] = useState<{ id: number; text: string } | null>(null);
   const [msg, setMsg] = useState("");
 
   const reloadInbox = useCallback(() => {
-    api<Inbox[]>("/part-requests/inbox").then((r) => setInbox(r.filter((x) => x.shop_id === shop.id))).catch(() => undefined);
+    setInboxFailed(false);
+    api<Inbox[]>("/part-requests/inbox").then((r) => setInbox(r.filter((x) => x.shop_id === shop.id))).catch(() => setInboxFailed(true));
   }, [shop.id]);
   useEffect(() => {
     reloadInbox();
     api<{ id: number }[]>(`/shops/${shop.id}/products`).then((p) => setCount(p.length)).catch(() => undefined);
   }, [reloadInbox, shop.id]);
 
-  async function respond(requestId: number, available: boolean) {
-    const price = available ? window.prompt(t("shop.product.price")) : null;
-    await api(`/part-requests/${requestId}/responses?shop_id=${shop.id}`, {
-      method: "POST", json: { available, price: price ? Number(price) || null : null },
-    }).catch(() => undefined);
-    reloadInbox();
+  async function respond(requestId: number, available: boolean, price: number | null = null) {
+    setAnswerErr(null);
+    try {
+      await api(`/part-requests/${requestId}/responses?shop_id=${shop.id}`, { method: "POST", json: { available, price } });
+      setPricing(null);
+      reloadInbox();
+    } catch (e) { setAnswerErr({ id: requestId, text: errMsg(e) }); }   // rien n'est parti : la demande reste à traiter
   }
 
   async function saveProfile(v: ShopFormValue) {
@@ -218,7 +259,7 @@ function ShopAdmin({ shop, onChange }: { shop: Shop; onChange: () => void }) {
     } catch (err) { setMsg(err instanceof ApiError ? errMsg(err) : t("shop.photo.unreadable")); }
   }
 
-  const waiting = inbox.filter((r) => r.available === null).length;
+  const waiting = (inbox ?? []).filter((r) => r.available === null).length;
   return (
     <div>
       <ShopStatus shop={shop} onChange={onChange} canEdit={can("profile")} />
@@ -237,7 +278,8 @@ function ShopAdmin({ shop, onChange }: { shop: Shop; onChange: () => void }) {
       {msg && <p className="help" role="status">{msg}</p>}
 
       {tab === "inbox" && <ShopHolds shopId={shop.id} />}
-      {tab === "inbox" && (inbox.length ? (
+      {tab === "inbox" && !inbox && (inboxFailed ? <LoadError retry={reloadInbox} /> : <Loading />)}
+      {tab === "inbox" && inbox && (inbox.length ? (
         <div className="card">
           <ul className="list">
             {inbox.map((r) => (
@@ -251,9 +293,12 @@ function ShopAdmin({ shop, onChange }: { shop: Shop; onChange: () => void }) {
                   <span><strong>{r.part}</strong>{r.vehicle ? `, ${r.vehicle}` : ""}
                     {r.from_garage && <><br /><span className="meta">{t("shop.inbox.garage", { name: r.from_garage })}</span></>}</span>
                 </span>
-                {r.available === null ? (
+                {answerErr?.id === r.request_id && <span className="err" role="alert">{answerErr.text}</span>}
+                {r.available === null && pricing === r.request_id ? (
+                  <AnswerPrice onSend={(p) => respond(r.request_id, true, p)} onCancel={() => { setPricing(null); setAnswerErr(null); }} />
+                ) : r.available === null ? (
                   <span className="actions" style={{ marginTop: 0 }}>
-                    <button className="btn" onClick={() => respond(r.request_id, true)}>{t("shop.inbox.available")}</button>
+                    <button className="btn" onClick={() => { setPricing(r.request_id); setAnswerErr(null); }}>{t("shop.inbox.available")}</button>
                     <button className="btn btn-ghost" onClick={() => respond(r.request_id, false)}>{t("shop.inbox.unavailable")}</button>
                   </span>
                 ) : <span className="meta">{t("shop.inbox.answered")}</span>}

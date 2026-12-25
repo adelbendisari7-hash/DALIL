@@ -1,9 +1,11 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { today } from "@/lib/day";
 import { api, ApiError, type UserCar } from "@/lib/api";
-import { t, locale, fmtDA, fmtKm } from "@/lib/i18n";
+import { iso, t, locale, fmtDA, fmtKm } from "@/lib/i18n";
 import Loading from "@/components/Logo";
+import LoadError from "@/components/LoadError";
 
 type Item = {
   item: string; name: string; why: string; every_km: number; every_months: number;
@@ -21,7 +23,6 @@ type History = { visits: Visit[]; total: number; total_12_months: number; priced
 const km = (n: number) => `${fmtKm(n)}`;
 const da = (n: number) => `${fmtDA(Math.round(n))}`;
 const day = (iso: string) => new Date(iso).toLocaleDateString(locale());
-const today = () => new Date().toISOString().slice(0, 10);
 
 type Draft = { items: string[]; other: string; km: string; date: string; price: string; place: string; note: string;
   shop_id: number | null };
@@ -85,7 +86,7 @@ function VisitForm({ all, draft, onSave, onCancel, saveLabel, shops }: {
           <div className="chips">
             {shops.slice(0, 6).map((sh) => (
               <button key={sh.id} type="button" className="chip" aria-pressed={d.shop_id === sh.id} onClick={() => pickShop(sh)}>
-                {sh.name}{sh.commune ? ` · ${sh.commune}` : ""}
+                <bdi>{sh.name}</bdi>{sh.commune ? ` · ${sh.commune}` : ""}
               </button>
             ))}
           </div>
@@ -115,8 +116,10 @@ export default function Maintenance({ car, onChange }: { car: UserCar; onChange:
   const [shared, setShared] = useState(false);
   useEffect(() => { api<ContactedShop[]>("/me/contacted-shops").then(setShops).catch(() => undefined); }, []);
 
+  const [failed, setFailed] = useState(false);
   const load = useCallback(() => {
-    api<{ items: Item[] }>(`/me/vehicles/${car.id}/maintenance`).then((r) => setItems(r.items)).catch(() => setItems([]));
+    setFailed(false);
+    api<{ items: Item[] }>(`/me/vehicles/${car.id}/maintenance`).then((r) => setItems(r.items)).catch(() => setFailed(true));
     api<History>(`/me/vehicles/${car.id}/maintenance/history`).then(setHistory).catch(() => setHistory(null));
   }, [car.id]);
   useEffect(() => { load(); }, [load]);
@@ -175,7 +178,7 @@ export default function Maintenance({ car, onChange }: { car: UserCar; onChange:
     onChange();
   }
 
-  if (!items) return <Loading />;
+  if (!items) return failed ? <LoadError retry={load} /> : <Loading />;
   return (
     <div className="maintenance">
       {car.mileage_km == null && <p className="notice">{t("maint.noMileage")}</p>}
@@ -268,7 +271,7 @@ export default function Maintenance({ car, onChange }: { car: UserCar; onChange:
                         {v.place && v.place !== v.shop.name ? ` · ${v.place}` : ""}{v.note ? ` · ${v.note}` : ""}
                       </span>
                     )}
-                    {!v.shop && (v.place || v.note) && <span className="meta">{[v.place, v.note].filter(Boolean).join(" · ")}</span>}
+                    {!v.shop && (v.place || v.note) && <span className="meta">{[v.place, v.note].filter(Boolean).map(iso).join(" · ")}</span>}
                     <div className="actions" style={{ marginTop: "0.3rem" }}>
                       <button type="button" className="chip" onClick={() => setOpen(v.id)}
                         aria-label={t("carnet.editFor", { date: day(v.done_on) })}>{t("carnet.edit")}</button>

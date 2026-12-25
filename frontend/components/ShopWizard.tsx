@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { IdentityFields, LocationFields, SellsFields, cleanShop, normalizeShop, type ShopFormValue } from "@/components/ShopForm";
 import { api, ApiError } from "@/lib/api";
-import { t } from "@/lib/i18n";
+import { iso, t } from "@/lib/i18n";
 
 type Nearby = { id: number; name: string; commune: string | null; address: string | null; distance_m: number | null; status: string };
 const STEPS = ["identity", "location", "known", "sells", "recap"] as const;
@@ -100,7 +100,7 @@ export default function ShopWizard({ defaultPhone, onDone, becomeOwner, garage }
               <span>
                 <strong>{n.name}</strong><br />
                 <span className="meta">
-                  {[n.address, n.commune].filter(Boolean).join(", ")}
+                  {[n.address, n.commune].filter(Boolean).map(iso).join(", ")}
                   {n.distance_m != null ? ` · ${t("shop.wizard.distance", { m: n.distance_m })}` : ""}
                 </span>
               </span>
@@ -114,7 +114,7 @@ export default function ShopWizard({ defaultPhone, onDone, becomeOwner, garage }
         <dl className="recap">
           <dt>{t("shop.name")}</dt><dd>{v.name}</dd>
           <dt>{t("shop.phone")}</dt><dd>{v.phone || defaultPhone}</dd>
-          <dt>{t("shops.address")}</dt><dd>{[v.address, v.landmark].filter(Boolean).join(" · ") || t("shop.wizard.pinOnly")}</dd>
+          <dt>{t("shops.address")}</dt><dd>{[v.address, v.landmark].filter(Boolean).map(iso).join(" · ") || t("shop.wizard.pinOnly")}</dd>
           <dt>{t("shop.hours")}</dt><dd>{v.opening ? `${v.opening.days.length} ${t("shop.wizard.days")}, ${v.opening.from}-${v.opening.to}` : "—"}</dd>
           <dt>{t("shop.wizard.sells")}</dt>
           <dd>{v.shop_type === "garage" ? t("garage.recap", { n: v.specialties.length, brands: v.brand_ids.length })

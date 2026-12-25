@@ -11,7 +11,7 @@ import SoundInput, { type Heard } from "@/components/SoundInput";
 import { laterOnHome, setLaterOnHome, useMyPosition } from "@/lib/position";
 import WarningLights, { type Light, type LightState, type LitLight } from "@/components/WarningLights";
 import { api, ApiError, lastDiagnosis, session, store, type LastDiagnosis, type UserCar, type Vehicle } from "@/lib/api";
-import { t, locale } from "@/lib/i18n";
+import { iso, t, locale } from "@/lib/i18n";
 import Loading, { LogoMark } from "@/components/Logo";
 import InstallApp from "@/components/InstallApp";
 import { jobStore, type ActiveJob } from "@/lib/mechanic";
@@ -30,7 +30,7 @@ function upkeepWhen(x: Due): string {
 function lastSummary(l: LastDiagnosis): string {
   const r = l.result as { vehicle?: string; causes?: { name: string }[] };
   const cause = r.causes?.[0]?.name;
-  return [cause ?? t("offline.last.unknown"), r.vehicle].filter(Boolean).join(" · ");
+  return [cause ?? t("offline.last.unknown"), r.vehicle].filter(Boolean).map(iso).join(" · ");
 }
 
 export default function Home() {
@@ -172,19 +172,6 @@ export default function Home() {
       </Link>
       {warming && <p className="notice notice-loading" role="status"><LogoMark spinning />{t("home.warming")}</p>}
 
-      {geo.state === "ask" && !geoLater && (
-        <div className="card geo-ask">
-          <h2 className="card-title">{t("geo.ask.title")}</h2>
-          <p className="help">{t("geo.ask.home")}</p>
-          <div className="actions">
-            <button type="button" className="btn btn-primary" onClick={geo.locate}>{t("geo.allow")}</button>
-            <button type="button" className="btn btn-ghost" onClick={() => { setLaterOnHome(); setGeoLater(true); }}>{t("geo.later")}</button>
-          </div>
-          <p className="help geo-private">{t("geo.private")}</p>
-        </div>
-      )}
-      {geo.state === "ok" && geo.pos && !geoLater && <p className="geo-line" role="status"><span className="geo-dot" aria-hidden />{t("geo.thanks")}</p>}
-
       {/* Ce qui attend le client pour ses voitures, en une seule carte compacte : la description de la panne,
           tâche principale de l'accueil, reste près du haut de l'écran même avec plusieurs rappels */}
       {(paperAlerts.length > 0 || recallCars.length > 0 || watchAlerts.length > 0 || (!upkeepHidden && upkeep.length > 0)) && (
@@ -312,6 +299,20 @@ export default function Home() {
           </section>
         </div>
       </div>
+
+      {/* Position : après la description du problème, qui reste sur le premier écran */}
+      {geo.state === "ask" && !geoLater && (
+        <div className="card geo-ask">
+          <h2 className="card-title">{t("geo.ask.title")}</h2>
+          <p className="help">{t("geo.ask.home")}</p>
+          <div className="actions">
+            <button type="button" className="btn btn-primary" onClick={geo.locate}>{t("geo.allow")}</button>
+            <button type="button" className="btn btn-ghost" onClick={() => { setLaterOnHome(); setGeoLater(true); }}>{t("geo.later")}</button>
+          </div>
+          <p className="help geo-private">{t("geo.private")}</p>
+        </div>
+      )}
+      {geo.state === "ok" && geo.pos && !geoLater && <p className="geo-line" role="status"><span className="geo-dot" aria-hidden />{t("geo.thanks")}</p>}
 
       {/* Un voyant allumé : le toucher suffit, pour qui ne sait pas le décrire */}
       <div className="card">

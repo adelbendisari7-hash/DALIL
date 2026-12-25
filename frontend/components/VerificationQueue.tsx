@@ -1,7 +1,8 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiError } from "@/lib/api";
-import { t } from "@/lib/i18n";
+import { iso, t } from "@/lib/i18n";
+import LoadError from "@/components/LoadError";
 import Loading from "@/components/Logo";
 
 type QShop = {
@@ -21,8 +22,11 @@ export default function VerificationQueue() {
   const [reasons, setReasons] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState("");
 
+  const [failed, setFailed] = useState(false);
+
   const load = useCallback(() => {
-    api<{ shops: QShop[]; claims: QClaim[] }>("/admin/verification").then(setData).catch(() => setData({ shops: [], claims: [] }));
+    setFailed(false);
+    api<{ shops: QShop[]; claims: QClaim[] }>("/admin/verification").then(setData).catch(() => setFailed(true));
   }, []);
   useEffect(() => { load(); }, [load]);
 
@@ -39,6 +43,7 @@ export default function VerificationQueue() {
   const tick = (id: number, k: string, v: boolean) => setChecks({ ...checks, [id]: { ...(checks[id] ?? {}), [k]: v } });
   const call = (phone: string | null) => phone && <a className="btn" href={`tel:${phone}`}>{t("admin.verify.call")} {phone}</a>;
 
+  if (failed) return <LoadError retry={load} />;
   if (!data) return <Loading />;
   return (
     <>
@@ -51,9 +56,9 @@ export default function VerificationQueue() {
         const reason = reasons[`s${s.id}`] ?? "";
         return (
           <div key={s.id} className="card">
-            <h3 className="card-title">{s.name}</h3>
+            <h3 className="card-title"><bdi>{s.name}</bdi></h3>
             <p className="meta">
-              {[s.address, s.landmark, s.commune].filter(Boolean).join(" · ")}
+              {[s.address, s.landmark, s.commune].filter(Boolean).map(iso).join(" · ")}
               {s.hours ? ` · ${s.hours}` : ""}
               {s.owner ? <><br />{t("admin.verify.owner")} : {s.owner.name ?? "?"} ({s.owner.phone})</> : null}
             </p>

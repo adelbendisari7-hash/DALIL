@@ -238,7 +238,7 @@ export default function VehiclePicker({ onChange, remember = true }: { onChange:
               <input id="m-year" inputMode="numeric" maxLength={4} value={missing.year}
                      onChange={(e) => setMissing({ ...missing, year: e.target.value.replace(/\D/g, "") })} /></div>
             <div><label htmlFor="m-engine">{t("vehicle.engine")}</label>
-              <input id="m-engine" value={missing.engine} maxLength={60} placeholder="1.9 D, 2.5 diesel…"
+              <input id="m-engine" value={missing.engine} maxLength={60} placeholder={t("fuel.other.example")}
                      onChange={(e) => setMissing({ ...missing, engine: e.target.value })} /></div>
           </div>
           <div className="actions"><button type="button" className="btn" onClick={sendMissing}>{t("vehicle.missing.send")}</button></div>

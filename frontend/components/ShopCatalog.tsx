@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import VehiclePicker from "@/components/VehiclePicker";
 import { API, api, ApiError, type Vehicle } from "@/lib/api";
-import { t, fmtDA } from "@/lib/i18n";
+import { iso, t, fmtDA } from "@/lib/i18n";
 import { daysAgo, photoForm, shrinkPhoto } from "@/lib/photo";
 
 type Family = { id: number; name: string; children: { id: number; slug: string; name: string }[] };
@@ -199,7 +199,7 @@ function ProductRow({ shopId, p, catName, onChange, can }: {
       ) : p.photo_url ? <img src={p.photo_url} alt="" className="thumb" /> : <span className="thumb thumb-empty" aria-hidden />}
       <div className="product-main">
         <strong>{p.title}</strong>
-        <span className="meta">{catName}{p.oem_ref ? ` · réf. ${p.oem_ref}` : ""} · {t(`shop.condition.${p.condition}`)}</span>
+        <span className="meta">{catName}{p.oem_ref ? ` ${t("shop.ref", { ref: iso(p.oem_ref) })}` : ""} · {t(`shop.condition.${p.condition}`)}</span>
         <span className={`meta${age != null && age > OLD_PRICE_DAYS ? " err" : ""}`}>
           {age == null ? "" : age === 0 ? t("shop.price.today") : t("shop.price.age", { n: age })}
         </span>

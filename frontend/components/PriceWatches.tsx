@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import LoadError from "@/components/LoadError";
 import { api } from "@/lib/api";
 import { t, fmtDA } from "@/lib/i18n";
 
@@ -29,7 +30,11 @@ export function watchLine(w: Watch): string {
 /** « Prix suivis » dans Mon compte : prix le plus bas du moment, alerte, « Vu », « Ne plus suivre ». */
 export default function PriceWatches() {
   const [list, setList] = useState<Watch[] | null>(null);
-  const load = useCallback(() => { api<Watch[]>("/me/price-watches").then(setList).catch(() => setList([])); }, []);
+  const [failed, setFailed] = useState(false);
+  const load = useCallback(() => {
+    setFailed(false);
+    api<Watch[]>("/me/price-watches").then(setList).catch(() => setFailed(true));
+  }, []);
   useEffect(() => { load(); }, [load]);
 
   async function act(w: Watch, what: "seen" | "delete") {
@@ -39,7 +44,7 @@ export default function PriceWatches() {
     window.dispatchEvent(new Event("dalil-alerts"));
   }
 
-  if (!list) return null;
+  if (!list) return failed ? <LoadError retry={load} /> : null;
   return (
     <section className="card" aria-labelledby="watches-title">
       <h2 id="watches-title" className="card-title">{t("watch.title")}</h2>

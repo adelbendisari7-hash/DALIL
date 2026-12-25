@@ -7,7 +7,7 @@ import LocationAsk from "@/components/LocationAsk";
 import WilayaLine from "@/components/WilayaLine";
 import { useMyWilaya } from "@/lib/territoire";
 import { api } from "@/lib/api";
-import { t, fmtKm } from "@/lib/i18n";
+import { iso, t, fmtKm } from "@/lib/i18n";
 import { useMyPosition } from "@/lib/position";
 import Loading from "@/components/Logo";
 import { StarsShow } from "@/components/Stars";
@@ -58,8 +58,8 @@ function Garages() {
           {list.map((g) => (
             <li className="shop garage" key={g.id}>
               <h3>
-                <Link href={`/magasins/${g.id}`}>{g.name}</Link>
-                {g.is_demo && <span className="tag-demo">démo</span>}
+                <Link href={`/magasins/${g.id}`}><bdi>{g.name}</bdi></Link>
+                {g.is_demo && <span className="tag-demo">{t("shops.demo.tag")}</span>}
               </h3>
               <div className="shop-badges">
                 {g.verified && <span className="badge-verified">{t("shop.verified")}</span>}
@@ -67,7 +67,7 @@ function Garages() {
                 {g.rating && <StarsShow avg={g.rating.avg} count={g.rating.count} small />}
               </div>
               {g.distance_km != null && <span className="shop-distance">{t("geo.distance", { km: fmtKm(Math.round(g.distance_km * 10) / 10) })}</span>}
-              <span className="meta">{[g.commune, g.landmark, g.open_status ? null : g.hours].filter(Boolean).join(" · ")}</span>
+              <span className="meta">{[g.commune, g.landmark, g.open_status ? null : g.hours].filter(Boolean).map(iso).join(" · ")}</span>
               {g.specialties.length > 0 && (
                 <div className="chips">{g.specialties.map((s) => <span key={s} className="chip chip-static">{s}</span>)}</div>
               )}

@@ -14,9 +14,10 @@ import Security from "@/components/Security";
 import Recalls from "@/components/Recalls";
 import { TakeOver, TransferPanel } from "@/components/Transfer";
 import VehiclePicker from "@/components/VehiclePicker";
-import { api, ApiError, lastDiagnosis, logout, safeNext, session, type User, type UserCar, type Vehicle } from "@/lib/api";
-import { chooseLang, getLang, isLang, locale, t } from "@/lib/i18n";
+import { api, ApiError, logout, safeNext, session, type User, type UserCar, type Vehicle } from "@/lib/api";
+import { iso, chooseLang, getLang, isLang, locale, t } from "@/lib/i18n";
 import Loading from "@/components/Logo";
+import LoadError from "@/components/LoadError";
 import WilayaCommune from "@/components/WilayaCommune";
 import { placeName } from "@/lib/territoire";
 
@@ -177,8 +178,13 @@ function CarForm({ car, onDone, onCancel }: { car: UserCar | null; onDone: () =>
     if (notListed) Object.assign(json, { variant_id: null, label, year: year ? Number(year) : null });
     else if (model) Object.assign(json, { variant_id: model.variantId, label: null, year: model.year ?? null });
     try {
-      if (car) await api(`/me/vehicles/${car.id}`, { method: "PATCH", json });
-      else await api("/me/vehicles", { method: "POST", json });
+      if (car) {
+        await api(`/me/vehicles/${car.id}`, { method: "PATCH", json }).catch((err) => {
+          // Kilométrage plus petit que l'ancien : souvent un chiffre oublié ; enregistré seulement si on le confirme
+          if (!(err instanceof ApiError && err.code === "mileage_lower") || !window.confirm(t("account.cars.mileage.lower"))) throw err;
+          return api(`/me/vehicles/${car.id}`, { method: "PATCH", json: { ...json, mileage_confirmed: true } });
+        });
+      } else await api("/me/vehicles", { method: "POST", json });
       onDone();
     } catch (err) {
       setTaken(err instanceof ApiError && err.code === "plate_taken");
@@ -439,9 +445,12 @@ function Cars({ cars, reload, openUpkeep, openPapers, openRecalls }: { cars: Use
 function History({ cars }: { cars: UserCar[] }) {
   const [items, setItems] = useState<HistoryItem[] | null>(null);
   const [car, setCar] = useState("");
-  useEffect(() => {
-    api<HistoryItem[]>(`/me/diagnoses${car ? `?vehicle_id=${car}` : ""}`).then(setItems).catch(() => setItems([]));
+  const [failed, setFailed] = useState(false);
+  const load = useCallback(() => {
+    setFailed(false);
+    api<HistoryItem[]>(`/me/diagnoses${car ? `?vehicle_id=${car}` : ""}`).then(setItems).catch(() => { setItems(null); setFailed(true); });
   }, [car]);
+  useEffect(load, [load]);
   const name = (id: number | null) => cars.find((c) => c.id === id);
   return (
     <>
@@ -451,6 +460,7 @@ function History({ cars }: { cars: UserCar[] }) {
           {cars.map((c) => <option key={c.id} value={c.id}>{c.nickname || c.display}</option>)}
         </select>
       )}
+      {failed && <LoadError retry={load} />}
       {items && items.length === 0 && (
         <p className="help" style={{ marginTop: 0 }}>{t("account.history.empty")} <Link href="/">{t("account.history.start")}</Link></p>
       )}
@@ -493,7 +503,12 @@ function Account() {
   const [done, setDone] = useState(false);
   const [error, setError] = useState("");
 
-  const loadCars = useCallback(() => { api<UserCar[]>("/me/vehicles").then(setCars).catch(() => setCars([])); }, []);
+  const [carsFailed, setCarsFailed] = useState(false);
+  const loadCars = useCallback(() => {
+    setCarsFailed(false);
+    api<UserCar[]>("/me/vehicles").then(setCars).catch(() => setCarsFailed(true));   // les voitures déjà lues restent
+  }, []);
+  const [password, setPassword] = useState("");   // demandé avant d'effacer le compte
   useEffect(() => {
     const u = session.user();
     setUser(u);
@@ -507,9 +522,8 @@ function Account() {
   async function remove() {
     if (!window.confirm(t("account.delete.confirm"))) return;
     try {
-      await api("/auth/me", { method: "DELETE" });
-      session.clear();
-      lastDiagnosis.clear();   // rien ne reste sur l'appareil
+      await api("/auth/me", { method: "DELETE", json: { password } });
+      await logout();   // rien ne reste sur l'appareil
       setUser(null);
       setDone(true);
     } catch (e) {
@@ -535,7 +549,8 @@ function Account() {
       <h2 id="acc-cars" className="acc-section-title">{t("account.cars")}</h2>
       {cars ? <Cars cars={cars} reload={loadCars} openUpkeep={params.get("entretien") ? Number(params.get("entretien")) : null}
           openPapers={params.get("papiers") ? Number(params.get("papiers")) : null}
-          openRecalls={params.get("rappels") ? Number(params.get("rappels")) : null} /> : <Loading />}
+          openRecalls={params.get("rappels") ? Number(params.get("rappels")) : null} />
+        : carsFailed ? <LoadError retry={loadCars} /> : <Loading />}
       {welcome && next && next !== "/compte" && (
         <div className="actions"><button className="btn btn-primary btn-block" onClick={() => router.push(next)}>{t("account.continue")}</button></div>
       )}
@@ -543,7 +558,7 @@ function Account() {
   );
   // Profil replié une fois rempli : une ligne qui le résume, ouverte d'emblée tant que le prénom ou le nom manque
   const needPlace = !user.place;
-  const profileSummary = [user.place && placeName(user.place.commune, user.place.commune_ar), user.email].filter(Boolean).join(" · ")
+  const profileSummary = [user.place && placeName(user.place.commune, user.place.commune_ar), user.email].filter(Boolean).map(iso).join(" · ")
     || t("account.profile.hint");
   const settingsSection = (
     <section className="acc-section" aria-labelledby="acc-settings">
@@ -573,9 +588,16 @@ function Account() {
             <span className="chev" aria-hidden />
           </summary>
           <p className="help" style={{ marginTop: 0 }}>{t("account.delete.text")}</p>
+          {user.has_password !== false && (
+            <>
+              <label htmlFor="delete-password">{t("account.delete.password")}</label>
+              <input id="delete-password" type="password" autoComplete="current-password" maxLength={128} value={password}
+                onChange={(e) => { setPassword(e.target.value); setError(""); }} />
+            </>
+          )}
           {error && <p className="err" role="alert">{error}</p>}
           <div className="actions">
-            <button className="btn btn-danger" onClick={remove}>{t("account.delete.button")}</button>
+            <button className="btn btn-danger" disabled={user.has_password !== false && !password} onClick={remove}>{t("account.delete.button")}</button>
           </div>
         </details>
       </div>

@@ -53,9 +53,9 @@ test("un magasin test s'inscrit et publie 20 produits par import Excel", async (
   makeCatalog(file, 20);
   await page.getByLabel("Importer un fichier Excel").setInputFiles(file);
   // Aperçu d'abord, rien n'est enregistré avant la confirmation
-  await expect(page.getByText("Aperçu : 20 produits à ajouter, 0 à mettre à jour, 0 lignes en erreur.")).toBeVisible();
+  await expect(page.getByText("Aperçu : 20 produits à ajouter, 0 à mettre à jour, 0 ligne en erreur.")).toBeVisible();
   await page.getByRole("button", { name: "Importer 20 produits" }).click();
-  await expect(page.getByText("20 ajoutés, 0 mis à jour, 0 lignes en erreur.")).toBeVisible();
+  await expect(page.getByText("20 ajoutés, 0 mis à jour, 0 ligne en erreur.")).toBeVisible();
   await expect(page.getByRole("tab", { name: "Catalogue (20)" })).toBeVisible();
 
   // 4. Validation par l'équipe (appel de vérification), puis fiche publique avec ses 20 produits
@@ -210,13 +210,21 @@ test("équipe : le gérant ajoute un vendeur, qui ne voit que ses accès, répon
 
   // Le vendeur : demandes et catalogue, ni fiche ni équipe ; il répond à la demande
   await asUser(page, request, vendeur);
-  page.once("dialog", (d) => d.accept("4200"));   // prix demandé à la réponse « Disponible »
   await page.goto("/espace-magasin");
   await expect(page.getByText("Vous faites partie de l'équipe")).toBeVisible();
   await expect(page.getByRole("tab", { name: "Équipe" })).toHaveCount(0);
   await expect(page.getByRole("tab", { name: "Ma fiche" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Fermé exceptionnellement" })).toHaveCount(0);
-  await page.getByRole("button", { name: "Disponible" }).first().click();
+  // Prix demandé à la réponse « Disponible » : annuler n'envoie rien, un prix illisible est refusé
+  await page.getByRole("button", { name: "Disponible", exact: true }).first().click();
+  await page.getByRole("button", { name: "Annuler" }).click();
+  await expect(page.getByText("Répondu")).toHaveCount(0);
+  await page.getByRole("button", { name: "Disponible", exact: true }).first().click();
+  await page.getByLabel("Votre prix en DA (facultatif)").fill("cher");
+  await page.getByRole("button", { name: "Répondre « Disponible »" }).click();
+  await expect(page.getByText("Prix illisible")).toBeVisible();
+  await page.getByLabel("Votre prix en DA (facultatif)").fill("4 200 DA");
+  await page.getByRole("button", { name: "Répondre « Disponible »" }).click();
   await expect(page.getByText("Répondu").first()).toBeVisible();
   await page.getByRole("tab", { name: /Catalogue/ }).click();
   await expect(page.getByRole("heading", { name: "Ajouter un produit" })).toHaveCount(0);   // pas l'accès « produits »
@@ -247,7 +255,7 @@ test("votre semaine : pièces cherchées près du magasin qu'il ne propose pas, 
   await page.goto("/espace-magasin");
   const weekly = page.locator(".weekly");
   await expect(weekly.getByRole("heading", { name: "Votre semaine" })).toBeVisible();
-  await expect(weekly).toContainText(/recherches de batterie.* près de chez vous : pas dans votre fiche/);
+  await expect(weekly).toContainText(/recherches de batterie.* près de chez vous\s: pas dans votre fiche/);
   await weekly.getByRole("button", { name: "Compléter ma fiche" }).first().click();
   await expect(page.getByRole("tab", { name: "Ma fiche" })).toHaveAttribute("aria-selected", "true");
   await weekly.getByRole("button", { name: "Replier" }).click();
@@ -278,7 +286,7 @@ test("un garage s'inscrit avec ses spécialités, puis est proposé pour la piè
   await expect(page.getByText("Choisissez au moins une spécialité.")).toBeVisible();   // un garage dit ce qu'il répare
   await page.getByRole("button", { name: "Freinage et suspension" }).click();
   await page.getByRole("button", { name: "Continuer" }).click();
-  await expect(page.getByText("1 spécialités, 0 marques")).toBeVisible();
+  await expect(page.getByText("1 spécialité, 0 marque")).toBeVisible();
   await page.getByRole("button", { name: "Inscrire mon magasin" }).click();
   await expect(page.getByText("En attente de vérification", { exact: false })).toBeVisible();
 

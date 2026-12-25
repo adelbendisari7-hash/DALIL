@@ -1,17 +1,15 @@
 import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed } from "next/font/google";
 import "./globals.css";
+import LangProvider from "@/components/LangProvider";
 import TopBar from "@/components/TopBar";
 import { cookies } from "next/headers";
+import { SITE } from "@/lib/site";
 import { dirOf, isLang, LANG_COOKIE, setLang, t } from "@/lib/i18n";
 
 
 // Texte courant : police du système (globals.css), lisible et sans téléchargement ; Barlow Condensed pour les titres.
 const display = Barlow_Condensed({ subsets: ["latin"], weight: ["600", "700"], variable: "--font-display", display: "swap" });
-
-// Adresse publique du site (aperçus de liens) : NEXT_PUBLIC_SITE_URL, sinon celle de Vercel, sinon le poste local
-const SITE = process.env.NEXT_PUBLIC_SITE_URL
-  || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
 
 // Logo partout : onglet (SVG, .ico pour les anciens navigateurs), écran d'accueil du téléphone, aperçu des liens
 // partagés (WhatsApp, Facebook, Messenger, SMS). Images produites par `node scripts/icones.mjs`.
@@ -44,8 +42,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={lang} dir={dirOf(lang)} className={display.variable}>
       <body>
-        <TopBar />
-        <main>{children}</main>
+        <LangProvider lang={lang}>
+          <TopBar />
+          <main>{children}</main>
+        </LangProvider>
       </body>
     </html>
   );

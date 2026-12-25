@@ -2,7 +2,7 @@
 import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
 import { test, devices, type Page } from "@playwright/test";
-import { PY_PATH, sessionToken, communeOran } from "../e2e/helpers";
+import { ADMIN_PHONE, choisirCommune, OTP, PY_PATH, sessionToken, communeOran } from "../e2e/helpers";
 
 /** Base des tests seulement (recréée à chaque lancement) : prix plus anciens des produits de démonstration, pour que
  * l'historique des prix ait plusieurs mois à montrer. */
@@ -70,12 +70,16 @@ for (const scheme of ["light", "dark"] as const) {
       await page.locator(".hero").screenshot({ path: `${OUT}/${scheme}-01c-accueil-dernier.png`});
       await page.goto(`${BASE}/pieces`);
       await shot(page, "04-pieces", scheme);
+      await page.goto(`${BASE}/magasins`);   // sans pièce choisie : tous les magasins
+      await page.locator(".shop").first().waitFor();
+      await shot(page, "04b-tous-les-magasins", scheme);
       await page.goto(`${BASE}/connexion?inscription=1`);
       await shot(page, "05-inscription", scheme);
       await page.getByLabel("Prénom").fill("Amina");
       await page.getByLabel("Nom", { exact: true }).fill("Benali");
       await page.getByLabel("Numéro de mobile").fill(`0${scheme === "light" ? "556" : "557"}${uniq}`);
       await page.getByLabel("Mot de passe (8 caractères au moins)").fill("capture-123");
+      await choisirCommune(page);
       await page.getByRole("checkbox").check();
       await page.getByRole("button", { name: "Créer mon compte" }).click();
       await page.getByRole("heading", { name: "Bienvenue sur DALIL" }).waitFor();
@@ -95,7 +99,7 @@ for (const scheme of ["light", "dark"] as const) {
       await page.locator(".carnet").getByRole("button", { name: /Modifier le passage/ }).click();
       await page.locator(".carnet").screenshot({ path: `${OUT}/${scheme}-06c-carnet-modifier.png` });
       // Papiers : assurance qui finit dans 5 jours, contrôle technique valable
-      const iso = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+      const iso = (days: number) => new Date(Date.now() + 3_600_000 + days * 86_400_000).toISOString().slice(0, 10);
       await page.request.post(`${BASE}/api/v1/me/vehicles/${car.id}/papers`, { headers, data: {
         kind: "assurance", done_on: iso(-360), valid_until: iso(5), provider: "Assureur test" } });
       await page.request.post(`${BASE}/api/v1/me/vehicles/${car.id}/papers`, { headers, data: {
@@ -172,8 +176,11 @@ test.describe("arabe", () => {
     await page.goto(`${BASE}/connexion?inscription=1`);
     await page.getByLabel("الاسم", { exact: true }).fill("Amina");
     await page.getByLabel("اللقب").fill("Benali");
-    await page.getByLabel("رقم الهاتف المحمول").fill(`0558${uniq}`);
+    await page.getByLabel("رقم الهاتف المحمول").fill(`0559${uniq}`);
     await page.getByLabel("كلمة السر (8 أحرف على الأقل)").fill("capture-123");
+    await page.locator("#wilaya").selectOption("31");
+    await page.locator("#commune option").nth(1).waitFor({ state: "attached" });
+    await page.locator("#commune").selectOption(String(await communeOran(page.request, BASE)));
     await page.getByRole("checkbox").check();
     await page.getByRole("button", { name: "إنشاء حسابي" }).click();
     await page.getByRole("heading", { name: "مرحبًا بك في DALIL" }).waitFor();
@@ -185,5 +192,22 @@ test.describe("arabe", () => {
     await shot(page, "ar-03-compte", "light");
     await page.goto(`${BASE}/espace-magasin`);
     await shot(page, "ar-04-espace-magasin", "light");
+    await page.goto(`${BASE}/magasins`);
+    await page.locator(".shop").first().waitFor();
+    await shot(page, "ar-05-tous-les-magasins", "light");
+  });
+  test("administration (français puis arabe)", async ({ page, context, request }) => {
+    test.setTimeout(120_000);
+    await request.post(`${BASE}/api/v1/auth/otp/request`, { data: { phone: ADMIN_PHONE } });
+    const r = await (await request.post(`${BASE}/api/v1/auth/otp/verify`, { data: { phone: ADMIN_PHONE, code: OTP } })).json();
+    await page.goto(`${BASE}/`);
+    await page.evaluate(([tk, u]) => { localStorage.setItem("dalil.token", tk); localStorage.setItem("dalil.user", u); },
+      [r.token, JSON.stringify(r.user)]);
+    for (const lang of ["fr", "ar"]) {
+      await context.addCookies([{ name: "dalil_lang", value: lang, url: BASE }]);
+      await page.goto(`${BASE}/admin`);
+      await page.getByRole("tab").nth(3).click();   // indicateurs
+      await shot(page, `${lang}-20-admin`, "light");
+    }
   });
 });

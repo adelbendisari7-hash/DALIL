@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import Loading from "@/components/Logo";
 import VehiclePicker from "@/components/VehiclePicker";
 import { api, ApiError, store, type Vehicle } from "@/lib/api";
-import { fmtKm, t } from "@/lib/i18n";
+import { iso, fmtKm, t } from "@/lib/i18n";
 
 type Item = { id: string; level: "grave" | "negocier"; text: string; why: string; tool?: "lights" | "sound" };
 type Check = {
@@ -117,7 +117,7 @@ export default function UsedCarPage() {
     <section className="used-car">
       <h1>{t("used.title")}</h1>
       <p className="vehicle-pill">
-        {[data.vehicle, data.year, data.mileage_km != null ? fmtKm(data.mileage_km) : null].filter(Boolean).join(" · ") || t("used.anyCar")}
+        {[data.vehicle, data.year, data.mileage_km != null ? fmtKm(data.mileage_km) : null].filter(Boolean).map(iso).join(" · ") || t("used.anyCar")}
       </p>
 
       <div className={`card used-verdict is-${verdict}`} role="status" aria-live="polite">

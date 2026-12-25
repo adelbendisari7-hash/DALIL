@@ -3,6 +3,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
+import AllShops from "@/components/AllShops";
 import PriceFollow from "@/components/PriceFollow";
 import PriceHistory from "@/components/PriceHistory";
 import ShopContact from "@/components/ShopContact";
@@ -10,7 +11,7 @@ import LocationAsk from "@/components/LocationAsk";
 import WilayaLine from "@/components/WilayaLine";
 import { useMyWilaya } from "@/lib/territoire";
 import { api, ApiError, lastDiagnosis, requestStore, vehicleStore } from "@/lib/api";
-import { t, locale, fmtDA, fmtKm } from "@/lib/i18n";
+import { getLang, iso, t, locale, fmtDA, fmtKm } from "@/lib/i18n";
 import { useMyPosition } from "@/lib/position";
 import { photoForm, shrinkPhoto } from "@/lib/photo";
 import Loading from "@/components/Logo";
@@ -33,7 +34,9 @@ type Offer = { title: string; price: number; condition: string; oem_ref: string 
 function Shops() {
   const sp = useSearchParams();
   const categoryId = Number(sp.get("category"));
-  const partName = sp.get("part") || "";
+  // Nom de la pièce dans la langue de l'interface (celui de l'adresse est celui de la page d'où l'on vient)
+  const [localName, setLocalName] = useState("");
+  const partName = localName || sp.get("part") || "";
   const sessionId = sp.get("session") ? Number(sp.get("session")) : undefined;
   const variantParam = sp.get("variant");
   const [variantId, setVariantId] = useState<number | undefined>(variantParam ? Number(variantParam) : undefined);
@@ -69,6 +72,13 @@ function Shops() {
   useEffect(() => {
     if (!variantParam) setVariantId(vehicleStore.get()?.variantId);
   }, [variantParam]);
+
+  useEffect(() => {
+    if (!categoryId || (getLang() === "fr" && sp.get("part"))) return;
+    api<{ id: number; name: string; children: { id: number; name: string }[] }[]>("/parts/categories")
+      .then((fams) => setLocalName(fams.flatMap((f) => [f, ...f.children]).find((c) => c.id === categoryId)?.name ?? ""))
+      .catch(() => undefined);
+  }, [categoryId, sp]);
 
   useEffect(() => {
     if (!categoryId) return;
@@ -122,7 +132,7 @@ function Shops() {
   }
 
   const ctx = useMemo(() => ({ categoryId, variantId, sessionId, partName }), [categoryId, variantId, sessionId, partName]);
-  if (!categoryId) return <p><Link href="/pieces">{t("parts.title")}</Link></p>;
+  if (!categoryId) return <AllShops />;
 
   return (
     <section>
@@ -168,8 +178,8 @@ function Shops() {
           {shops.map((s) => (
             <li className="shop" key={s.id}>
               <h3>
-                <Link href={`/magasins/${s.id}`}>{s.name}</Link>
-                {s.is_demo && <span className="tag-demo" title={t("shops.demo")}>démo</span>}
+                <Link href={`/magasins/${s.id}`}><bdi>{s.name}</bdi></Link>
+                {s.is_demo && <span className="tag-demo" title={t("shops.demo")}>{t("shops.demo.tag")}</span>}
               </h3>
               <div className="shop-badges">
                 {s.verified && <span className="badge-verified">{t("shop.verified")}</span>}
@@ -179,7 +189,7 @@ function Shops() {
                 {s.in_stock === false && !s.offer && <span className="meta">{t("shops.stock.declared")}</span>}
               </div>
               {s.distance_km != null && <span className="shop-distance">{t("geo.distance", { km: fmtKm(Math.round(s.distance_km * 10) / 10) })}</span>}
-              <span className="meta">{[s.commune, s.landmark, s.open_status ? null : s.hours].filter(Boolean).join(" · ")}</span>
+              <span className="meta">{[s.commune, s.landmark, s.open_status ? null : s.hours].filter(Boolean).map(iso).join(" · ")}</span>
               {s.offer && (
                 <div className="offer">
                   <strong className="offer-price">{fmtDA(s.offer.price)}</strong>
@@ -195,7 +205,7 @@ function Shops() {
                 </div>
               )}
               <ul className="reasons">
-                {s.reasons.map((r) => <li key={r} className={r === "fiche à reconfirmer" ? "warn" : undefined}>{r}</li>)}
+                {s.reasons.map((r) => <li key={r} className={r === t("shops.stale") ? "warn" : undefined}>{r}</li>)}
               </ul>
               <ShopContact shop={s} ctx={ctx} />
             </li>

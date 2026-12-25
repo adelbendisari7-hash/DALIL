@@ -1,8 +1,9 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import { today } from "@/lib/day";
 import { api, ApiError, type Paper, type UserCar } from "@/lib/api";
 import { downloadIcs } from "@/lib/ics";
-import { t, locale, fmtDA } from "@/lib/i18n";
+import { iso, t, locale, fmtDA } from "@/lib/i18n";
 import Loading from "@/components/Logo";
 
 type Kind = "controle" | "assurance";
@@ -12,7 +13,6 @@ type Draft = { done_on: string; valid_until: string; provider: string; price: st
 
 const day = (iso: string) => new Date(iso).toLocaleDateString(locale());
 const da = (n: number) => `${fmtDA(Math.round(n))}`;
-const today = () => new Date().toISOString().slice(0, 10);
 
 function addMonths(iso: string, months: number): string {
   const d = new Date(`${iso}T12:00:00Z`);
@@ -154,7 +154,7 @@ export default function Papers({ car, onChange }: { car: UserCar; onChange: () =
                       {p.status !== "ok" && <> · <strong className={p.status === "soon" ? undefined : "paper-urgent"}>{paperWhen(p)}</strong></>}
                     </span>
                     {(p.provider || p.done_on) && (
-                      <><br /><span className="meta">{[p.done_on && t("papers.doneOn", { date: day(p.done_on) }), p.provider, p.price != null && da(p.price)].filter(Boolean).join(" · ")}</span></>
+                      <><br /><span className="meta">{[p.done_on && t("papers.doneOn", { date: day(p.done_on) }), p.provider, p.price != null && da(p.price)].filter(Boolean).map(iso).join(" · ")}</span></>
                     )}
                   </>
                 ) : (
@@ -194,7 +194,7 @@ export default function Papers({ car, onChange }: { car: UserCar; onChange: () =
                     <span className="meta">{p.done_on ? `${day(p.done_on)} ${t("common.arrow")} ` : ""}{day(p.valid_until)}</span>
                   </div>
                   {(p.provider || p.price != null || p.note) && (
-                    <span className="meta">{[p.provider, p.price != null && da(p.price), p.note].filter(Boolean).join(" · ")}</span>
+                    <span className="meta">{[p.provider, p.price != null && da(p.price), p.note].filter(Boolean).map(iso).join(" · ")}</span>
                   )}
                   <div className="actions" style={{ marginTop: "0.3rem" }}>
                     <button type="button" className="chip" onClick={() => remove(p)}

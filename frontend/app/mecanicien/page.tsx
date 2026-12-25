@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import Loading from "@/components/Logo";
+import LoadError from "@/components/LoadError";
 import MechanicOpinions from "@/components/MechanicOpinions";
 import VehiclePicker from "@/components/VehiclePicker";
 import { api, ApiError, session, type User, type Vehicle } from "@/lib/api";
@@ -56,10 +57,12 @@ export default function MechanicPage() {
   const [adding, setAdding] = useState(false);
   const [show, setShow] = useState<"open" | "done">("open");
 
+  const [failed, setFailed] = useState(false);
   const load = useCallback(() => {
-    api<Job[]>("/mechanic/jobs").then(setJobs).catch(() => setJobs([]));
+    setFailed(false);
+    api<Job[]>("/mechanic/jobs").then(setJobs).catch(() => setFailed(true));
     api<{ garage: { id: number; name: string; status: string } | null }>("/mechanic/garage")
-      .then((g) => setGarage(g.garage)).catch(() => setGarage(null));
+      .then((g) => setGarage(g.garage)).catch(() => undefined);   // panne : on ne propose pas d'ajouter un garage déjà là
   }, []);
   useEffect(() => {
     const u = session.user();
@@ -108,7 +111,7 @@ export default function MechanicPage() {
           </button>
         ))}
       </div>
-      {!jobs ? <Loading /> : list.length === 0 ? <p className="help">{t(`mechanic.empty.${show}`)}</p> : (
+      {!jobs ? (failed ? <LoadError retry={load} /> : <Loading />) : list.length === 0 ? <p className="help">{t(`mechanic.empty.${show}`)}</p> : (
         <ul className="list">
           {list.map((j) => (
             <li key={j.id}>

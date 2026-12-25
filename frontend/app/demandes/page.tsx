@@ -1,11 +1,12 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { MyHolds } from "@/components/Holds";
 import ShopContact, { type ContactShop } from "@/components/ShopContact";
-import { api, requestStore, session } from "@/lib/api";
-import { t, locale, fmtDA } from "@/lib/i18n";
+import { api, ApiError, requestStore, session } from "@/lib/api";
+import { iso, t, locale, fmtDA } from "@/lib/i18n";
 import Loading from "@/components/Logo";
+import LoadError from "@/components/LoadError";
 
 type Answer = { shop: ContactShop & { commune: string | null; verified?: boolean }; available: boolean; price: number | null; responded_at: string };
 type Req = { id: number; created_at: string; part: string | null; vehicle: string | null; category_id: number; variant_id: number | null;
@@ -15,15 +16,19 @@ type Req = { id: number; created_at: string; part: string | null; vehicle: strin
  * Connecté : les demandes du compte ; sans compte : celles envoyées depuis ce téléphone (jeton secret). */
 export default function MyRequests() {
   const [reqs, setReqs] = useState<Req[] | null>(null);
+  const [failed, setFailed] = useState(false);
 
-  useEffect(() => {
+  const load = useCallback(() => {
     (async () => {
-      const mine = session.loggedIn() ? await api<Req[]>("/me/part-requests").catch(() => []) : [];
+      let lost = false;   // une demande effacée (404) disparaît ; une panne de réseau est dite
+      const gone = (e: unknown) => { if (!(e instanceof ApiError && e.status === 404)) lost = true; };
+      const mine = session.loggedIn() ? await api<Req[]>("/me/part-requests").catch((e) => { gone(e); return [] as Req[]; }) : [];
       const known = new Set(mine.map((r) => r.id));
       const local = await Promise.all(requestStore.list().filter((r) => !known.has(r.id)).map((r) =>
-        api<Req>(`/part-requests/${r.id}?token=${encodeURIComponent(r.token)}`).catch(() => null)));
+        api<Req>(`/part-requests/${r.id}?token=${encodeURIComponent(r.token)}`).catch((e) => { gone(e); return null; })));
       const all = [...mine, ...local.filter((r): r is Req => r !== null)].sort((a, b) => b.id - a.id);
       setReqs(all);
+      setFailed(lost);
       // Réponses lues : le repère de l'onglet Compte disparaît
       const tokens = new Map(requestStore.list().map((r) => [r.id, r.token]));
       for (const r of all.filter((x) => x.unseen > 0)) {
@@ -33,6 +38,7 @@ export default function MyRequests() {
       window.dispatchEvent(new Event("dalil-requests-seen"));
     })();
   }, []);
+  useEffect(load, [load]);
 
   if (!reqs) return <Loading />;
   return (
@@ -40,7 +46,8 @@ export default function MyRequests() {
       <h1>{t("requests.title")}</h1>
       <p className="lead">{t("requests.lead")}</p>
       {session.loggedIn() && <MyHolds />}
-      {reqs.length === 0 && (
+      {failed && <LoadError retry={load} />}
+      {reqs.length === 0 && !failed && (
         <div className="card">
           <p>{t("requests.empty")}</p>
           <Link className="btn" href="/pieces">{t("home.mechanic.link")}</Link>
@@ -56,7 +63,7 @@ export default function MyRequests() {
               {r.unseen > 0 && <span className="badge-verified badge-new">{t("requests.new", { n: r.unseen })}</span>}
             </div>
             <p className="meta">
-              {[r.vehicle, new Date(r.created_at).toLocaleDateString(locale())].filter(Boolean).join(" · ")}
+              {[r.vehicle, new Date(r.created_at).toLocaleDateString(locale())].filter(Boolean).map(iso).join(" · ")}
               {" · "}{t("requests.progress", { notified: r.notified, answered: r.answered })}
             </p>
             {r.photo_url && (

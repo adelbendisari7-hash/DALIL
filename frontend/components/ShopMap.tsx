@@ -2,6 +2,7 @@
 import { useEffect, useRef } from "react";
 import type * as L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { t } from "@/lib/i18n";
 import { applyStart, ALGERIA, useMapStart } from "@/lib/territoire";
 
 export type MapShop = { id: number; name: string; lat: number | null; lng: number | null; reasons?: string[] };
@@ -71,5 +72,5 @@ export default function ShopMap({ shops, me }: { shops: MapShop[]; me?: [number,
     },
     []
   );
-  return <div ref={el} className="map" role="region" aria-label="Carte des magasins" />;
+  return <div ref={el} className="map" role="region" aria-label={t("shops.map.label")} />;
 }

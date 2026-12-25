@@ -36,7 +36,7 @@ test("mécanicien : il ajoute la voiture d'un client, la diagnostique et retrouv
   await expect(page).toHaveURL(/\/diagnostic\/\d+/);
 
   await page.goto("/mecanicien");
-  await expect(page.getByText("1 diagnostic(s) · 0 demande(s)")).toBeVisible();
+  await expect(page.getByText("1 diagnostic · 0 demande")).toBeVisible();
   await page.getByRole("link", { name: /Ali · 12345-115-31/ }).click();
   await expect(page.getByRole("heading", { name: "Diagnostics" })).toBeVisible();
   await page.getByRole("button", { name: "Marquer terminée" }).click();

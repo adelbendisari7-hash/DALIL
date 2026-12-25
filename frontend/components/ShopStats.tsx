@@ -15,7 +15,7 @@ type Stats = { days: number; current: Period; previous: Period; fast_reply: bool
 const TILES: (keyof Period)[] = ["impressions", "views", "calls", "whatsapp", "directions", "requests", "answered"];
 
 function Delta({ now, before }: { now: number; before: number }) {
-  if (now === before) return now === 0 ? null : <span className="delta">=</span>;   // rien de rien : pas de « = »
+  if (now === before) return null;   // rien n'a changé : pas de signe
   const up = now > before;
   return <span className={`delta ${up ? "up" : "down"}`}>{up ? "▲" : "▼"} {Math.abs(now - before)}</span>;
 }

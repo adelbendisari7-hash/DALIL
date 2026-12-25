@@ -2,7 +2,8 @@
 // Compte mécanicien : avis demandés par des automobilistes de sa wilaya (05/12/2026). Le cas sans rien qui désigne le
 // client ; une réponse en un toucher (« je confirme », une autre cause proposée, une autre pièce, « il faut voir la
 // voiture ») et une phrase facultative. Le premier mécanicien qui répond l'emporte.
-import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { t } from "@/lib/i18n";
 
@@ -88,12 +89,28 @@ export default function MechanicOpinions() {
   const [show, setShow] = useState<"open" | "answered">("open");
   const [list, setList] = useState<Case[] | null>(null);
   const [openId, setOpenId] = useState<number | null>(null);
-  const load = useCallback((s: "open" | "answered") => {
+  const [unverified, setUnverified] = useState(false);   // garage pas encore vérifié : ni lecture ni réponse
+  const [round, setRound] = useState(0);   // augmente après une réponse : l'onglet affiché à ce moment est relu
+  useEffect(() => {
+    let live = true;   // une liste arrivée en retard ne remplace pas celle de l'onglet choisi depuis
     setList(null);
-    api<Case[]>(`/mechanic/opinions?status=${s}`).then(setList).catch(() => setList([]));
-  }, []);
-  useEffect(() => { load(show); }, [show, load]);
+    api<Case[]>(`/mechanic/opinions?status=${show}`).then((l) => { if (live) setList(l); }).catch((e) => {
+      if (!live) return;
+      setUnverified(e instanceof ApiError && e.code === "garage_not_verified");
+      setList([]);
+    });
+    return () => { live = false; };
+  }, [show, round]);
 
+  if (unverified) {
+    return (
+      <section className="mech-opinions" id="avis">
+        <h2>{t("mopinion.title")}</h2>
+        <p className="help">{t("mopinion.unverified")}</p>
+        <div className="actions"><Link className="btn btn-ghost" href="/espace-magasin">{t("mopinion.unverified.link")}</Link></div>
+      </section>
+    );
+  }
   return (
     <section className="mech-opinions" id="avis">
       <h2>{t("mopinion.title")}</h2>
@@ -119,7 +136,7 @@ export default function MechanicOpinions() {
                 <p className="ok">{c.verdict === "confirm" ? t("mopinion.done.confirm") : c.verdict === "unsure" ? t("mopinion.unsure")
                   : t("mopinion.done.other", { what: c.fault ?? c.part ?? "" })}{c.note ? ` : « ${c.note} »` : ""}</p>
               ) : openId === c.id ? (
-                <Answer c={c} onDone={() => { setOpenId(null); load(show); }} />
+                <Answer c={c} onDone={() => { setOpenId(null); setRound((n) => n + 1); }} />
               ) : (
                 <div className="actions"><button type="button" className="btn btn-ghost" onClick={() => setOpenId(c.id)}>{t("mopinion.answer")}</button></div>
               )}

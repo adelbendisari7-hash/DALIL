@@ -1,6 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import LoadError from "@/components/LoadError";
 import VehiclePicker from "@/components/VehiclePicker";
 import { api, type Vehicle } from "@/lib/api";
 import { t } from "@/lib/i18n";
@@ -18,18 +19,23 @@ export default function PartsPage() {
   const [families, setFamilies] = useState<Family[]>([]);
   const [ref, setRef] = useState("");
   const [refHits, setRefHits] = useState<RefHit[] | null>(null);
+  const [failed, setFailed] = useState<"families" | "search" | "ref" | null>(null);   // panne : jamais « aucun résultat »
+  const [again, setAgain] = useState(0);
 
-  useEffect(() => {
-    api<Family[]>("/parts/categories").then(setFamilies).catch(() => undefined);
+  const loadFamilies = useCallback(() => {
+    setFailed(null);
+    api<Family[]>("/parts/categories").then(setFamilies).catch(() => setFailed("families"));
   }, []);
+  useEffect(loadFamilies, [loadFamilies]);
 
   useEffect(() => {
     if (q.trim().length < 2) return setHits([]);
     const h = setTimeout(() => {
-      api<Hit[]>(`/parts/search?q=${encodeURIComponent(q.trim())}`).then(setHits).catch(() => setHits([]));
+      api<Hit[]>(`/parts/search?q=${encodeURIComponent(q.trim())}`)
+        .then((r) => { setHits(r); setFailed((f) => (f === "search" ? null : f)); }).catch(() => setFailed("search"));
     }, 200);
     return () => clearTimeout(h);
-  }, [q]);
+  }, [q, again]);
 
   function go(categoryId: number, name: string) {
     const p = new URLSearchParams({ category: String(categoryId), part: name });
@@ -39,8 +45,17 @@ export default function PartsPage() {
 
   async function searchRef(e: React.FormEvent) {
     e.preventDefault();
+    await findRef();
+  }
+  async function findRef() {
     if (ref.trim().length < 3) return;
-    setRefHits(await api<RefHit[]>(`/parts/references?ref=${encodeURIComponent(ref.trim())}`).catch(() => []));
+    try {
+      setRefHits(await api<RefHit[]>(`/parts/references?ref=${encodeURIComponent(ref.trim())}`));
+      setFailed((f) => (f === "ref" ? null : f));
+    } catch {
+      setRefHits(null);
+      setFailed("ref");
+    }
   }
 
   const nameOf = (id: number) => families.flatMap((f) => [f, ...f.children]).find((c) => c.id === id)?.name ?? "";
@@ -54,7 +69,7 @@ export default function PartsPage() {
       <label htmlFor="part-q">{t("parts.search")}</label>
       <input id="part-q" type="search" autoComplete="off" placeholder={t("parts.search.placeholder")} value={q} onChange={(e) => setQ(e.target.value)} />
       {q.trim().length >= 2 && (
-        hits.length ? (
+        failed === "search" ? <LoadError retry={() => setAgain((n) => n + 1)} /> : hits.length ? (
           <ul className="list" aria-live="polite">
             {hits.map((h) => (
               <li key={h.id}>
@@ -75,6 +90,7 @@ export default function PartsPage() {
           <button className="btn">{t("parts.ref.search")}</button>
         </div>
       </form>
+      {failed === "ref" && <LoadError retry={findRef} />}
       {refHits && (refHits.length ? (
         <ul className="list">
           {refHits.map((r, i) => (
@@ -87,6 +103,7 @@ export default function PartsPage() {
       ) : <p className="help">{t("parts.ref.none")}</p>)}
 
       <h2 className="section">{t("parts.browse")}</h2>
+      {failed === "families" && <LoadError retry={loadFamilies} />}
       {families.map((f) => (
         <details key={f.id}>
           <summary style={{ padding: "0.7rem 0", borderTop: "1px solid var(--line)", cursor: "pointer", fontWeight: 600 }}>{f.name}</summary>

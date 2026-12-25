@@ -7,7 +7,7 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import Loading from "@/components/Logo";
 import { api, ApiError, type Paper, type UserCar } from "@/lib/api";
-import { fmtDA, fmtKm, locale, t } from "@/lib/i18n";
+import { iso, fmtDA, fmtKm, locale, t } from "@/lib/i18n";
 
 type Visit = { id: number; done_on: string; km: number | null; price: number | null; place: string | null; note: string | null;
   shop: { id: number; name: string } | null; operations: { id: number; item: string; name: string }[] };
@@ -55,7 +55,7 @@ export default function BookletPage() {
         <p className="booklet-car"><strong>{v.display}</strong> · <span className="plate">{v.plate}</span></p>
         <p className="meta">
           {[v.mileage_km != null && t("booklet.km", { km: fmtKm(v.mileage_km) }), v.vin && `${t("booklet.vin")} ${v.vin}`,
-            t("booklet.on", { date: day(b.generated_on) })].filter(Boolean).join(" · ")}
+            t("booklet.on", { date: day(b.generated_on) })].filter(Boolean).map(iso).join(" · ")}
         </p>
       </header>
 

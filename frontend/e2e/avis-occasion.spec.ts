@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { choisirCommune, sessionToken } from "./helpers";
+import { ADMIN_PHONE, choisirCommune, communeOran, OTP, sessionToken } from "./helpers";
 
 // Fonctions du 05/12/2026 : avis d'un mécanicien, voiture d'occasion, lecture à voix haute, carnet imprimable.
 const uniq = () => String(Date.now() % 1_000_000 + Math.floor(Math.random() * 1000)).padStart(6, "0").slice(-6);
@@ -38,7 +38,19 @@ test("avis d'un mécanicien : le client le demande, un mécanicien d'Oran répon
   const other = await browser.newContext();
   const meca = await other.newPage();
   await inscrire(meca, `0557${uniq()}`, "Mourad", "Mécanicien");
+  // Se déclarer mécanicien ne suffit pas : son garage doit d'abord être vérifié par l'équipe
   await meca.goto("/mecanicien");
+  await expect(meca.getByText("faites d'abord vérifier votre garage")).toBeVisible();
+  const api = await (await browser.newContext()).request;
+  const garage = await api.post("/api/v1/shops", { headers: { Authorization: `Bearer ${await sessionToken(meca)}` },
+    data: { name: "Garage Mourad", shop_type: "garage", commune_id: await communeOran(api) } });
+  expect(garage.status()).toBe(201);
+  await api.post("/api/v1/auth/otp/request", { data: { phone: ADMIN_PHONE } });
+  const admin = await (await api.post("/api/v1/auth/otp/verify", { data: { phone: ADMIN_PHONE, code: OTP } })).json();
+  const verifie = await api.post(`/api/v1/admin/shops/${(await garage.json()).id}/verify`,
+    { headers: { Authorization: `Bearer ${admin.token}` }, data: { phone_ok: true, address_ok: true, activity_ok: true } });
+  expect(verifie.ok()).toBe(true);
+  await meca.reload();
   await expect(meca.getByRole("heading", { name: "Avis demandés" })).toBeVisible();
   const cas = meca.locator(".opinion-case").filter({ hasText: "ça grince fort quand je freine" }).first();
   await expect(cas).toBeVisible();
@@ -52,7 +64,7 @@ test("avis d'un mécanicien : le client le demande, un mécanicien d'Oran répon
 
   await page.goto(result);
   await expect(page.getByRole("heading", { name: "L'avis du mécanicien" })).toBeVisible();
-  await expect(page.getByText(/^Il confirme :/)).toBeVisible();
+  await expect(page.getByText(/^Il confirme\s:/)).toBeVisible();
   await expect(page.getByText("« Mesurez l'épaisseur des disques »")).toBeVisible();
 });
 
@@ -84,14 +96,14 @@ test("voiture d'occasion : liste à cocher, entretiens à prouver, verdict", asy
   await page.getByRole("button", { name: "Préparer la vérification" }).click();
   await expect(page.getByRole("heading", { name: "Demandez les factures" })).toBeVisible();
   await expect(page.getByText("Courroie (kit) de distribution")).toBeVisible();
-  await expect(page.getByText(/point\(s\) à vérifier/)).toBeVisible();
+  await expect(page.getByText(/\d+ points à vérifier/)).toBeVisible();
   await page.getByRole("group", { name: "Peinture de la même teinte partout" }).getByRole("button", { name: "Problème" }).click();
-  await expect(page.getByText("1 point(s) à faire réparer ou à déduire du prix")).toBeVisible();
+  await expect(page.getByText("1 point à faire réparer ou à déduire du prix")).toBeVisible();
   await page.getByRole("group", { name: "Carte grise au nom du vendeur" }).getByRole("button", { name: "Problème" }).click();
-  await expect(page.getByText("2 problème(s), dont au moins un grave")).toBeVisible();
+  await expect(page.getByText("2 problèmes, dont au moins un grave")).toBeVisible();
   // Reprise sur le même téléphone
   await page.reload();
-  await expect(page.getByText("2 problème(s), dont au moins un grave")).toBeVisible();
+  await expect(page.getByText("2 problèmes, dont au moins un grave")).toBeVisible();
   await page.getByRole("button", { name: "Vérifier une autre voiture" }).click();
   await expect(page.getByRole("button", { name: "Préparer la vérification" })).toBeVisible();
 });

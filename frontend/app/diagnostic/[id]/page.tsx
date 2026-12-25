@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { api, ApiError, lastDiagnosis } from "@/lib/api";
+import { api, ApiError, diagnosisLink, diagToken, lastDiagnosis, takeDiagnosisLink } from "@/lib/api";
 import { t, locale } from "@/lib/i18n";
 import Loading, { LogoMark } from "@/components/Logo";
 import ReadAloud from "@/components/ReadAloud";
@@ -67,7 +67,7 @@ function ShareButton({ r }: { r: Result }) {
     const text = t("result.share.text", {
       vehicle: r.vehicle, cause: c.name, part: c.part.name, confidence: Math.round(c.confidence * 100),
     });
-    const url = window.location.href;
+    const url = diagnosisLink(r.session_id);
     if (navigator.share) {
       await navigator.share({ title: "DALIL", text, url }).catch(() => undefined);
       return;
@@ -105,7 +105,7 @@ function DiagnosisFeedback({ r }: { r: Result }) {
 
   async function send(json: Record<string, unknown>) {
     setBusy(true);
-    await api("/feedback", { method: "POST", json: { session_id: r.session_id, ...json } }).catch(() => undefined);
+    await api("/feedback", { method: "POST", json: { session_id: r.session_id, session_token: diagToken(r.session_id), ...json } }).catch(() => undefined);
     setBusy(false);
     setStep("done");
   }
@@ -187,6 +187,8 @@ export default function DiagnosticResult() {
   const [offline, setOffline] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!/^\d+$/.test(id)) return setError(t("diagnosis.notFound"));   // adresse mal recopiée
+    takeDiagnosisLink(Number(id));
     api<Result>(`/diagnosis/${id}`).then((res) => { setR(res); setOffline(null); })
       .catch((e) => {
         const saved = lastDiagnosis.get();

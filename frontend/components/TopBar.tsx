@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { LogoMark } from "@/components/Logo";
 import { api, session, type User } from "@/lib/api";
-import { chooseLang, getLang, t } from "@/lib/i18n";
+import { iso, chooseLang, getLang, t } from "@/lib/i18n";
 
 /** Icônes au trait (24 px), dessinées ici : aucune bibliothèque à télécharger. */
 const ICONS: Record<string, React.ReactNode> = {
@@ -62,6 +62,7 @@ export default function TopBar() {
   const [user, setUser] = useState<User | null>(null);
   const [online, setOnline] = useState(true);
   const [pending, setPending] = useState(0);
+  const [ownShops, setOwnShops] = useState(0);   // fiches que ce compte tient ou aide à tenir
   const [unseen, setUnseen] = useState(0);
   const [papers, setPapers] = useState(0);
   const [opinions, setOpinions] = useState(0);   // avis de mécaniciens reçus, pas encore lus
@@ -105,10 +106,10 @@ export default function TopBar() {
 
   // Demandes de clients en attente de réponse (gérant ou employé qui y répond) : relu à chaque page et toutes les minutes
   useEffect(() => {
-    if (!user || (user.role !== "shop_owner" && user.role !== "admin" && user.role !== "driver")) return setPending(0);
+    if (!user || (user.role !== "shop_owner" && user.role !== "admin" && user.role !== "driver")) { setOwnShops(0); return setPending(0); }
     let stop = false;
-    const read = () => api<{ pending: number; holds?: number }>("/part-requests/pending-count", { background: true })
-      .then((r) => { if (!stop) setPending(r.pending + (r.holds ?? 0)); }).catch(() => undefined);
+    const read = () => api<{ pending: number; holds?: number; shops?: number }>("/part-requests/pending-count", { background: true })
+      .then((r) => { if (!stop) { setPending(r.pending + (r.holds ?? 0)); setOwnShops(r.shops ?? 0); } }).catch(() => undefined);
     read();
     const id = setInterval(read, 60_000);
     return () => { stop = true; clearInterval(id); };
@@ -132,9 +133,12 @@ export default function TopBar() {
     };
   }, []);
 
+  // « Connexion » ramène à la page que l'on quitte (l'espace magasin en particulier)
+  const loginHref = path === "/" || path.startsWith("/connexion") ? "/connexion" : `/connexion?next=${encodeURIComponent(path)}`;
   // Le nom complet sert d'étiquette (lecteurs d'écran, tests) ; le libellé court s'affiche sous l'icône sur téléphone.
   const link = (href: string, icon: string, long: string, short: string, count = 0, said?: string) => {
-    const current = path === href || (href !== "/" && path.startsWith(href)) || (href === "/" && path.startsWith("/diagnostic"));
+    const page = href.split("?")[0];
+    const current = path === page || (page !== "/" && path.startsWith(page)) || (href === "/" && path.startsWith("/diagnostic"));
     return (
       <Link href={href} aria-label={count ? `${long} (${said ?? t("nav.pending", { n: count })})` : long}
         aria-current={current ? "page" : undefined}>
@@ -163,13 +167,16 @@ export default function TopBar() {
           {link("/pieces", "parts", t("nav.parts"), t("nav.parts.short"))}
           {user?.role === "mechanic"
             ? link("/mecanicien", "mechanic", t("nav.mechanic"), t("nav.mechanic.short"), pending)
-            : link("/espace-magasin", "shop", t("nav.shop"), t("nav.shop.short"), pending)}
+            // Le gérant et son équipe vont à leur espace ; un client, à la liste des magasins
+            : user?.role === "shop_owner" || ownShops > 0 || path.startsWith("/espace-magasin")
+              ? link("/espace-magasin", "shop", t("nav.shop"), t("nav.shop.short"), pending)
+              : link("/magasins", "shop", t("nav.shops"), t("nav.shops"))}
           {user?.role === "admin" && link("/admin", "admin", t("nav.admin"), t("nav.admin.short"))}
           {user
             ? link("/compte", "account", t("nav.account"), t("nav.account.short"), unseen + papers + prices + opinions,
               [unseen && t("nav.unseen", { n: unseen }), papers && t("nav.papers", { n: papers }),
-               prices && t("nav.prices", { n: prices }), opinions && t("nav.opinions", { n: opinions })].filter(Boolean).join(", "))
-            : link("/connexion", "account", t("nav.login"), t("nav.login"))}
+               prices && t("nav.prices", { n: prices }), opinions && t("nav.opinions", { n: opinions })].filter(Boolean).map(iso).join(", "))
+            : link(loginHref, "account", t("nav.login"), t("nav.login"))}
         </nav>
       </div>
     </header>

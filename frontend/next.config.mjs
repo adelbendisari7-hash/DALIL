@@ -12,7 +12,7 @@ const SECURITY_HEADERS = [
   // Ignoré en http (réseau local) ; en https, le navigateur refuse ensuite toute version non chiffrée du site
   { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
   // Micro (dictée, bruit du moteur), position (magasins proches), appareil photo (pièces) : pour DALIL seulement
-  { key: "Permissions-Policy", value: "camera=(self), microphone=(self), geolocation=(self), interest-cohort=()" },
+  { key: "Permissions-Policy", value: "camera=(self), microphone=(self), geolocation=(self)" },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
 ];
 

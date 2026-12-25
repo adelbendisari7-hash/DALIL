@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
-import { locale, t } from "@/lib/i18n";
+import { iso, locale, t } from "@/lib/i18n";
 import { directionsUrl, useMyPosition } from "@/lib/position";
 import WilayaLine from "@/components/WilayaLine";
 import { useMyWilaya } from "@/lib/territoire";
@@ -45,14 +45,14 @@ function HelpList({ items, title, empty }: { items: Help[]; title: string; empty
             <li className="shop garage" key={h.id}>
               <h3>
                 <Link href={`/magasins/${h.id}`}>{h.name}</Link>
-                {h.is_demo && <span className="tag-demo">démo</span>}
+                {h.is_demo && <span className="tag-demo">{t("shops.demo.tag")}</span>}
               </h3>
               <div className="shop-badges">
                 {h.open_status && <span className={`open-pill ${h.open_status.open ? "is-open" : ""}`}>{h.open_status.label}</span>}
                 {h.rating && <StarsShow avg={h.rating.avg} count={h.rating.count} small />}
                 {h.distance_km != null && <span className="meta">{t("roadside.distance", { km: h.distance_km.toLocaleString(locale(), { maximumFractionDigits: 1 }) })}</span>}
               </div>
-              <span className="meta">{[h.commune, h.landmark, h.open_status ? null : h.hours].filter(Boolean).join(" · ")}</span>
+              <span className="meta">{[h.commune, h.landmark, h.open_status ? null : h.hours].filter(Boolean).map(iso).join(" · ")}</span>
               <div className="actions">
                 {h.phone && <a className="btn" href={`tel:${h.phone}`} onClick={(e) => contact(h, "call", e)}>{t("roadside.call")}</a>}
                 {h.whatsapp && (
