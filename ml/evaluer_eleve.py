@@ -2,11 +2,12 @@
 
     python ml/evaluer_eleve.py ACTUEL=ml/artifacts/famille_rerank_a0.25.joblib V2=ml/artifacts/eleve/v2 [...]
         [--melange 0.3,0.5]   mélange du premier avec la moyenne des autres (part laissée au premier)
-        [--parmi prive,dev,demo,ecriture]
+        [--parmi prive,frais,dev,demo,ecriture]
 
 Jeux : `prive` = vrais cas des forums mis de côté (data/test_prive/, jamais appris), `dev` = phrases courtes écrites pour les
-réglages, `demo` = cas de démonstration, `ecriture` = phrases au style d'Oran (accents absents, abréviations).
-Les réglages (part du mélange) se choisissent sur `dev` et sur val ; `prive` ne sert qu'à constater.
+réglages, `frais` = 51 discussions mises de côté puis vérifiées à la main le 25/12/2026, `demo` = cas de démonstration,
+`ecriture` = phrases au style d'Oran (accents absents, abréviations).
+Les réglages (part du mélange) se choisissent sur `dev` et sur val ; `prive` et `frais` ne servent qu'à constater.
 """
 from __future__ import annotations
 
@@ -35,6 +36,9 @@ def jeux(noms: list[str]) -> dict[str, list[tuple[str, set]]]:
                 if r["source_id"] not in vus:
                     vus.add(r["source_id"])
                     out.setdefault("prive", []).append((r["text"], set(r["expect"])))
+    frais = ROOT / "data" / "test_prive" / "controle_frais.jsonl"
+    if "frais" in noms and frais.exists():
+        out["frais"] = [(r["text"], set(r["expect"])) for r in lire(frais)]
     for nom, fichier in (("dev", "dev_fr_synthetique"), ("ecriture", "audit_ecriture_oran")):
         if nom in noms:
             out[nom] = [(r["text"], set(r["expect"])) for r in lire(ROOT / "data" / "test" / f"{fichier}.jsonl")
@@ -57,7 +61,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("modeles", nargs="+")
     ap.add_argument("--melange", default="")
-    ap.add_argument("--parmi", default="prive,dev,demo,ecriture")
+    ap.add_argument("--parmi", default="prive,frais,dev,demo,ecriture")
     args = ap.parse_args()
     piece_de = pieces_principales()
     tests = jeux(args.parmi.split(","))

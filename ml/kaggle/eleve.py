@@ -38,6 +38,17 @@ def lire(p):
     return [json.loads(x) for x in open(p, encoding="utf-8") if x.strip()]
 
 
+def lire_corpus(dossier):
+    """Kaggle décompresse les .gz en les recevant : corpus.txt là-bas, corpus.txt.gz sur le PC."""
+    for racine, _, fichiers in os.walk(dossier):
+        for nom in fichiers:
+            if nom.startswith("corpus.txt"):
+                ouvrir = gzip.open if nom.endswith(".gz") else open
+                with ouvrir(os.path.join(racine, nom), "rt", encoding="utf-8") as f:
+                    return f.read().split("\n")
+    raise SystemExit(f"corpus absent de {dossier}")
+
+
 def lots_par_longueur(longueurs, taille, rnd):
     """Lots de textes de longueurs voisines : deux fois moins de remplissage."""
     ordre = list(range(len(longueurs)))
@@ -52,7 +63,7 @@ def adapter(modele_id, corpus, passes, sortie, graine, lr=5e-5, taille=32, max_m
     """Lecture libre du corpus (mots masqués) : le modèle apprend le vocabulaire des pannes avant de les classer."""
     tok = AutoTokenizer.from_pretrained(modele_id)
     m = AutoModelForMaskedLM.from_pretrained(modele_id).to(CARTE).train()
-    textes = [x for x in gzip.open(corpus, "rt", encoding="utf-8").read().split("\n") if len(x) > 80][:garder]
+    textes = [x for x in lire_corpus(corpus) if len(x) > 80][:garder]
     print(len(textes), "textes pour l'adaptation", flush=True)
     ids = []
     for i in range(0, len(textes), 2000):   # morceaux de MAX_LEN jetons : une longue discussion en donne plusieurs
@@ -99,6 +110,7 @@ def main():
     ap.add_argument("--taille", type=int, default=32)
     ap.add_argument("--graine", type=int, default=13)
     ap.add_argument("--equilibre", type=float, default=0.25, help="0 = fréquences des forums, 1 = toutes les pièces à égalité")
+    ap.add_argument("--poids_min", type=float, default=0.0, help="0.45 = sans les étiquettes « probables » (comparaison)")
     ap.add_argument("--essai", type=int, default=0, help="essai du code sur N textes")
     a = ap.parse_args()
     entree = next(r for r, _, f in os.walk(os.environ.get("ELEVE_ENTREE", "/kaggle/input")) if "train.jsonl" in f and "pieces.json" in f)
@@ -111,6 +123,7 @@ def main():
     train, val = lire(f"{entree}/train.jsonl"), lire(f"{entree}/val.jsonl")
     dev = [{"texte": d["text"], "attendu": d["expect"]} for d in lire(f"{entree}/dev.jsonl") if d.get("text") and d.get("expect")]
 
+    train = [r for r in train if r["poids"] >= a.poids_min]
     if a.essai:
         train, val, dev = train[:a.essai], (val or train)[:40], dev[:20]
 
@@ -127,7 +140,7 @@ def main():
         r["w"] = r["poids"] * min(4.0, (moyenne / compte[principale(r)]) ** a.equilibre)
     base = a.modele
     if a.adaptation:
-        base = adapter(a.modele, f"{entree}/corpus.txt.gz", a.adaptation, f"{TMP}/{a.nom}_adapte", a.graine,
+        base = adapter(a.modele, entree, a.adaptation, f"{TMP}/{a.nom}_adapte", a.graine,
                        garder=a.essai // 8 or None)
     tok = AutoTokenizer.from_pretrained(base)
     m = AutoModelForSequenceClassification.from_pretrained(base, num_labels=len(classes), id2label=dict(enumerate(classes)),

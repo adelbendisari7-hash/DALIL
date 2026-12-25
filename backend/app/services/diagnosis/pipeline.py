@@ -405,9 +405,9 @@ def run_diagnosis(db: Session, inp: DiagnosisInput, mode: str = "full", use_llm:
             explanations = {r["fault"]: r["explanation"] for r in llm_rank}
             ranked = sorted(ranked, key=lambda x: (order.index(x[0]) if x[0] in order else 99, -x[1]))
 
-    for slug, conf in ranked[:3]:
-        if conf < MIN_SHOWN:
-            continue
+    # Le seuil passe avant les trois places : un modèle de langage qui ne retient que des pannes presque exclues
+    # laisserait sinon une liste vide (et une erreur plus bas).
+    for slug, conf in [x for x in ranked if x[1] >= MIN_SHOWN][:3]:
         f = faults[slug]
         parts = sorted(f.parts, key=lambda fp: -fp.weight)
         main = cats[parts[0].category_id]

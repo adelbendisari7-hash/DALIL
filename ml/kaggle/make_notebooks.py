@@ -815,9 +815,12 @@ fils = [threading.Thread(target=carte, args=(k, e)) for k, e in enumerate(PAR_CA
 
 
 NOTEBOOKS = {
-    # deux élèves en même temps : l'un lit d'abord les forums (mots masqués), l'autre part du modèle français tel quel
-    "08_eleve": eleve([["--modele almanach/camembertv2-base --nom v2 --adaptation 1 --epoques 5"],
-                       ["--modele almanach/camembertav2-base --nom av2 --epoques 5 --lr 3e-5"]]),
+    # deux élèves en même temps : l'un lit d'abord les forums (mots masqués), l'autre part du modèle français tel quel ;
+    # puis deux comparaisons depuis le modèle déjà adapté : sans les étiquettes « probables », et pièces rares renforcées
+    "08_eleve": eleve([["--modele almanach/camembertv2-base --nom v2 --adaptation 1 --epoques 5",
+                        "--modele /tmp/v2_adapte --nom v2_surs --epoques 5 --poids_min 0.45"],
+                       ["--modele almanach/camembertav2-base --nom av2 --epoques 5 --lr 3e-5",
+                        "--modele /tmp/v2_adapte --nom v2_rares --epoques 5 --equilibre 0.5"]]),
     "07_professeur_essai_tpu": professeur_tpu([("direct", None, 0, 300), ("reflechi", "low", 0, 300)], heures=2.5),
     # calibrage : 300 cas déjà vérifiés à la main, avec et sans preuve recopiée
     "07_professeur_essai_qwen4": professeur("qwen4", [("preuve", 16, True, 0, 300), ("sans", 24, False, 0, 300)], heures=1.5),

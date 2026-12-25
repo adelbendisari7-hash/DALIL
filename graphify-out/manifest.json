@@ -132,9 +132,9 @@
     "semantic_hash": "e5030be5ed5dfadaa21a9d7f86dd805d"
   },
   "backend/app/services/diagnosis/pipeline.py": {
-    "mtime": 1798155372.9662147,
-    "seen": 1798158392.5869775,
-    "ast_hash": "6f7da32b42e0b501a474f6351c510b92",
+    "mtime": 1798203378.999397,
+    "seen": 1798203489.3384345,
+    "ast_hash": "23fb1549532cb75ae1211149a4deff2e",
     "semantic_hash": ""
   },
   "backend/app/services/diagnosis/retrieval.py": {
@@ -318,9 +318,9 @@
     "semantic_hash": ""
   },
   "data/seed/faults.json": {
-    "mtime": 1798155578.7632275,
-    "seen": 1798158392.5869775,
-    "ast_hash": "adacc4aca98beb4f58c809cd8c176cf9",
+    "mtime": 1798203130.634705,
+    "seen": 1798203489.3384345,
+    "ast_hash": "5c19e3bf2b3e8042b288020e24ad7fc6",
     "semantic_hash": ""
   },
   "data/seed/part_categories.json": {
@@ -630,9 +630,9 @@
     "semantic_hash": "2cce4676e61c82c45ce8b1bc858f5ac7"
   },
   "ml/kaggle/make_notebooks.py": {
-    "mtime": 1798162119.5215218,
-    "seen": 1798162744.999765,
-    "ast_hash": "4adc2c785362da1072df9281fac33448",
+    "mtime": 1798202753.7039664,
+    "seen": 1798203489.339769,
+    "ast_hash": "a8a594b907614f51d6a9c7fc03a357e7",
     "semantic_hash": ""
   },
   "ml/results/20261114-1233-premier-banc.json": {
@@ -810,10 +810,10 @@
     "semantic_hash": ""
   },
   "backend/tests/test_llm_chaine.py": {
-    "mtime": 1796396753.5549297,
-    "seen": 1796422475.2936957,
-    "ast_hash": "272f327f4c04706485610db902e36c28",
-    "semantic_hash": "272f327f4c04706485610db902e36c28"
+    "mtime": 1798203379.0025525,
+    "seen": 1798203489.3384345,
+    "ast_hash": "b174216ffef4f091f2f1e7ee62916b75",
+    "semantic_hash": ""
   },
   "backend/tests/test_retrieval_hybride.py": {
     "mtime": 1795777102.4001586,
@@ -864,9 +864,9 @@
     "semantic_hash": "60501d0ef00fe678e7fdd1b3fa59e129"
   },
   "docs/SUIVI.md": {
-    "mtime": 1798162729.6661992,
-    "seen": 1798162744.999765,
-    "ast_hash": "844943b1391097444158c562ba4acd62",
+    "mtime": 1798203407.0496244,
+    "seen": 1798203489.339769,
+    "ast_hash": "8643d213d1ccf8922f14db0675c1d96e",
     "semantic_hash": ""
   },
   "ml/results/20261115-2244-lora-q8.md": {
@@ -2220,9 +2220,9 @@
     "semantic_hash": ""
   },
   "data/seed/traductions_ar.json": {
-    "mtime": 1798154994.0671563,
-    "seen": 1798158392.5869775,
-    "ast_hash": "8e0dbcfa495377de8b5ecd3bd478c5c8",
+    "mtime": 1798203119.8679194,
+    "seen": 1798203489.3384345,
+    "ast_hash": "59211fb4bc139bee90a7a6b4da14a41c",
     "semantic_hash": ""
   },
   "backend/alembic/versions/0021_pleins.py": {
@@ -2952,9 +2952,9 @@
     "semantic_hash": ""
   },
   "docs/memoire/01-cahier-des-charges-allege.md": {
-    "mtime": 1798162729.453788,
-    "seen": 1798162744.999765,
-    "ast_hash": "3753620fad7525b68c1d47bc7e8c0b2e",
+    "mtime": 1798203407.0506017,
+    "seen": 1798203489.339769,
+    "ast_hash": "54d6a9e2807252a28b71a205bc9469b9",
     "semantic_hash": ""
   },
   "docs/memoire/02-diagrammes-cas-d-utilisation.md": {
@@ -3336,15 +3336,15 @@
     "semantic_hash": ""
   },
   "backend/tests/test_professeur_eleve.py": {
-    "mtime": 1798162821.4004295,
-    "seen": 1798162940.0553174,
-    "ast_hash": "d9e97de0db415dbc565c75679b47ef10",
+    "mtime": 1798202673.5775428,
+    "seen": 1798203489.3384345,
+    "ast_hash": "31c05586ca8e7b479b00cdadab0ba057",
     "semantic_hash": ""
   },
   "ml/evaluer_eleve.py": {
-    "mtime": 1798162828.7517865,
-    "seen": 1798162940.0553174,
-    "ast_hash": "21d01170bb41e8faa1f1014d72dc0876",
+    "mtime": 1798202891.148949,
+    "seen": 1798203489.339769,
+    "ast_hash": "765e9ba7f1946ed3ad22be43821b5686",
     "semantic_hash": ""
   },
   "ml/evaluer_professeur.py": {
@@ -3354,9 +3354,9 @@
     "semantic_hash": ""
   },
   "ml/kaggle/eleve.py": {
-    "mtime": 1798162272.7698798,
-    "seen": 1798162744.999765,
-    "ast_hash": "8be0bfe90c778eee67e4ffb08a9a3408",
+    "mtime": 1798202753.6961112,
+    "seen": 1798203489.339769,
+    "ast_hash": "c56ab1b907f408d37075190bb8343655",
     "semantic_hash": ""
   },
   "ml/kaggle/professeur.py": {
@@ -3384,9 +3384,9 @@
     "semantic_hash": ""
   },
   "ml/preparer_eleve.py": {
-    "mtime": 1798162540.5955584,
-    "seen": 1798162744.999765,
-    "ast_hash": "3de0de3dd040f100f3adf7436fa18ab0",
+    "mtime": 1798202624.4048338,
+    "seen": 1798203489.339769,
+    "ast_hash": "1d70c116edb2c5ceebdd7c93656225c4",
     "semantic_hash": ""
   },
   "ml/preparer_mqa.py": {
@@ -3399,6 +3399,12 @@
     "mtime": 1798162821.4038055,
     "seen": 1798162940.0553174,
     "ast_hash": "0c893b55c1e2cc88730ef80427afa905",
+    "semantic_hash": ""
+  },
+  "backend/tests/test_pannes_par_piece.py": {
+    "mtime": 1798203208.8819432,
+    "seen": 1798203489.3384345,
+    "ast_hash": "bd03470aa76fa690a3e55bdb07183c88",
     "semantic_hash": ""
   },
   "frontend/package-lock.json": {

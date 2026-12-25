@@ -21,6 +21,7 @@ import hashlib
 import json
 import re
 import sys
+import unicodedata
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -39,6 +40,47 @@ EXEMPLES = ROOT / "data" / "seed" / "diagnosis_examples_fr.jsonl"
 POIDS = {"verifie": 2.0, "confirmee": 1.0, "probable": 0.35, "resume": 0.7, "resume_en": 0.5, "fiche": 1.0}
 PART_AUTRES = 0.15       # part de la réponse laissée aux autres pièces à vérifier
 VAL_POUR_MILLE = 50
+
+
+# Causes que le professeur a rangées dans « autre » alors que la pièce est dans la liste : noms exacts seulement, relevés à
+# la main (25/12/2026). La recherche par mots serait trop large (« durite d'air » n'est pas une durite d'eau).
+RATTRAPAGE = {
+    "ampoules": "ampoule|ampoules", "contacteur-tournant": "contacteur tournant", "ventilateur-radiateur": "motoventilateur",
+    "cremaillere": "cremaillere|cremaillere de direction|boitier de direction", "joint-culasse": "culasse|joint de culasse",
+    "durite-refroidissement": "durite de refroidissement|durites de refroidissement", "demarreur": "demarreur|lanceur de demarreur",
+    "pompe-direction": "pompe de direction assistee", "cardans": "cardan|cardans|soufflet de cardan|joint de cardan",
+    "compresseur-clim": "compresseur de clim|compresseur clim|compresseur de climatisation",
+    "triangles": "bras de suspension|triangle de suspension|triangles de suspension", "support-moteur": "support moteur|supports moteur",
+    "rotules-direction": "rotule de direction|rotules de direction", "kit-embrayage": "embrayage|butee d embrayage",
+    "papillon-motorise": "boitier papillon|papillon motorise|corps de papillon|papillon", "turbocompresseur": "turbo",
+    "bougies-allumage": "bougie|bougies|bougies d allumage", "huile-moteur": "huile moteur", "catalyseur": "catalyseur|pre catalyseur",
+    "joint-cache-culbuteurs": "joint de cache culbuteurs|joint de cache culbuteur|joints de cache culbuteurs|joint cache culbuteurs",
+    "robinet-chauffage": "robinet de chauffage|electrovanne de chauffage|vanne de chauffage", "pneus": "pneu|pneus",
+    "injecteurs": "injecteur|injecteurs|joint d injecteur|injecteur monopoint", "debitmetre": "debitmetre|debitmetre d air",
+    "etrier-frein": "etrier de frein|etriers de frein", "volant-moteur": "volant moteur", "thermostat": "thermostat|boitier de thermostat",
+    "filtre-air": "filtre a air", "filtre-huile": "filtre a huile", "bobine-allumage": "bobine d allumage|bobines d allumage",
+    "vanne-egr": "vanne egr|joint vanne egr", "capteur-cliquetis": "capteur de cliquetis", "condenseur": "condenseur",
+    "pompe-carburant": "pompe de gavage|pompe a carburant|pompe de carburant", "segments": "segmentation|segments",
+    "galet-tendeur": "galet tendeur|tendeur de courroie", "machoires-frein": "machoires frein|freins a tambour",
+    "pompe-eau": "pompe a eau", "disques-frein": "disque de frein|disques de frein", "frein-a-main": "frein a main|frein de parking",
+    "capteur-vilebrequin": "capteur pmh|capteur regime moteur|capteur vilebrequin", "boite-vitesses": "boite de vitesses",
+    "sonde-lambda": "sonde lambda", "flexible-frein": "flexible de frein", "capteur-arbre-came": "capteur arbre a cames",
+    "filtre-carburant": "filtre a gasoil|filtre a carburant", "biellette-stabilisatrice": "barre stabilisatrice",
+    "regulateur-pression": "regulateur de pression", "silencieux": "silencieux", "liquide-frein": "liquide de frein",
+    "joints-queue-soupape": "joints de soupapes|joints de soupape", "capteur-abs": "capteur abs",
+}
+PAR_NOM = {nom: piece for piece, noms in RATTRAPAGE.items() for nom in noms.split("|")}
+# résumés où le professeur dit qu'il n'y a rien à résumer
+SANS_SYMPTOME = re.compile(r"^(l.auteur|le conducteur|l.utilisateur)\b|ne décrit pas|aucun symptôme (décrit|précis|mentionné)", re.I)
+
+
+def rattraper(avis: dict) -> dict:
+    """« autre » + nom exact d'une pièce de la liste -> cette pièce."""
+    if avis.get("piece") != "autre":
+        return avis
+    nom = unicodedata.normalize("NFKD", (avis.get("autre") or "").lower()).encode("ascii", "ignore").decode()
+    piece = PAR_NOM.get(re.sub(r"[^a-z0-9]+", " ", nom).strip())
+    return {**avis, "piece": piece} if piece else avis
 
 
 def lire(p: Path) -> list[dict]:
@@ -85,7 +127,7 @@ def main() -> None:
     avis = defaultdict(list)
     for f in args.etiquettes:
         for r in lire(Path(f)):
-            avis[r["n"]].append(r)
+            avis[r["n"]].append(rattraper(r))
     pieces = set(taxonomy()["parent"])
     interdits = test_texts()
     for p in (ROOT / "data" / "test_prive").glob("*.jsonl"):
@@ -121,7 +163,9 @@ def main() -> None:
         if francais and not r.get("corrige"):
             ajouter(r["question"], f["cible"], f["poids"], f["etat"], r["id"], val)
         resume = (f.get("symptomes") or "").strip()
-        if resume and f["piece"] in categories_fr(resume):
+        if SANS_SYMPTOME.search(resume):
+            bilan["résumé écarté : pas de symptôme"] += 1
+        elif resume and f["piece"] in categories_fr(resume):
             bilan["résumé écarté : nomme la pièce"] += 1
         elif resume:
             poids = f["poids"] * POIDS["resume" if francais else "resume_en"]
@@ -130,6 +174,7 @@ def main() -> None:
            for f in json.loads((ROOT / "data" / "seed" / "faults.json").read_text(encoding="utf-8"))["faults"]}
     for r in lire(EXEMPLES):
         ajouter(r["text"], {f2p[r["fault"]]: 1.0}, POIDS["fiche"], "fiche", f"fiche:{r['fault']}")
+    assert set(RATTRAPAGE) <= pieces, set(RATTRAPAGE) - pieces
     inconnues = {p for x in lignes for p in x["cible"]} - pieces - {"autre"}
     if inconnues:
         raise SystemExit(f"pièces hors de la liste : {inconnues}")

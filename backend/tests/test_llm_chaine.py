@@ -32,6 +32,8 @@ class Fake:
                                  "reference": "FICTIF-123"}]}
         if self.behaviour == "inverse":
             cands = cands[::-1]
+        if self.behaviour == "deuxieme":
+            cands = [cands[1], cands[0], *cands[2:]]
         return {"ranking": [{"fault": s, "confidence": 0.8 - 0.2 * i, "explanation": f"explication {s}"}
                             for i, s in enumerate(cands[:3])]}
 
@@ -117,13 +119,21 @@ def test_le_classifieur_seul_n_appelle_pas_le_modele(db, fake):
 
 
 def test_mode_differe_reponse_immediate_puis_affinage(client, fake):
-    f = fake("inverse")
+    f = fake("deuxieme")
     r = client.post(f"{API}/diagnosis", json={"text": TEXT, "defer_llm": True}).json()
     assert r["llm"] == "pending" and r["causes"], "le résultat du classifieur est rendu tout de suite"
     # Le client de test exécute la tâche d'arrière-plan avant de rendre la main : le résultat est déjà affiné.
     again = client.get(f"{API}/diagnosis/{r['session_id']}", params={"token": r["access_token"]}).json()
     assert again["llm"] == "used" and f.calls == 1
-    assert again["causes"][0]["fault"] != r["causes"][0]["fault"]  # l'ordre inverse du faux modèle a été appliqué
+    assert again["causes"][0]["fault"] != r["causes"][0]["fault"]  # l'ordre du faux modèle a été appliqué
+
+
+def test_modele_qui_ne_retient_que_des_pannes_presque_exclues(db, fake):
+    """Les trois dernières candidates, toutes sous le seuil d'affichage : liste vide puis erreur avant le 25/12/2026."""
+    fake("inverse")
+    r = _run(db)
+    assert r["llm"] == "used" and r["causes"]
+    assert all(c["confidence"] >= 0.05 for c in r["causes"])
 
 
 def test_mode_differe_sans_modele_repond_normalement(client):

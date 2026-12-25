@@ -113,3 +113,18 @@ def test_le_jeu_de_l_eleve_ignore_les_cas_mis_de_cote(tmp_path, monkeypatch, cap
     assert textes["Ça claque quand je tourne à fond."]["poids"] < textes[q[0]]["poids"]
     import gzip
     assert q[1] not in gzip.open(out / "corpus.txt.gz", "rt", encoding="utf-8").read()
+
+
+def test_causes_autre_rattrapees_par_nom_exact():
+    assert P.rattraper({"piece": "autre", "autre": "Support-moteur"})["piece"] == "support-moteur"
+    assert P.rattraper({"piece": "autre", "autre": "Débitmètre d'air"})["piece"] == "debitmetre"
+    # un mot en commun ne suffit pas : une durite d'air n'est pas une durite d'eau
+    assert P.rattraper({"piece": "autre", "autre": "durite d'air"})["piece"] == "autre"
+    assert P.rattraper({"piece": "batterie", "autre": "support moteur"})["piece"] == "batterie"
+    from pipeline.taxonomy_map import taxonomy
+    assert set(P.RATTRAPAGE) <= set(taxonomy()["parent"])
+
+
+def test_resume_sans_symptome_reconnu():
+    assert P.SANS_SYMPTOME.search("L'auteur ne décrit pas les symptômes, il parle de la réparation.")
+    assert not P.SANS_SYMPTOME.search("Le voyant moteur s'allume par intermittence sans aucun symptôme de conduite.")
