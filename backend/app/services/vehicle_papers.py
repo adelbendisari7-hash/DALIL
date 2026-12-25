@@ -11,6 +11,7 @@ from datetime import date
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from ..clock import today_algiers
 from ..models import UserVehicle, VehicleDocument
 
 KINDS = ("controle", "assurance")
@@ -19,7 +20,7 @@ URGENT_DAYS = 7
 
 
 def status(valid_until: date, today: date | None = None) -> tuple[str, int]:
-    days = (valid_until - (today or date.today())).days
+    days = (valid_until - (today or today_algiers())).days
     if days < 0:
         return "expired", days
     if days <= URGENT_DAYS:

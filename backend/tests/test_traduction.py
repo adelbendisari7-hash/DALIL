@@ -35,7 +35,7 @@ def _french_texts() -> list[str]:
     for season in _seed("saisons.json")["seasons"]:   # rappels de saison
         out += [season["title"], season["body"]]
     out += [v["name"] for v in SPECIALTIES.values()]
-    out += [safety.DISCLAIMER, safety.DO_NOT_DRIVE, safety.TOO_SHORT, safety.UNKNOWN, pipeline.AR_NOT_UNDERSTOOD]
+    out += [safety.DISCLAIMER, safety.DO_NOT_DRIVE, safety.FIRE, safety.FIRE_LATER, safety.FUEL, safety.TOO_SHORT, safety.UNKNOWN, pipeline.AR_NOT_UNDERSTOOD]
     return out
 
 
@@ -63,9 +63,11 @@ def test_phrases_fabriquees_par_le_serveur():
     assert translate("vend disques de frein") == "يبيع أقراص الفرامل"
     assert translate("vend Renault") == "يبيع Renault"
     assert translate("à 2,4 km") == "على بعد 2,4 كم"
-    assert translate("pièce trouvée par 3 client(s)") == "وجد 3 زبون القطعة هنا"
-    assert translate("Sam-Jeu 8h-18h (pause 12h-13h30)") == "السبت-الخميس 8h-18h (استراحة 12h-13h30)"
-    assert translate("Ouvert, ferme à 18h") == "مفتوح، يغلق على 18h"
+    assert translate("pièce trouvée par 3 clients") == "وجد 3 زبائن القطعة هنا"
+    assert translate("pièce trouvée par 1 client") == "وجد زبون واحد القطعة هنا"
+    assert translate("Sam-Jeu 8h-18h (pause 12h-13h30)") == \
+        "السبت-الخميس \u20668:00 – 18:00\u2069 (استراحة \u206612:00 – 13:30\u2069)"
+    assert translate("Ouvert, ferme à 18h") == "مفتوح، يغلق على 18:00"
     # Un texte écrit par un magasin ou un client n'est jamais touché
     text = "vend des pièces pour toutes les marques depuis 1998"
     assert translate(text) == text

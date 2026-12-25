@@ -11,6 +11,7 @@ from datetime import date
 from functools import lru_cache
 from pathlib import Path
 
+from ..clock import today_algiers
 from ..config import get_settings
 
 
@@ -22,7 +23,7 @@ def seasons() -> list[dict]:
 
 def current(today: date | None = None) -> dict | None:
     """Saison dont la période (MM-JJ, bornes comprises) contient ce jour, sinon rien."""
-    today = today or date.today()
+    today = today or today_algiers()
     key = today.strftime("%m-%d")
     for s in seasons():
         if s["from"] <= key <= s["to"]:

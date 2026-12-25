@@ -16,6 +16,7 @@ from datetime import date
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from ..clock import today_algiers
 from ..models import FuelFill, MaintenanceVisit, UserVehicle, VehicleDocument
 from .maintenance import add_months
 
@@ -62,7 +63,7 @@ def _by_kind(rows) -> dict[str, int]:
 
 
 def summary(db: Session, car: UserVehicle, today: date | None = None) -> dict:
-    today = today or date.today()
+    today = today or today_algiers()
     rows, unpriced, readings = lines(db, car)
     start = add_months(today, -12)
     recent = [r for r in rows if start < r[0] <= today]

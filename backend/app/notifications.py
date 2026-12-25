@@ -20,6 +20,7 @@ from datetime import date, datetime, timedelta
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from .clock import today_algiers
 from .models import PushSubscription, User, UserVehicle
 from .security import purge_security_data
 from .services import maintenance, price_watch, push, seasons, vehicle_papers
@@ -34,7 +35,7 @@ def _bucket(days_left: int) -> str:
 
 def run(db: Session, today: date | None = None, dry_run: bool = False) -> dict:
     from .routers.account import vehicle_label
-    today = today or date.today()
+    today = today or today_algiers()
     counts = {"papers": 0, "maintenance": 0, "prices": 0, "season": 0}
     user_ids = sorted(set(db.scalars(select(PushSubscription.user_id))))
     season = seasons.current(today)

@@ -16,6 +16,7 @@ from ..models import (DiagnosisSession, MechanicJob, PartCategory, PartRequest, 
 from ..schemas import format_plate, normalize_plate
 from ..security import current_user
 from ..services import shop_team as team
+from ..services.recommendation import RECOMMENDABLE_STATUSES
 
 router = APIRouter(prefix="/mechanic")
 STATUSES = ("open", "done")
@@ -73,6 +74,20 @@ def garage_of(db: Session, user_id: int) -> Shop | None:
     if not user:
         return None
     return next((s for s, _, _ in team.my_shops(db, user) if s.shop_type == "garage"), None)
+
+
+def verified_garage(db: Session, user_id: int) -> Shop | None:
+    """Garage du mécanicien vérifié par l'équipe DALIL : la seule preuve que ce compte est bien celui d'un mécanicien."""
+    user = db.get(User, user_id)
+    return next((s for s, _, _ in team.my_shops(db, user) if s.shop_type == "garage"
+                 and s.status in RECOMMENDABLE_STATUSES), None) if user else None
+
+
+def verified_mechanic(db: Session = Depends(get_db), user: User = Depends(mechanic)) -> User:
+    if user.role != "admin" and verified_garage(db, user.id) is None:
+        raise HTTPException(403, detail={"code": "garage_not_verified",
+                                         "message": "Pour donner un avis, votre garage doit être vérifié par l'équipe DALIL."})
+    return user
 
 
 def vehicle_text(db: Session, job: MechanicJob) -> str | None:

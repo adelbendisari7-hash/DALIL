@@ -112,6 +112,6 @@ def test_changer_son_mot_de_passe_et_reinitialisation_par_l_administrateur(clien
 
 def test_compte_supprime_libere_le_numero(client):
     h = _h(_register(client, "0664000001"))
-    assert client.delete(f"{API}/auth/me", headers=h).status_code == 204
+    assert client.request("DELETE", f"{API}/auth/me", headers=h, json={"password": "Oran-Piece-2026"}).status_code == 204
     assert client.post(f"{API}/auth/login", json={"phone": "0664000001", "password": "Oran-Piece-2026"}).status_code == 401
     assert _register(client, "0664000001", password="un-autre-mdp").status_code == 201

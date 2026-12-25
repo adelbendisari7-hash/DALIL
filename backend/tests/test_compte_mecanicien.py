@@ -107,6 +107,6 @@ def test_suppression_du_compte_efface_les_voitures_des_clients(client, db):
     _, h = _register(client, "0761100030")
     jid = client.post(f"{API}/mechanic/jobs", headers=h, json={"label": "Peugeot 206", "client_first_name": "Nora"}).json()["id"]
     client.post(f"{API}/diagnosis", headers=h, json={"text": "la batterie se décharge", "mechanic_job_id": jid})
-    assert client.delete(f"{API}/auth/me", headers=h).status_code in (200, 204)
+    assert client.request("DELETE", f"{API}/auth/me", headers=h, json={"password": "mecano-1234"}).status_code in (200, 204)
     db.expire_all()
     assert db.get(MechanicJob, jid) is None

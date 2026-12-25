@@ -4,9 +4,12 @@ import logging
 import threading
 import time
 
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy.exc import DataError, IntegrityError
 
 from .config import get_settings
 from .routers import account, admin, auth, holds, mechanic, opinions, public, push, ratings, shops, sound, team, used_car
@@ -27,7 +30,8 @@ app.add_middleware(
     allow_origins=[o.strip() for o in get_settings().cors_origins.split(",") if o.strip() and o.strip() != "*"],
     allow_credentials=False,   # le jeton voyage dans l'en-tête Authorization, jamais dans un cookie
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
-    allow_headers=["Authorization", "Content-Type", "X-Lang", "Accept", "Accept-Language"],
+    allow_headers=["Authorization", "Content-Type", "X-Lang", "Accept", "Accept-Language",
+                   "X-Dalil-Device"],
     max_age=600,
 )
 
@@ -39,7 +43,6 @@ SECURITY_HEADERS = {
     "Cross-Origin-Resource-Policy": "same-site",
     # Une réponse de l'API n'est jamais une page : aucun script, aucun cadre, même ouverte directement
     "Content-Security-Policy": "default-src 'none'; img-src 'self'; frame-ancestors 'none'; base-uri 'none'",
-    "Permissions-Policy": "interest-cohort=()",
 }
 # Réponses propres à un compte : jamais gardées par un cache (navigateur, relais, téléphone partagé)
 PRIVATE_PREFIXES = ("/api/v1/me/", "/api/v1/auth", "/api/v1/admin", "/api/v1/part-requests", "/api/v1/diagnosis")
@@ -70,6 +73,20 @@ async def security_layer(request: Request, call_next):
     if response.status_code == 403:   # tentative d'accès à ce qui n'est pas à soi : gardée au journal de sécurité
         security_event("forbidden", request, detail=f"{request.method} {path}"[:300])
     return response
+
+
+@app.exception_handler(OverflowError)
+@app.exception_handler(DataError)
+async def impossible_value(request: Request, exc: Exception):
+    """Identifiant trop grand pour la base (« /shops/99999999999999999999 ») : il n'existe pas, ce n'est pas une panne."""
+    return JSONResponse({"detail": "Introuvable"}, status_code=404)
+
+
+@app.exception_handler(IntegrityError)
+async def broken_link(request: Request, exc: IntegrityError):
+    """Élément cité qui n'existe pas (ou plus) : la base refuse, le client reçoit un message et non une erreur 500."""
+    logging.getLogger("dalil.api").warning("Écriture refusée par la base sur %s %s", request.method, request.url.path)
+    return JSONResponse({"detail": "Un des éléments envoyés n'existe pas ou plus : rechargez la page"}, status_code=422)
 
 
 @app.exception_handler(Exception)
@@ -154,6 +171,14 @@ def warmup() -> None:
         log.warning("Préchargement des modèles impossible (%s)", e)
     finally:
         READY.set()   # même en cas d'échec : ne pas annoncer un chargement qui n'aura pas lieu
+
+
+@app.exception_handler(RequestValidationError)
+async def _invalid(_request: Request, exc: RequestValidationError) -> JSONResponse:
+    """Données refusées (422), sans recopier la valeur reçue : un nombre infini ou « NaN » ne s'écrit pas en JSON et
+    transformait le refus en erreur 500 ; un mot de passe mal saisi n'a pas non plus à revenir dans la réponse."""
+    errors = [{k: v for k, v in e.items() if k != "input"} for e in exc.errors()]
+    return JSONResponse({"detail": jsonable_encoder(errors)}, status_code=422)
 
 
 @app.on_event("startup")

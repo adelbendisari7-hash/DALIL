@@ -17,11 +17,11 @@ import httpx
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from ..clock import ALGIERS, today_algiers  # noqa: F401 (repris par d'autres modules)
 from ..config import get_settings
 from ..models import Commune, Shop
 from .recommendation import haversine_km
 
-ALGIERS = timezone(timedelta(hours=1))   # l'Algérie ne change pas d'heure (UTC+1 toute l'année)
 DAY_SHORT = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"]
 TIME_RE = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 NEARBY_CLAIM_M = 150
@@ -30,20 +30,25 @@ DUPLICATE_M = 30
 
 # --- Horaires -------------------------------------------------------------------------------------------------
 
+def _is_time(x) -> bool:
+    return isinstance(x, str) and bool(TIME_RE.match(x))
+
+
 def check_opening(o: dict | None) -> dict | None:
     """Valide et normalise des horaires structurés ; ValueError avec un message en français sinon."""
     if o is None:
         return None
-    days = sorted({int(d) for d in o.get("days", [])})
-    if not days or any(d < 0 or d > 6 for d in days):
+    raw = o.get("days")
+    days = sorted({d for d in raw if type(d) is int}) if isinstance(raw, list) else []
+    if not days or len(days) != len(set(map(str, raw))) or any(d < 0 or d > 6 for d in days):
         raise ValueError("Horaires : choisissez au moins un jour d'ouverture")
-    start, end = o.get("from", ""), o.get("to", "")
-    if not (TIME_RE.match(start) and TIME_RE.match(end)) or start >= end:
+    start, end = o.get("from"), o.get("to")
+    if not (_is_time(start) and _is_time(end)) or start >= end:
         raise ValueError("Horaires : heure d'ouverture et de fermeture invalides (exemple 08:00 et 18:00)")
     out = {"days": days, "from": start, "to": end}
     brk = o.get("break")
     if brk:
-        if len(brk) != 2 or not all(TIME_RE.match(x or "") for x in brk) or not (start < brk[0] < brk[1] < end):
+        if not isinstance(brk, list) or len(brk) != 2 or not all(_is_time(x) for x in brk) or not (start < brk[0] < brk[1] < end):
             raise ValueError("Horaires : la pause doit être comprise dans la journée")
         out["break"] = list(brk)
     return out
@@ -192,7 +197,3 @@ def nearest_commune(db: Session, lat: float | None, lng: float | None) -> Commun
     from ..import_osm import nearest_commune as _nearest
 
     return _nearest(lat, lng, list(db.scalars(select(Commune))))[0]
-
-
-def today_algiers() -> date:
-    return datetime.now(timezone.utc).astimezone(ALGIERS).date()

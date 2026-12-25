@@ -18,19 +18,22 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ...config import get_settings
-from ...models import DtcCode, DtcPart, Fault, PartCategory, PartReference, Product, ProductFitment, VehicleVariant
+from ...models import DtcCode, DtcPart, Fault, PartCategory, PartReference, Product, ProductFitment, Shop, VehicleVariant
+from ..recommendation import RECOMMENDABLE_STATUSES
 from .classifier import get_classifier
 from .llm import get_llm, rerank_with_llm
 from .darija import to_french
 from .lights import fault_scores, parse as parse_lights, phrases as light_phrases, stop_messages
+from . import signs
 from . import sounds as heard
 from .normalize import extract_dtc, normalize, strip_accents
 from .retrieval import DOMAIN_SOURCES, MODELS_LOCK, dense_index, domain_index, get_index
-from .safety import DISCLAIMER, DO_NOT_DRIVE, TOO_SHORT, UNKNOWN, text_is_dangerous
+from .safety import DISCLAIMER, FIRE_LATER, TOO_SHORT, UNKNOWN, cleared_systems, danger_kind, danger_message
 
 # "light" : voyants touchés sur l'accueil (lights.py), une information aussi nette qu'un code OBD.
 # "sound" : bruit du moteur reconnu par le modèle des sons (sounds.py), moins sûr qu'un voyant.
-MIX = {"clf": 0.6, "ret": 0.2, "dtc": 0.5, "light": 0.5, "sound": 0.35}
+# "sign" : le texte nomme la panne ou la pièce (signs.py) ; indispensable aux pannes que le classifieur n'a pas apprises.
+MIX = {"clf": 0.6, "ret": 0.2, "dtc": 0.5, "light": 0.5, "sound": 0.35, "sign": 0.6}
 MIN_SHOWN = 0.05
 MIN_RETRIEVAL_SIM = 0.15  # réglé sur data/test/dev_fr_synthetique.jsonl, index des fiches de référence seulement
 # Seuil du garde-fou par vecteurs (recherche hybride). Réglé sur data/test/dev_fr_synthetique.jsonl + 20 cas de démo :
@@ -110,10 +113,25 @@ RET_FULL_SIM = {"keyword": 0.35, "hybrid": 0.35}
 RET_FULL_COVERAGE = 0.5  # part des passages retrouvés qui doit appuyer une panne pour un plein poids
 
 
-def _set_danger(result: dict) -> None:
-    """« Ne roulez pas » général, sauf si un voyant a déjà donné son conseil de sûreté, plus précis."""
-    if not result["safety"]["do_not_drive"]:
-        result["safety"] = {"do_not_drive": True, "message": DO_NOT_DRIVE}
+_DOMAINS = {"P": "moteur ou boîte de vitesses", "C": "freins, direction ou suspension", "B": "carrosserie et habitacle",
+            "U": "réseau entre les calculateurs"}
+
+
+def unknown_code(code: str) -> str:
+    """Code valide absent de la table : ce que sa forme dit quand même (norme SAE J2012). Deuxième caractère 1 (ou 2
+    pour C, B et U, et P30 à P33) : sens fixé par le constructeur, qu'on n'invente pas."""
+    maker = code[1] == "1" or (code[1] == "2" and code[0] != "P") or (code[0] == "P" and code[1] == "3" and code[2] in "0123")
+    domain = _DOMAINS[code[0]]
+    if maker:
+        return f"Code propre au constructeur ({domain}) : demandez sa signification à un spécialiste de la marque."
+    return f"Code absent de la table de DALIL ({domain}) : vérifiez la lecture de la valise."
+
+
+def _set_danger(result: dict, kind: str | None = "stop") -> None:
+    """Conseil de sûreté du texte. Le conseil d'un voyant, plus précis, passe avant le conseil général, mais jamais
+    avant celui d'un feu ou d'une fuite de carburant."""
+    if not result["safety"]["do_not_drive"] or kind in ("fire", "fuel"):
+        result["safety"] = {"do_not_drive": True, "message": danger_message(kind)}
 
 
 @dataclass
@@ -172,7 +190,9 @@ def _references(db: Session, category_id: int, variant_id: int | None) -> tuple[
         return 1, []
     confirmed = db.execute(
         select(Product.oem_ref, Product.part_brand, Product.shop_id).join(ProductFitment)
-        .where(ProductFitment.variant_id == variant_id, Product.category_id == category_id,
+        .join(Shop, Shop.id == Product.shop_id)
+        # « confirmée » : lue dans le catalogue d'un magasin vérifié, jamais d'une fiche en attente
+        .where(Shop.status.in_(RECOMMENDABLE_STATUSES), ProductFitment.variant_id == variant_id, Product.category_id == category_id,
                Product.oem_ref.is_not(None), Product.in_stock.is_(True))
     ).all()
     found = db.scalars(select(PartReference).where(
@@ -245,12 +265,22 @@ def run_diagnosis(db: Session, inp: DiagnosisInput, mode: str = "full", use_llm:
     if light_stop:
         result["safety"] = {"do_not_drive": True, "message": light_stop}
 
+    danger = danger_kind(text)
+    if danger not in ("fire", "fuel") and not codes and not lit and not snd and signs.about_another_object(text):
+        result.update(status="unknown", message=signs.OTHER_OBJECT)   # téléphone, frigo, moto… : aucune pièce de voiture
+        return result, []
+    if danger:
+        _set_danger(result, danger)
+    if danger == "fire":   # une voiture qui brûle : aucune pièce à proposer
+        result.update(status="unknown", message=FIRE_LATER)
+        return result, []
+
     # --- Codes OBD : explication en français et pièces candidates (F3)
     dtc_cat_weight: dict[int, float] = {}
     for code in codes:
         row = db.get(DtcCode, code)
         if row is None:
-            result["dtc"].append({"code": code, "known": False, "title_fr": "Code non reconnu (code constructeur ou faute de frappe ?)"})
+            result["dtc"].append({"code": code, "known": False, "title_fr": unknown_code(code)})
             continue
         result["dtc"].append({"code": code, "known": True, "title_fr": row.title_fr, "causes": row.causes, "symptoms": row.symptoms})
         for dp in db.scalars(select(DtcPart).where(DtcPart.code == code)):
@@ -261,6 +291,9 @@ def run_diagnosis(db: Session, inp: DiagnosisInput, mode: str = "full", use_llm:
 
     if lang == "ar" and not codes and not lit and not snd and informative_words(text) < MIN_INFORMATIVE_WORDS:
         result.update(status="unknown", message=AR_NOT_UNDERSTOOD)
+        return result, []
+    if not (codes or lit or snd or inp.answers) and informative_words(text) == 0:   # « merci beaucoup », « bonjour »
+        result.update(status="unknown", message=TOO_SHORT)
         return result, []
 
     # Index et modèles partagés entre les requêtes (reconstruits ou chargés à la demande) : un diagnostic à la
@@ -311,14 +344,18 @@ def run_diagnosis(db: Session, inp: DiagnosisInput, mode: str = "full", use_llm:
 
     light_scores = fault_scores(lit, set(faults))
     sound_scores = heard.fault_scores(snd, set(faults))
+    sign_scores = signs.fault_scores(text, set(faults))
     components = {"clf": _normalized(clf), "ret": _normalized(ret) if mode != "classifier" else {}, "dtc": _normalized(dtc_scores),
-                  "light": _normalized(light_scores), "sound": _normalized(sound_scores)}
+                  "light": _normalized(light_scores), "sound": _normalized(sound_scores),
+                  "sign": _normalized(sign_scores)}
     # Une recherche qui ne trouve qu'un passage lointain, ou un seul passage étiqueté parmi beaucoup
     # d'autres, ne doit pas peser comme une correspondance nette : le poids de la recherche suit la
     # similarité du meilleur passage étiqueté (plein poids à RET_FULL_SIM) et la couverture (à RET_FULL_COVERAGE).
     weights = dict(MIX)
     if ret:
         weights["ret"] *= min(1.0, ret_best / RET_FULL_SIM[search_index.name]) * min(1.0, ret_coverage / RET_FULL_COVERAGE)
+    if sign_scores:
+        weights["sign"] *= max(sign_scores.values())
     total_w = sum(weights[k] for k, d in components.items() if d)
     mix: dict[str, float] = {}
     for k, d in components.items():
@@ -327,8 +364,8 @@ def run_diagnosis(db: Session, inp: DiagnosisInput, mode: str = "full", use_llm:
                 mix[slug] = mix.get(slug, 0) + weights[k] / total_w * p
 
     # Hors sujet : pas de code OBD et texte sans rapport avec la base
-    off_topic = not dtc_scores and not light_scores and not sound_scores and (max_sim < MIN_RETRIEVAL_SIM or (dense_domain is not None and dense_domain < MIN_DOMAIN_DENSE)
-                                    or non_fault_question(text))
+    far = not sign_scores and (max_sim < MIN_RETRIEVAL_SIM or (dense_domain is not None and dense_domain < MIN_DOMAIN_DENSE))
+    off_topic = not dtc_scores and not light_scores and not sound_scores and (far or non_fault_question(text))
 
     # --- Contraintes véhicule et réponses
     if variant:
@@ -352,8 +389,6 @@ def run_diagnosis(db: Session, inp: DiagnosisInput, mode: str = "full", use_llm:
 
     if off_topic or not ranked or ranked[0][1] < s.confidence_threshold:
         result.update(status="unknown", message=UNKNOWN)
-        if text_is_dangerous(text):
-            _set_danger(result)
         return result, retrieved_ids
 
     # --- Reclassement par modèle de langage (si configuré)
@@ -395,12 +430,12 @@ def run_diagnosis(db: Session, inp: DiagnosisInput, mode: str = "full", use_llm:
         # Une seule panne ressort (confiance de 100 % par construction) ou aucune question ne départage : un mot seul
         # (« bruit ») ne suffit pas, on demande une description plus précise plutôt que d'afficher un résultat sûr.
         result.update(status="unknown", message=TOO_SHORT, causes=[])
-        if text_is_dangerous(text):
-            _set_danger(result)
         return result, retrieved_ids
 
-    danger = text_is_dangerous(text) or any(c["do_not_drive"] and c["confidence"] >= 0.2 for c in result["causes"])
-    if danger:
+    cleared = cleared_systems(text)
+    if any(c["do_not_drive"] and c["confidence"] >= 0.2 and c["system"] not in cleared for c in result["causes"]):
         _set_danger(result)
-    result["urgency"] = result["causes"][0]["severity"]
+    # « Ne roulez pas » et « urgence faible » ne vont pas ensemble
+    top = result["causes"][0]["severity"]
+    result["urgency"] = "haute" if result["safety"]["do_not_drive"] and top in ("faible", "moyenne") else top
     return result, retrieved_ids

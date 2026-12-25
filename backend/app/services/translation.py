@@ -52,6 +52,28 @@ def _long_phrases() -> list[tuple[str, str]]:
     return sorted(((fr, ar) for fr, ar in table().items() if len(fr) >= 40), key=lambda x: -len(x[0]))
 
 
+@lru_cache
+def _places() -> dict[str, str]:
+    """Communes et wilayas : nom français -> nom arabe (data/seed/geo_algerie.json)."""
+    geo = json.loads((Path(get_settings().data_dir) / "seed" / "geo_algerie.json").read_text(encoding="utf-8"))
+    out: dict[str, str] = {}
+    for x in geo["communes"] + geo["wilayas"]:
+        if x.get("nom_ar"):
+            out.setdefault(x["nom_fr"], x["nom_ar"])
+    return out
+
+
+def _clock(h: str) -> str:
+    """« 8h30 » -> « 8:30 » : lisible en arabe."""
+    hour, _, minute = h.partition("h")
+    return f"{int(hour)}:{minute or '00'}"
+
+
+def _range(a: str, b: str) -> str:
+    """Plage d'heures isolée de gauche à droite (LRI … PDI) : « 8:00 – 18:00 » ne se retourne pas dans une ligne arabe."""
+    return f"\u2066{_clock(a)} – {_clock(b)}\u2069"
+
+
 def _days(label: str) -> str:
     return re.sub(DAY, lambda m: DAYS[m.group(0)], label).replace(", ", "، ")
 
@@ -69,12 +91,14 @@ PATTERNS: list[tuple[re.Pattern, Any]] = [
     (re.compile(r"^a la pièce au catalogue \(réf\. (.+)\)$"), lambda m: f"القطعة موجودة في الكتالوج (المرجع {m.group(1)})"),
     (re.compile(r"^vend (.+)$"), _vend),
     (re.compile(r"^à (\d+(?:,\d+)?) km$"), lambda m: f"على بعد {m.group(1)} كم"),
-    (re.compile(r"^pièce trouvée par (\d+) client\(s\)$"), lambda m: f"وجد {m.group(1)} زبون القطعة هنا"),
-    (re.compile(r"^noté (\d+,\d)/5 par (\d+) client\(s\)$"), lambda m: f"تقييم {m.group(1)}/5 من {m.group(2)} زبون"),
+    (re.compile(r"^pièce trouvée par (\d+) clients?$"),
+     lambda m: "وجد زبون واحد القطعة هنا" if m.group(1) == "1" else f"وجد {m.group(1)} زبائن القطعة هنا"),
+    (re.compile(r"^noté (\d+,\d)/5 par (\d+) clients?$"), lambda m: f"تقييم {m.group(1)}/5 من {m.group(2)} زبائن"),
     (re.compile(rf"^({DAY}(?:(?:-|, ){DAY})*) ({HOUR})-({HOUR})(?: \(pause ({HOUR})-({HOUR})\))?$"),
-     lambda m: f"{_days(m.group(1))} {m.group(2)}-{m.group(3)}" + (f" (استراحة {m.group(4)}-{m.group(5)})" if m.group(4) else "")),
-    (re.compile(rf"^Ouvert, ferme à ({HOUR})$"), lambda m: f"مفتوح، يغلق على {m.group(1)}"),
-    (re.compile(rf"^En pause, rouvre à ({HOUR})$"), lambda m: f"في استراحة، يعيد الفتح على {m.group(1)}"),
+     lambda m: f"{_days(m.group(1))} {_range(m.group(2), m.group(3))}"
+     + (f" (استراحة {_range(m.group(4), m.group(5))})" if m.group(4) else "")),
+    (re.compile(rf"^Ouvert, ferme à ({HOUR})$"), lambda m: f"مفتوح، يغلق على {_clock(m.group(1))}"),
+    (re.compile(rf"^En pause, rouvre à ({HOUR})$"), lambda m: f"في استراحة، يعيد الفتح على {_clock(m.group(1))}"),
     (re.compile(r"^Fermé exceptionnellement jusqu'au (\d\d/\d\d)(.*)$"), lambda m: f"مغلق استثنائيًا إلى غاية {m.group(1)}{m.group(2)}"),    # Messages d'erreur de l'API qui contiennent une valeur
     (re.compile(r"^Value error, (.+)$", re.S), lambda m: translate(m.group(1))),
     (re.compile(r"^Code OBD-II invalide : (\S+)\. Un code commence"),
@@ -121,5 +145,6 @@ def localize(value: Any) -> Any:
     if isinstance(value, list):
         return [localize(v) for v in value]
     if isinstance(value, dict):
-        return {k: localize(v) for k, v in value.items()}
+        return {k: _places().get(v, v) if k in ("commune", "wilaya") and isinstance(v, str) else localize(v)
+                for k, v in value.items()}
     return value

@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import secrets
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, Response, UploadFile
 from sqlalchemy import select
@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from ..db import get_db
 from ..models import (
+    Brand,
     Commune,
     ContactEvent,
     DiagnosisSession,
@@ -40,41 +41,73 @@ from ..schemas import (
     ShopPatch,
     shop_out,
 )
-from ..security import client_hash, current_user, current_user_optional, feedback_limiter, normalize_phone, require_role
+from ..security import client_hash, current_user, current_user_optional, feedback_limiter, is_landline, normalize_phone, normalize_shop_phone, require_role, same_address
 from ..services.imports import ImportRefused, import_products, product_template, read_table, read_upload
 from ..services import shop_onboarding as onboarding
 from ..services import garages, part_holds, price_history, push, ratings, shop_reviews, shop_stats
 from ..services import shop_team as team
 from ..services.geo import communes_of
 from .mechanic import garage_of, owned_job
+from .public import _own_session
 from ..services.media import InvalidImage, storage
 from ..services.recommendation import RECOMMENDABLE_STATUSES, category_lineage, offers, recommend, sells_condition
 
 router = APIRouter()
 
 
-def _mark_observed(db: Session, shop_id: int, category_id: int | None, variant_id: int | None) -> None:
-    """Écrit source = observed quand un magasin a réellement la pièce (section 8, règles)."""
+OBSERVED_CLIENTS = 3                   # clients différents pour qu'une famille ou une marque nouvelle soit ajoutée
+OBSERVED_WINDOW = timedelta(days=90)
+
+
+def _mark_observed(db: Session, shop_id: int, category_id: int | None, variant_id: int | None,
+                   add_category: bool = True, add_brand: bool = True) -> None:
+    """Écrit source = observed quand un magasin a réellement la pièce (section 8, règles). `add_...` faux : on ne fait
+    que rafraîchir un lien déjà connu."""
     now = datetime.now(timezone.utc)
     if category_id:
         sc = db.get(ShopCategory, (shop_id, category_id))
-        if sc is None:
-            db.add(ShopCategory(shop_id=shop_id, category_id=category_id, source="observed", confidence=0.8, confirmed_at=now))
-        else:
+        if sc is not None:
             sc.confirmed_at = now
+        elif add_category:
+            db.add(ShopCategory(shop_id=shop_id, category_id=category_id, source="observed", confidence=0.8, confirmed_at=now))
     if variant_id:
         brand_id = db.get(VehicleVariant, variant_id).model.brand_id
         sb = db.get(ShopBrand, (shop_id, brand_id))
-        if sb is None:
-            db.add(ShopBrand(shop_id=shop_id, brand_id=brand_id, source="observed", confirmed_at=now))
-        else:
+        if sb is not None:
             sb.confirmed_at = now
+        elif add_brand:
+            db.add(ShopBrand(shop_id=shop_id, brand_id=brand_id, source="observed", confirmed_at=now))
+
+
+def _observe_feedback(db: Session, fb: Feedback) -> None:
+    """« Pièce trouvée » dit par un client : ne vaut que s'il a contacté le magasin, et une famille ou une marque
+    nouvelle n'est ajoutée qu'après plusieurs clients différents. Sinon n'importe qui, sans compte, ferait recommander
+    un magasin pour des pièces qu'il ne vend pas."""
+    verified = shop_reviews.verified_feedback(db, fb.shop_id)
+    if all(f.id != fb.id for f in verified):
+        return
+    since = datetime.now(timezone.utc) - OBSERVED_WINDOW
+    recent = [f for f in verified if f.part_found and f.client_hash and shop_reviews._aware(f.created_at) >= since]
+
+    def brand(f: Feedback) -> int | None:
+        sess = db.get(DiagnosisSession, f.session_id) if f.session_id else None
+        v = db.get(VehicleVariant, sess.variant_id) if sess and sess.variant_id else None
+        return v.model.brand_id if v else None
+
+    mine = brand(fb)
+    sess = db.get(DiagnosisSession, fb.session_id) if fb.session_id else None
+    _mark_observed(
+        db, fb.shop_id, fb.category_id, sess.variant_id if sess else None,
+        add_category=len({same_address(f.client_hash) for f in recent if f.category_id == fb.category_id}) >= OBSERVED_CLIENTS,
+        add_brand=mine is not None and len({same_address(f.client_hash) for f in recent if brand(f) == mine}) >= OBSERVED_CLIENTS)
 
 
 def _set_links(db: Session, shop: Shop, brand_ids: list[int] | None, category_ids: list[int] | None, source: str) -> None:
     now = datetime.now(timezone.utc)
     if brand_ids is not None:
         keep = set(brand_ids)
+        if any(db.get(Brand, i) is None for i in keep):
+            raise HTTPException(422, "Marque de voiture inconnue")
         shop.brands[:] = [b for b in shop.brands if b.brand_id in keep]
         have = {b.brand_id for b in shop.brands}
         shop.brands += [ShopBrand(brand_id=i, source=source, confirmed_at=now) for i in keep - have]
@@ -225,7 +258,7 @@ def shops_mine(user: User = Depends(current_user), db: Session = Depends(get_db)
 @router.get("/shops/claimable")
 def shops_claimable(phone: str, db: Session = Depends(get_db)):
     """Fiches créées par l'équipe que le magasin peut revendiquer avec son numéro."""
-    p = normalize_phone(phone)
+    p = normalize_shop_phone(phone)
     return [shop_out(s, full=False) for s in db.scalars(select(Shop).where(Shop.phone == p, Shop.owner_user_id.is_(None)))]
 
 
@@ -233,7 +266,7 @@ def shops_claimable(phone: str, db: Session = Depends(get_db)):
 def shops_nearby_claimable(lat: float | None = Query(None, ge=-90, le=90), lng: float | None = Query(None, ge=-180, le=180),
                            phone: str | None = None, db: Session = Depends(get_db), user: User = Depends(current_user)):
     """Avant de créer une fiche : celles de l'équipe à moins de 150 m ou au même numéro, à revendiquer."""
-    p = normalize_phone(phone) if phone else None
+    p = normalize_shop_phone(phone) if phone else None
     return [{**shop_out(s, full=False), "distance_m": round(d * 1000) if d is not None else None}
             for s, d in onboarding.nearby_claimable(db, lat, lng, p)]
 
@@ -294,28 +327,40 @@ def shop_products(shop_id: int, db: Session = Depends(get_db), user: User | None
 def contact_event(body: ContactEventIn, request: Request, db: Session = Depends(get_db)):
     if not db.get(Shop, body.shop_id):
         raise HTTPException(404, "Magasin inconnu")
-    ev = ContactEvent(**body.model_dump(), client_hash=client_hash(request))
+    data = body.model_dump()
+    # Le contact est gardé même si la pièce, la voiture ou le diagnostic cité n'existe pas (ou plus) : sans eux
+    for k, model in (("category_id", PartCategory), ("variant_id", VehicleVariant), ("session_id", DiagnosisSession)):
+        if data[k] is not None and db.get(model, data[k]) is None:
+            data[k] = None
+    ev = ContactEvent(**data, client_hash=client_hash(request))
     db.add(ev)
     db.commit()
     return {"id": ev.id}
 
 
 @router.post("/feedback", status_code=201, dependencies=[Depends(feedback_limiter)])
-def feedback(body: FeedbackIn, request: Request, db: Session = Depends(get_db)):
-    if body.shop_id and not db.get(Shop, body.shop_id):
+def feedback(body: FeedbackIn, request: Request, db: Session = Depends(get_db),
+             user: User | None = Depends(current_user_optional)):
+    """Retour d'un client, avec ou sans compte. Le diagnostic cité doit être le sien (jeton ou compte) : sans cela, un
+    avis sur le diagnostic est refusé et un « pièce trouvée » est gardé sans le diagnostic."""
+    shop = db.get(Shop, body.shop_id) if body.shop_id else None
+    if body.shop_id and (shop is None or shop.status not in RECOMMENDABLE_STATUSES):
         raise HTTPException(404, "Magasin inconnu")
     if body.category_id and not db.get(PartCategory, body.category_id):
         raise HTTPException(404, "Pièce inconnue")
-    if body.session_id and not db.get(DiagnosisSession, body.session_id):
-        raise HTTPException(404, "Diagnostic inconnu")
-    fb = Feedback(**body.model_dump(), client_hash=client_hash(request))
+    data = body.model_dump(exclude={"session_token"})
+    if body.session_id:
+        try:
+            _own_session(db, body.session_id, body.session_token, user)
+        except HTTPException:
+            if body.diagnosis_correct is not None or shop is None:
+                raise HTTPException(404, "Diagnostic inconnu") from None
+            data["session_id"] = None
+    fb = Feedback(**data, client_hash=client_hash(request))
     db.add(fb)
-    if body.part_found and body.shop_id:
-        variant_id = None
-        if body.session_id:
-            sess = db.get(DiagnosisSession, body.session_id)
-            variant_id = sess.variant_id if sess else None
-        _mark_observed(db, body.shop_id, body.category_id, variant_id)
+    db.flush()
+    if body.part_found and shop:
+        _observe_feedback(db, fb)
     db.commit()
     return {"id": fb.id}
 
@@ -335,15 +380,22 @@ def _phone_free(db: Session, phone: str | None, shop: Shop | None = None) -> Non
         raise HTTPException(409, detail=PHONE_TAKEN)
 
 
+def _known_commune(db: Session, commune_id: int | None) -> None:
+    if commune_id is not None and db.get(Commune, commune_id) is None:
+        raise HTTPException(422, "Commune inconnue")
+
+
 PHONE_TAKEN = {"code": "shop_phone_taken", "message": "Ce numéro est déjà celui d'un autre magasin inscrit sur DALIL."}
 
 
 def _commit_shop(db: Session) -> None:
     try:
         db.commit()
-    except IntegrityError:   # deux inscriptions simultanées du même numéro
+    except IntegrityError as e:   # deux inscriptions simultanées du même numéro
         db.rollback()
-        raise HTTPException(409, detail=PHONE_TAKEN) from None
+        if "phone" in str(e.orig).lower():
+            raise HTTPException(409, detail=PHONE_TAKEN) from None
+        raise   # autre contrainte : message général (main.py), pas « numéro déjà pris »
 
 
 @router.post("/shops", status_code=201)
@@ -354,8 +406,10 @@ def shop_create(body: ShopIn, db: Session = Depends(get_db),
     if user.role == "mechanic" and body.shop_type != "garage":
         raise HTTPException(403, "Un compte mécanicien inscrit un garage")
     data = body.model_dump(exclude={"brand_ids", "category_ids", "surveyor", "survey"})
-    data["phone"] = normalize_phone(body.phone) if body.phone else user.phone
-    data["whatsapp"] = normalize_phone(body.whatsapp) if body.whatsapp else data["phone"]
+    data["phone"] = normalize_shop_phone(body.phone) if body.phone else user.phone
+    # WhatsApp : un mobile ; avec un téléphone fixe seul, le magasin n'a pas de WhatsApp
+    data["whatsapp"] = normalize_phone(body.whatsapp) if body.whatsapp else (None if is_landline(data["phone"]) else data["phone"])
+    _known_commune(db, data.get("commune_id"))
     _phone_free(db, data["phone"])
     if data.get("opening"):
         data["hours"] = onboarding.hours_text(data["opening"])
@@ -376,9 +430,10 @@ def shop_patch(shop_id: int, body: ShopPatch, db: Session = Depends(get_db), use
     data = body.model_dump(exclude_unset=True, exclude={"brand_ids", "category_ids"})
     if data.get("shop_type") is None:
         data.pop("shop_type", None)   # le type d'établissement n'est jamais effacé
-    for k in ("phone", "whatsapp"):
+    for k, norm in (("phone", normalize_shop_phone), ("whatsapp", normalize_phone)):
         if data.get(k):
-            data[k] = normalize_phone(data[k])
+            data[k] = norm(data[k])
+    _known_commune(db, data.get("commune_id"))
     _phone_free(db, data.get("phone"), shop)
     if data.get("opening"):
         data["hours"] = onboarding.hours_text(data["opening"])
@@ -599,9 +654,9 @@ async def product_import(shop_id: int, file: UploadFile = File(...), dry_run: bo
     shop = _owned_shop(db, shop_id, user, "products")
     try:
         rows = read_table(await read_upload(file), file.filename or "import.csv")
+        rep = import_products(db, shop, rows)
     except ImportRefused as e:
-        raise HTTPException(413, str(e)) from None
-    rep = import_products(db, shop, rows)
+        raise HTTPException(e.status, str(e)) from None
     if dry_run:
         db.rollback()
     else:
@@ -616,6 +671,10 @@ async def product_import(shop_id: int, file: UploadFile = File(...), dry_run: bo
 def part_request_create(body: PartRequestIn, db: Session = Depends(get_db), user: User | None = Depends(current_user_optional)):
     if not db.get(PartCategory, body.category_id):
         raise HTTPException(404, "Famille de pièces inconnue")
+    if body.variant_id is not None and not db.get(VehicleVariant, body.variant_id):
+        raise HTTPException(404, "Véhicule inconnu dans le référentiel")
+    if body.session_id is not None and not db.get(DiagnosisSession, body.session_id):
+        body.session_id = None   # diagnostic effacé : la demande part quand même
     job = owned_job(db, body.mechanic_job_id, user)   # voiture d'un client : seulement celle du mécanicien connecté
     req = PartRequest(**body.model_dump(), user_id=user.id if user else None, token=secrets.token_urlsafe(16))
     if job is not None and req.variant_id is None:
@@ -644,17 +703,19 @@ def part_request_create(body: PartRequestIn, db: Session = Depends(get_db), user
 
 @router.get("/part-requests/pending-count")
 def part_request_pending(db: Session = Depends(get_db), user: User = Depends(current_user)):
-    """Nombre de demandes en attente de réponse, pour le compteur de l'onglet « Magasin »."""
-    shop_ids = [s.id for s, _, perms in team.my_shops(db, user) if "requests" in perms]
+    """Nombre de demandes en attente de réponse, pour le compteur de l'onglet « Magasin » ; `shops` : fiches que ce
+    compte tient ou aide à tenir (l'onglet mène à l'espace magasin, sinon à la liste des magasins)."""
+    mine = team.my_shops(db, user)
+    shop_ids = [s.id for s, _, perms in mine if "requests" in perms]
     if not shop_ids:
-        return {"pending": 0, "holds": 0}
+        return {"pending": 0, "holds": 0, "shops": len(mine)}
     n = len(list(db.scalars(select(RequestResponse.request_id).where(RequestResponse.shop_id.in_(shop_ids),
                                                                      RequestResponse.available.is_(None)))))
     # Pièces à mettre de côté : en attente de réponse et pas encore expirées
     holds = [part_holds.refresh(h) for h in db.scalars(select(PartHold).where(PartHold.shop_id.in_(shop_ids),
                                                                                 PartHold.status == "pending"))]
     db.commit()
-    return {"pending": n, "holds": sum(1 for h in holds if h.status == "pending")}
+    return {"pending": n, "holds": sum(1 for h in holds if h.status == "pending"), "shops": len(mine)}
 
 
 @router.get("/part-requests/inbox")

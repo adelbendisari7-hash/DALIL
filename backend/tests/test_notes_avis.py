@@ -104,7 +104,7 @@ def test_limite_par_jour_et_suppression_du_compte(client, shop, db, monkeypatch)
     assert client.put(f"{API}/shops/{sid}/rating", headers=h, json={"stars": 4}).status_code == 429
     monkeypatch.setattr(svc, "MAX_PER_DAY", 10)
     uid = client.get(f"{API}/auth/me", headers=h).json()["id"]
-    assert client.delete(f"{API}/auth/me", headers=h).status_code in (200, 204)
+    assert client.request("DELETE", f"{API}/auth/me", headers=h, json={"password": "avis-1234"}).status_code in (200, 204)
     db.expire_all()
     assert db.scalar(select(ShopRating).where(ShopRating.user_id == uid)) is None
 
@@ -120,7 +120,7 @@ def test_la_note_compte_un_peu_et_seulement_a_partir_de_trois_avis_verifies():
     good = score_shop(_sig(3, rating_avg=4.5, rating_verified=3), NOW)
     bad = score_shop(_sig(4, rating_avg=1.0, rating_verified=12), NOW)
     assert good.score > plain > bad.score
-    assert "noté 4,5/5 par 3 client(s)" in good.reasons
+    assert "noté 4,5/5 par 3 clients" in good.reasons
     assert good.score - bad.score <= 0.02 + 1e-9                                # léger : au plus deux points
     # La note ne fait pas passer une marque seule devant une pièce au catalogue
     catalog = score_shop(ShopSignals(shop_id=5, name="M5", catalog=1.0, confirmed_at=NOW - timedelta(days=10)), NOW)

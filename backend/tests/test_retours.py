@@ -1,6 +1,7 @@
 """Étape 11 : un retour « pièce trouvée » modifie le score, mais ne se répète pas pour le gonfler.
 
-Règle : un retour compte une fois par client (empreinte de l'adresse IP) et par jour.
+Règle : un retour compte une fois par client (empreinte de l'adresse IP) et par jour, et seulement si ce client a d'abord
+contacté le magasin depuis DALIL (audit du 24/12/2026 : sinon n'importe qui gonflait un score sans compte).
 """
 from fastapi.testclient import TestClient
 from sqlalchemy import select
@@ -18,12 +19,19 @@ def _recommend(client, cid, vid) -> dict[int, dict]:
     return {s["id"]: s for s in client.get(f"{API}/shops/recommend", params={"category_id": cid, "variant_id": vid}).json()}
 
 
+def _contact(client, shop_id: int, cid: int) -> None:
+    assert client.post(f"{API}/contact-events", json={"shop_id": shop_id, "channel": "call", "category_id": cid}).status_code == 201
+
+
 def test_retour_repete_par_le_meme_client_compte_une_fois(db):
     vid = variant_id(db, "Renault", "Clio", "1.5 dCi", 2016)
     cid = cat_id(db, "kit-embrayage")
     c = _client("10.1.0.1")
     shop = list(_recommend(c, cid, vid).values())[-1]
     assert c.post(f"{API}/feedback", json={"shop_id": shop["id"], "category_id": cid, "part_found": True}).status_code == 201
+    assert _recommend(c, cid, vid)[shop["id"]]["score"] == shop["score"]   # sans contact, le score ne bouge pas
+    _contact(c, shop["id"], cid)
+    c.post(f"{API}/feedback", json={"shop_id": shop["id"], "category_id": cid, "part_found": True})
     once = _recommend(c, cid, vid)[shop["id"]]
     assert once["score"] > shop["score"]  # critère de l'étape 11 : le retour modifie le score
     for _ in range(9):
@@ -38,7 +46,9 @@ def test_retours_de_clients_differents_s_additionnent(db):
     cid = cat_id(db, "amortisseurs")
     shop = list(_recommend(_client("10.2.0.1"), cid, vid).values())[-1]
     for i in range(3):
-        _client(f"10.2.0.{i + 1}").post(f"{API}/feedback", json={"shop_id": shop["id"], "category_id": cid, "part_found": True})
+        c = _client(f"10.2.0.{i + 1}")
+        _contact(c, shop["id"], cid)
+        c.post(f"{API}/feedback", json={"shop_id": shop["id"], "category_id": cid, "part_found": True})
     after = _recommend(_client("10.2.0.9"), cid, vid)[shop["id"]]
     assert any("pièce trouvée par 3 client" in r for r in after["reasons"])
 

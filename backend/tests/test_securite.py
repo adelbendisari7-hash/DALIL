@@ -152,7 +152,7 @@ def test_deconnexion_annule_le_jeton_et_deconnecter_tous_les_appareils(client):
 
 def test_compte_supprime_jeton_inutilisable(client):
     token = _register(client, "0661700009").json()["token"]
-    assert client.delete(f"{API}/auth/me", headers=_h(token)).status_code == 204
+    assert client.request("DELETE", f"{API}/auth/me", headers=_h(token), json={"password": STRONG}).status_code == 204
     assert client.get(f"{API}/auth/me", headers=_h(token)).status_code == 401
 
 

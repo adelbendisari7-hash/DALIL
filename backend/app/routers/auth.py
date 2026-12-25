@@ -6,6 +6,7 @@ import hmac
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from pydantic import BaseModel, Field
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, object_session
@@ -347,11 +348,30 @@ def me_patch(body: MePatch, request: Request, response: Response, user: User = D
     return {"token": _issue(response, request, user, mfa=bool(claims.get("mfa"))), "user": _user_out(user)}
 
 
-@router.delete("/me", status_code=204)
-def me_delete(response: Response, user: User = Depends(current_user), db: Session = Depends(get_db)):
-    """Suppression du compte sur demande (loi 18-07). Les fiches magasin restent, sans propriétaire."""
+class AccountDelete(BaseModel):
+    password: str = Field("", max_length=128)
+
+
+@router.delete("/me", status_code=204, dependencies=[Depends(login_limiter)])
+def me_delete(request: Request, response: Response, body: AccountDelete | None = None,
+              user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Suppression du compte sur demande (loi 18-07), confirmée par le mot de passe : un téléphone laissé ouvert ne
+    suffit pas. Les fiches magasin restent, sans propriétaire ni son numéro personnel."""
+    if user.password_hash:
+        if login_lock.locked(user.phone):
+            raise HTTPException(429, LOCKED)
+        if not verify_password(body.password if body else "", user.password_hash):
+            login_lock.fail(user.phone)
+            security_event("account_delete_failed", request, user.id)
+            raise HTTPException(403, "Mot de passe incorrect")
     for shop in db.scalars(select(Shop).where(Shop.owner_user_id == user.id)):
         shop.owner_user_id = None
+        if shop.whatsapp == user.phone:
+            shop.whatsapp = None
+        if shop.phone == user.phone:   # son numéro personnel n'est plus public : la fiche attend un nouvel appel
+            shop.phone, shop.status = None, "draft"
+        elif shop.status == "claimed":
+            shop.status = "verified"
     # Voitures et matricules supprimés ; les diagnostics restent, anonymes (sans compte ni voiture)
     for s in db.scalars(select(DiagnosisSession).where(DiagnosisSession.user_id == user.id)):
         s.user_id, s.user_vehicle_id = None, None

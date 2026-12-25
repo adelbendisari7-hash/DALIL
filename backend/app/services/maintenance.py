@@ -11,6 +11,7 @@ from pathlib import Path
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from ..clock import today_algiers
 from ..config import get_settings
 from ..models import MaintenanceRecord, PartCategory, UserVehicle
 
@@ -35,15 +36,33 @@ def add_months(d: date, months: int) -> date:
     raise ValueError(d)
 
 
+# Carburant inconnu (motorisation non renseignée) : les deux entretiens sont montrés, avec leur condition
+IF_FUEL = {"diesel": {"filtre-carburant": "Filtre à gasoil (si diesel)"},
+           "essence": {"bougies": "Bougies d'allumage (si essence ou GPL)"}}
+SPARK = ("essence", "gpl", "hybride")   # moteurs à bougies
+
+
+def _concerns(item: dict, fuel: str | None) -> tuple[bool, str | None]:
+    """(l'entretien concerne la voiture, condition à afficher quand le carburant est inconnu)."""
+    if fuel == "electrique":
+        return not item.get("engine"), None   # ni huile, ni bougies, ni courroie, ni filtre à air
+    if not item.get("fuel"):
+        return True, None
+    if fuel in (None, "", "inconnu"):
+        return True, item["fuel"]
+    return item["fuel"] == ("essence" if fuel in SPARK else fuel), None
+
+
 def schedule(db: Session, car: UserVehicle, today: date | None = None) -> list[dict]:
     """Une ligne par entretien qui concerne la voiture (le carburant écarte bougies ou filtre à gasoil)."""
-    today = today or date.today()
+    today = today or today_algiers()
     fuel = car.variant.fuel if car.variant else None
     records = list(db.scalars(select(MaintenanceRecord).where(MaintenanceRecord.user_vehicle_id == car.id)
                               .order_by(MaintenanceRecord.done_on.desc(), MaintenanceRecord.id.desc())))
     out = []
     for it in items():
-        if it.get("fuel") and fuel and it["fuel"] != fuel:
+        ok, only_if = _concerns(it, fuel)
+        if not ok:
             continue
         last = next((r for r in records if r.item == it["slug"]), None)
         next_km = next_date = None
@@ -68,7 +87,7 @@ def schedule(db: Session, car: UserVehicle, today: date | None = None) -> list[d
             days_left = None
         cat = db.scalar(select(PartCategory).where(PartCategory.slug == it["part"]))
         out.append({
-            "item": it["slug"], "name": it["name"], "why": it["why"], "every_km": it["km"], "every_months": it["months"],
+            "item": it["slug"], "name": IF_FUEL[only_if][it["slug"]] if only_if else it["name"], "if_fuel": only_if, "why": it["why"], "every_km": it["km"], "every_months": it["months"],
             "status": status, "next_km": next_km, "next_date": next_date.isoformat() if next_date else None,
             "km_left": km_left, "days_left": days_left,
             "last": {"id": last.id, "km": last.km, "done_on": last.done_on.isoformat()} if last else None,

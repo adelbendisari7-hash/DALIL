@@ -63,6 +63,16 @@ LATIN_WORDS: dict[str, str] = {
     "ysafro": "sifflent grincent", "tsafro": "sifflent grincent", "ysaffro": "sifflent grincent",
     "ysakhen": "chauffe surchauffe", "tsakhen": "chauffe surchauffe", "sakhen": "chauffe", "sakhna": "chauffe",
     "ysekhen": "chauffe surchauffe", "tsekhen": "chauffe surchauffe",
+    # autres graphies de « il/elle chauffe » (audit du 24/12/2026 : « loto teskhon bezaf » ne donnait aucune alerte)
+    "teskhon": "chauffe surchauffe", "tskhon": "chauffe surchauffe", "yeskhon": "chauffe surchauffe",
+    "yskhon": "chauffe surchauffe", "teskhen": "chauffe surchauffe", "yeskhen": "chauffe surchauffe",
+    # feu (danger immédiat)
+    "nar": "flammes", "ennar": "flammes", "yahra9": "prend feu", "tahra9": "prend feu", "yetahra9": "prend feu",
+    "tetahra9": "prend feu", "7re9": "prend feu", "hra9et": "prend feu", "7er9et": "prend feu",
+    # voyants, odeur, fumée
+    "lampa": "voyant", "lamba": "voyant", "hamra": "rouge", "7amra": "rouge", "hmer": "rouge", "7mer": "rouge",
+    "lessence": "essence", "lisans": "essence", "lisance": "essence",
+    "teskhoun": "chauffe surchauffe", "yeskhoun": "chauffe surchauffe",
     "tfargh": "se decharge", "yfargh": "se decharge", "tfregh": "se decharge", "tferegh": "se decharge",
     "tetfa": "cale s eteint", "ytfa": "cale s eteint", "tfat": "cale s eteint", "tetfi": "cale s eteint",
     "yertajef": "vibre", "tertajef": "vibre", "yerjef": "vibre", "terjef": "vibre",
@@ -71,9 +81,11 @@ LATIN_WORDS: dict[str, str] = {
     "ytirri": "tire d un cote", "tjebed": "tire d un cote", "yjebed": "tire d un cote",
     "t3ayi": "peine perte de puissance", "y3ayi": "peine perte de puissance",
     "dkhan": "fumee", "dokhan": "fumee", "dokhkhan": "fumee",
-    "k7al": "noire", "kahla": "noire", "k7ala": "noire", "ke7la": "noire",
+    "k7el": "noire", "ke7el": "noire", "kahel": "noire", "khal": "noire", "ka7la": "noire", "k7la": "noire", "ke7la": "noire",
+    "zra9": "bleue", "zre9": "bleue", "zer9a": "bleue", "zar9a": "bleue", "abyad": "blanche", "bida": "blanche",
+    "k7al": "noire", "kahla": "noire", "k7ala": "noire",
     "byed": "blanche", "bayda": "blanche", "beyda": "blanche", "byad": "blanche",
-    "ri7a": "odeur", "riha": "odeur", "re7a": "odeur",
+    "ri7a": "odeur", "riha": "odeur", "re7a": "odeur", "ri7et": "odeur de", "rihet": "odeur de", "re7et": "odeur de",
     "l7ri9": "brule", "lahri9": "brule", "7ri9": "brule",
     "zit": "huile",
     "yan9as": "baisse", "tan9as": "baisse", "yan9es": "baisse", "tan9es": "baisse", "yna9es": "baisse", "yen9es": "baisse",
@@ -82,10 +94,15 @@ LATIN_WORDS: dict[str, str] = {
     "yokhrej": "sort", "tokhrej": "sort",
     # organes
     "roda": "roue", "rouda": "roue", "fran": "frein", "franat": "freins",
+    "lambriyage": "embrayage", "lambrayage": "embrayage", "lombriyage": "embrayage", "lembrayage": "embrayage",
+    "yezla9": "patine", "tezla9": "patine", "yzla9": "patine", "yezleg": "patine", "netla3": "monte", "tetla3": "monte",
     # mots outils
     "bezaf": "beaucoup", "bzaf": "beaucoup", "bzzaf": "beaucoup", "ghir": "seulement",
     "kayen": "il y a", "kayn": "il y a", "f": "dans", "fi": "dans", "ta3": "de", "ki": "quand", "w": "et",
     "men": "de", "el": "le", "sbah": "matin", "kol": "chaque",
+    # autres appareils : ce n'est pas une voiture (signs.py)
+    "tilifoun": "telephone", "telifoun": "telephone", "telefon": "telephone", "tilifon": "telephone", "telifon": "telephone",
+    "frigidar": "frigo", "tellaja": "frigo", "thallaja": "frigo", "motocycle": "moto",
     # hors sujet courant (aide le garde-fou à reconnaître une question sans panne)
     "chhal": "combien", "9edach": "combien", "soum": "prix", "soume": "prix", "lyoum": "aujourd hui",
     "win": "ou", "nelga": "trouver", "nechri": "acheter", "nbi3": "vendre", "nbie": "vendre", "jdida": "neuve",
@@ -102,6 +119,8 @@ AR_PHRASES: dict[str, str] = {
     "ما يشعلش": "ne s allume pas", "ما تشعلش": "ne s allume pas",
     "كي نفريني": "au freinage", "كي نفرين": "au freinage",
     "صباح الخير": "bonjour",
+    "يخرج من المحرك": "sort du moteur", "يخرج من الموتور": "sort du moteur", "خارج من الموتور": "sort du moteur",
+    "يخرج من الكابو": "sort du capot", "خارج من الكابو": "sort du capot",
 }
 
 AR_WORDS: dict[str, str] = {
@@ -115,17 +134,52 @@ AR_WORDS: dict[str, str] = {
     "صوت": "bruit", "حس": "bruit", "يصوني": "fait du bruit", "تصوني": "fait du bruit",
     "روضه": "roue", "عجله": "roue", "رويده": "roue",
     "قدام": "avant", "قداميه": "avant", "لور": "arriere",
-    "دخان": "fumee", "كحل": "noire", "كحله": "noire", "ابيض": "blanche", "بيضه": "blanche",
+    "دخان": "fumee", "كحل": "noire", "كحله": "noire", "اسود": "noire", "سودا": "noire", "سوداء": "noire", "اكحل": "noire",
+    "ازرق": "bleue", "زرق": "bleue", "زرقا": "bleue", "زرقاء": "bleue", "بيضا": "blanche", "بيضاء": "blanche", "ابيض": "blanche", "بيضه": "blanche",
     "ريحه": "odeur", "رائحه": "odeur", "زيت": "huile",
     "شكمان": "echappement", "اشابمون": "echappement",
     "كليماتيزور": "climatisation", "كليم": "climatisation", "مكيف": "climatisation",
     "ليسانس": "essence", "ليصانص": "essence", "بنزين": "essence", "مازوت": "gasoil",
     "فيتاس": "vitesse", "ضو": "phare", "فار": "phare", "فوليون": "volant", "فولون": "volant",
+    # danger : feu, température, direction
+    "نار": "flammes", "تحترق": "prend feu", "تتحرق": "prend feu", "يتحرق": "prend feu", "احترقت": "prend feu",
+    "حراره": "temperature", "طالعه": "monte", "حمره": "rouge", "حمرا": "rouge", "احمر": "rouge", "لامبه": "voyant",
+    "فولان": "volant", "ثقيل": "dur",
     "امبرياج": "embrayage", "امورتيسور": "amortisseur", "راديتور": "radiateur",
     "طريق": "route", "صباح": "matin", "بزاف": "beaucoup", "كاين": "il y a", "في": "dans", "كي": "quand",
+    # autres appareils (signs.py)
+    "تيليفون": "telephone", "تلفون": "telephone", "هاتف": "telephone", "ثلاجه": "frigo", "فريجيدار": "frigo", "غساله": "machine a laver",
+    "تلفزيون": "television", "تلفاز": "television", "دراجه": "moto", "موطو": "moto",
     # hors sujet courant
     "نحب": "je veux", "نبيع": "vendre", "نشري": "acheter", "شحال": "combien", "سوم": "prix", "كيراك": "ca va",
 }
+# --- Fautes et écriture SMS du français ----------------------------------------------------------
+# Seulement des formes qui n'existent pas en français : le reste du texte n'est jamais touché.
+TYPOS: dict[str, str] = {
+    "bizar": "bizarre", "bizzare": "bizarre", "avan": "avant", "ariere": "arriere", "arier": "arriere", "arrier": "arriere",
+    "kan": "quand", "kand": "quand", "qd": "quand", "pa": "pas", "fé": "fait", "voitur": "voiture", "vwature": "voiture",
+    "voitture": "voiture", "moter": "moteur", "motor": "moteur", "moteure": "moteur", "brui": "bruit", "bruis": "bruit",
+    "frin": "frein", "frins": "freins", "frains": "freins", "frene": "freine", "freinaje": "freinage", "frenage": "freinage",
+    "demare": "demarre", "demar": "demarre", "demarage": "demarrage", "demarer": "demarrer", "demarrre": "demarre",
+    "baterie": "batterie", "batrie": "batterie", "batri": "batterie", "bateri": "batterie", "alternater": "alternateur",
+    "ambrayage": "embrayage", "anbrayage": "embrayage", "embreyage": "embrayage", "embreillage": "embrayage",
+    "amortiseur": "amortisseur", "amortiseurs": "amortisseurs", "plaket": "plaquette", "plakettes": "plaquettes",
+    "grinse": "grince", "grins": "grince", "vibr": "vibre", "tranble": "tremble", "tramble": "tremble",
+    "chofe": "chauffe", "choffe": "chauffe", "chaufe": "chauffe", "surchaufe": "surchauffe", "surchofe": "surchauffe",
+    "chofage": "chauffage", "chaufage": "chauffage", "essance": "essence", "gasoile": "gasoil", "fumé": "fumée",
+    "leguille": "l'aiguille", "laiguille": "l'aiguille", "volan": "volant", "vitess": "vitesse", "vitese": "vitesse",
+    "acelere": "accelere", "aceleration": "acceleration", "clignotte": "clignote", "voyan": "voyant", "voillant": "voyant",
+    "clim'": "clim", "pneux": "pneus", "huil": "huile", "tourn": "tourne", "bcp": "beaucoup", "clak": "clac",
+}
+_TYPO_RE = re.compile(r"(?<![\w'])(" + "|".join(sorted(map(re.escape, TYPOS), key=len, reverse=True)) + r")(?!\w)", re.IGNORECASE)
+# « sa chauffe » pour « ça chauffe » : seulement devant un verbe de panne
+_SA_RE = re.compile(r"\bsa(?= (?:chauffe|surchauffe|br[uû]le|fume|fuit|grince|fait|sent|vibre|claque|siffle|cogne|cale)\b)", re.IGNORECASE)
+
+
+def fix_typos(text: str) -> str:
+    return _SA_RE.sub("ça", _TYPO_RE.sub(lambda m: TYPOS[m.group(1).lower()], text))
+
+
 AR_PREFIXES = ("وال", "فال", "بال", "لل", "ال", "و", "ف", "ب")
 ARABIC_RE = re.compile(r"[؀-ۿ]")
 AR_WORD_RE = re.compile(r"[؀-ۿ]+")
@@ -154,7 +208,7 @@ def _replace_phrases(t: str, phrases: dict[str, str]) -> str:
 
 def to_french(text: str) -> tuple[str, str]:
     """Rend (texte en français, langue) ; langue : « fr », « dz » (darija en lettres latines) ou « ar »
-    (lettres arabes). Un texte déjà en français ressort inchangé."""
+    (lettres arabes). Un texte déjà en français ressort tel quel, fautes courantes corrigées."""
     raw = (text or "").strip()
     if not raw:
         return raw, "fr"
@@ -169,6 +223,7 @@ def to_french(text: str) -> tuple[str, str]:
             if fr:
                 out.append(fr)  # mot arabe inconnu : retiré
         return re.sub(r"\s+", " ", "".join(out)).strip(), "ar"
+    raw = fix_typos(raw)
     t = strip_accents(raw.lower()).replace("’", "'").replace("'", " ")
     t = re.sub(r"\s+", " ", t)
     phrased = _replace_phrases(t, LATIN_PHRASES)

@@ -147,5 +147,5 @@ def test_journal_qui_a_fait_quoi(client, shop):
 
 def test_compte_supprime_quitte_l_equipe(client, shop):
     h, _ = _add(client, shop, f"07990{shop['n'] + 50:05d}")
-    assert client.delete(f"{API}/auth/me", headers=h).status_code == 204
+    assert client.request("DELETE", f"{API}/auth/me", headers=h, json={"password": "equipe-123"}).status_code == 204
     assert client.get(f"{API}/shops/{shop['id']}/team", headers=shop["manager"]).json()["members"] == []

@@ -11,11 +11,12 @@ from fastapi import HTTPException
 from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Font
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from ..models import Brand, Commune, PartCategory, Product, ProductFitment, Shop, ShopBrand, ShopCategory
-from ..security import normalize_phone
-from .catalog import resolve_category, resolve_variants
+from ..schemas import MAX_PRICE
+from ..security import is_landline, normalize_phone, normalize_shop_phone
+from .catalog import CatalogIndex
 from .geo import CommuneFinder
 from .diagnosis.normalize import normalize
 
@@ -45,7 +46,8 @@ def _first_phone(raw: str) -> str:
                 return normalize_phone(x)
             except HTTPException:
                 continue
-    return normalize_phone(str(raw))
+        return normalize_shop_phone(parts[0])   # aucun mobile : le premier numéro fixe
+    return normalize_shop_phone(str(raw))
 
 
 def _split(v: str | None) -> list[str]:
@@ -66,7 +68,11 @@ MAX_ROWS = 20_000
 
 
 class ImportRefused(ValueError):
-    pass
+    status = 413   # trop lourd
+
+
+class ImportUnreadable(ImportRefused):
+    status = 422   # fichier vide, d'un autre format, ou sans les colonnes attendues
 
 
 def _check_xlsx(content: bytes) -> None:
@@ -77,7 +83,7 @@ def _check_xlsx(content: bytes) -> None:
         with zipfile.ZipFile(io.BytesIO(content)) as z:
             infos = z.infolist()
     except zipfile.BadZipFile:
-        raise ImportRefused("Fichier Excel illisible") from None
+        raise ImportUnreadable("Fichier Excel illisible") from None
     if len(infos) > 500 or sum(i.file_size for i in infos) > MAX_UNZIPPED_BYTES:
         raise ImportRefused("Fichier Excel trop volumineux une fois ouvert")
 
@@ -91,13 +97,36 @@ async def read_upload(file, limit: int = MAX_IMPORT_BYTES) -> bytes:
 
 
 def read_table(content: bytes, filename: str) -> list[dict]:
-    """Lit un fichier .xlsx ou .csv (séparateur , ou ;) en liste de dictionnaires aux clés normalisées."""
+    """Lit un fichier .xlsx ou .csv (séparateur , ; ou tabulation) en liste de dictionnaires aux clés normalisées. Le
+    format se lit dans le contenu : un nom de fichier trompeur ne change rien."""
+    rows = _read_rows(content, filename)
+    if not rows:
+        raise ImportUnreadable("Le fichier est vide : aucune ligne sous les titres des colonnes")
+    return rows
+
+
+def _decode(content: bytes) -> str:
+    """Excel en français enregistre un CSV en « ANSI » (Windows-1252), ou en UTF-16 pour « texte Unicode »."""
+    if content.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return content.decode("utf-16", errors="replace")
+    try:
+        return content.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return content.decode("cp1252", errors="replace")
+
+
+def _read_rows(content: bytes, filename: str) -> list[dict]:
     rows: list[dict] = []
     if len(content) > MAX_IMPORT_BYTES:
         raise ImportRefused("Fichier trop lourd (5 Mo maximum)")
-    if filename.lower().endswith((".xlsx", ".xlsm")):
+    if content.startswith(b"\xd0\xcf\x11\xe0"):
+        raise ImportUnreadable("Ancien format Excel (.xls) : ouvrez le fichier et enregistrez-le en .xlsx")
+    if content.startswith(b"PK\x03\x04") or filename.lower().endswith((".xlsx", ".xlsm")):
         _check_xlsx(content)
-        wb = load_workbook(io.BytesIO(content), read_only=True, data_only=True, keep_vba=False)
+        try:
+            wb = load_workbook(io.BytesIO(content), read_only=True, data_only=True, keep_vba=False)
+        except Exception:   # archive zip qui n'est pas un classeur (.docx, .ods, fichier abîmé)
+            raise ImportUnreadable("Fichier Excel illisible") from None
         ws = wb.active
         it = ws.iter_rows(values_only=True)
         header = [normalize(str(h or "")).replace(" ", "_") for h in next(it, [])]
@@ -107,13 +136,22 @@ def read_table(content: bytes, filename: str) -> list[dict]:
                 if len(rows) > MAX_ROWS:
                     raise ImportRefused(f"Trop de lignes ({MAX_ROWS} au plus)")
         return rows
-    text = content.decode("utf-8-sig", errors="replace")
-    dialect = csv.Sniffer().sniff(text.splitlines()[0] if text else ",", delimiters=",;\t")
-    reader = csv.DictReader(io.StringIO(text), dialect=dialect)
-    for r in reader:
-        rows.append({normalize(k or "").replace(" ", "_"): v for k, v in r.items()})
-        if len(rows) > MAX_ROWS:
-            raise ImportRefused(f"Trop de lignes ({MAX_ROWS} au plus)")
+    text = _decode(content).lstrip("\r\n")
+    if "\0" in text:
+        raise ImportUnreadable("Ce fichier n'est ni un tableau Excel ni un fichier CSV")
+    header = text.split("\n", 1)[0]
+    delimiter = max(";,\t", key=header.count)   # une seule colonne : aucun séparateur, le premier convient
+    try:
+        for r in csv.DictReader(io.StringIO(text), delimiter=delimiter):
+            r.pop(None, None)   # cellules de trop, au-delà des titres
+            if any(v and v.strip() for v in r.values()):
+                rows.append({normalize(k or "").replace(" ", "_"): v for k, v in r.items()})
+            if len(rows) > MAX_ROWS:
+                break
+    except csv.Error:
+        raise ImportUnreadable("Ce fichier n'est ni un tableau Excel ni un fichier CSV") from None
+    if len(rows) > MAX_ROWS:
+        raise ImportRefused(f"Trop de lignes ({MAX_ROWS} au plus)")
     return rows
 
 
@@ -137,6 +175,7 @@ def import_shops(db: Session, rows: list[dict], default_source: str = "terrain")
     now = datetime.now(timezone.utc)
     brands = {normalize(b.name): b.id for b in db.scalars(select(Brand))}
     communes = CommuneFinder(db)
+    index = CatalogIndex(db)
     for line, r in enumerate(rows, start=2):
         r = {**{SHOP_ALIASES[k]: v for k, v in r.items() if k in SHOP_ALIASES and v not in (None, "")}, **{
             k: v for k, v in r.items() if v not in (None, "")}}
@@ -145,7 +184,7 @@ def import_shops(db: Session, rows: list[dict], default_source: str = "terrain")
             if not name:
                 raise ValueError("nom manquant")
             phone = _first_phone(r["phone"]) if r.get("phone") else None
-            wa = normalize_phone(str(r["whatsapp"])) if r.get("whatsapp") else phone
+            wa = normalize_phone(str(r["whatsapp"])) if r.get("whatsapp") else (None if is_landline(phone) else phone)
             osm_id = str(r.get("osm_id") or "").strip() or None
             commune_id = None
             if r.get("commune"):
@@ -157,7 +196,7 @@ def import_shops(db: Session, rows: list[dict], default_source: str = "terrain")
                 brand_ids.append(brands[normalize(b)])
             cat_ids = []
             for c in _split(r.get("categories") or r.get("familles")):
-                cat = resolve_category(db, c)
+                cat = index.category(c)
                 if cat is None:
                     raise ValueError(f"famille de pièces inconnue : {c}")
                 cat_ids.append(cat.id)
@@ -219,43 +258,105 @@ def import_shops(db: Session, rows: list[dict], default_source: str = "terrain")
     return rep
 
 
+PRICE_UNITS = re.compile(r"(?i)\s*(?:da|dzd|dinars?|د\.?\s?ج\.?)\s*$")
+
+
+def _price(v) -> float | None:
+    """Prix d'une ligne du catalogue, écrit comme un magasin l'écrit : « 1 500 DA », « 2.500,00 », « 1.500 ». Un point ou
+    une virgule suivis de trois chiffres séparent les milliers. « inf », « nan », un prix négatif ou absurde : refusé."""
+    if v is None or (isinstance(v, str) and not v.strip()):
+        return None
+    if isinstance(v, (int, float)) and not isinstance(v, bool):
+        price = float(v)
+    else:
+        t = re.sub(r"[\s'’]", "", PRICE_UNITS.sub("", str(v).strip()))
+        m = re.fullmatch(r"(-?\d[\d.,]*?)(?:[.,](\d{1,2}))?", t)
+        whole = m.group(1) if m else ""
+        if not re.fullmatch(r"-?(?:\d+|\d{1,3}(?:[.,]\d{3})+)", whole):
+            raise ValueError(f"prix illisible : {v}")
+        price = float(re.sub(r"[.,]", "", whole) + "." + (m.group(2) or "0"))
+    if not 0 <= price <= MAX_PRICE:   # faux aussi pour « nan »
+        raise ValueError(f"prix impossible : {v}")
+    return price
+
+
+CONDITION_WORDS = {
+    "neuf": ("neuf", "neuve", "neufs", "neuves", "nouveau", "new", "جديد", "جديدة"),
+    "origine": ("origine", "original", "originale", "d'origine", "oem", "constructeur", "اصلي", "اصلية"),
+    "adaptable": ("adaptable", "adaptables", "adapte", "adaptee", "equivalent", "compatible"),
+    "occasion": ("occasion", "d'occasion", "occas", "occaz", "casse", "usage", "usagee", "used", "مستعمل", "مستعملة"),
+}
+CONDITION_OF = {normalize(w): k for k, words in CONDITION_WORDS.items() for w in words}
+
+
+def _condition(v) -> str:
+    """« Neuve », « Occas », « ORIGINE » -> un des quatre états du catalogue ; un autre mot est refusé avec sa ligne."""
+    t = normalize(str(v or ""))
+    if not t:
+        return "neuf"
+    if t not in CONDITION_OF:
+        raise ValueError(f"état inconnu : {v} (neuf, origine, adaptable ou occasion)")
+    return CONDITION_OF[t]
+
+
+NOT_IN_STOCK = {"non", "0", "false", "faux", "no", "n", "rupture", "en rupture", "epuise", "0.0"}
+
+
+def _product_key(title: str, ref: str | None, brand: str | None, condition: str, variant_ids) -> tuple:
+    """Même produit d'un import à l'autre : même titre et même référence ; sans référence, même titre, même marque, même
+    état et mêmes voitures (deux lignes « Filtre à huile » de marques différentes restent deux produits)."""
+    if ref:
+        return normalize(title), ref.lower()
+    return normalize(title), None, normalize(brand or ""), condition, frozenset(variant_ids)
+
+
 def import_products(db: Session, shop: Shop, rows: list[dict]) -> ImportReport:
+    if rows and not {"titre", "title", "nom", "produit", "designation"} & set().union(*(r.keys() for r in rows[:5])):
+        raise ImportUnreadable("Colonne « Titre » introuvable : partez du modèle Excel à télécharger")
     rep = ImportReport()
+    index, now = CatalogIndex(db), datetime.now(timezone.utc)
+    known: dict[tuple, Product] = {}
+    for p in db.scalars(select(Product).where(Product.shop_id == shop.id).options(selectinload(Product.fitments))
+                        .order_by(Product.id.desc())):
+        known[_product_key(p.title, p.oem_ref, p.part_brand, p.condition, [f.variant_id for f in p.fitments])] = p
+    new: list[Product] = []
     for line, r in enumerate(rows, start=2):
         try:
-            title = str(r.get("titre") or r.get("title") or "").strip()
+            title = str(next((r[k] for k in ("titre", "title", "nom", "produit", "designation") if r.get(k)), "")).strip()
             if not title:
                 raise ValueError("titre manquant")
-            cat = resolve_category(db, str(r.get("famille") or r.get("category") or title))
+            if len(title) > 200:
+                raise ValueError("titre trop long (200 lettres au plus)")
+            cat = index.category(str(r.get("famille") or r.get("category") or title))
             if cat is None:
-                raise ValueError(f"famille introuvable : {r.get('famille')}")
+                raise ValueError(f"famille introuvable : {r.get('famille') or title}")
             variant_ids: list[int] = []
             for spec in _split(str(r.get("compatibilite") or "")):
-                variants = resolve_variants(db, spec)
+                variants = index.variants(spec)
                 if not variants:
                     raise ValueError(f"véhicule non reconnu : {spec}")
                 variant_ids += [v.id for v in variants]
-            price = _float(r.get("prix"))
+            price, condition = _price(r.get("prix")), _condition(r.get("etat"))
         except ValueError as e:
             rep.errors.append({"line": line, "error": str(e)})
             continue
-        ref = str(r.get("reference") or r.get("oem_ref") or "").strip() or None
-        existing = db.scalar(select(Product).where(Product.shop_id == shop.id, Product.title == title, Product.oem_ref == ref)) if ref else None
-        prod = existing or Product(shop_id=shop.id, title=title)
+        ref = str(r.get("reference") or r.get("oem_ref") or "").strip()[:60] or None
+        brand = str(r.get("marque_piece") or "").strip()[:60] or None
+        key = _product_key(title, ref, brand, condition, variant_ids)
+        prod = known.get(key)
+        rep.created += prod is None
+        rep.updated += prod is not None
+        if prod is None:
+            prod = known[key] = Product(shop_id=shop.id, title=title, fitments=[])
+            new.append(prod)
         prod.category_id, prod.oem_ref, prod.price = cat.id, ref, price
-        prod.part_brand = str(r.get("marque_piece") or "").strip() or None
-        prod.condition = str(r.get("etat") or "neuf").strip().lower() or "neuf"
-        prod.in_stock = str(r.get("en_stock") or "oui").strip().lower() not in ("non", "0", "false", "faux", "no")
-        prod.price_confirmed_at = datetime.now(timezone.utc)
-        db.add(prod)
-        db.flush()
+        prod.part_brand, prod.condition, prod.price_confirmed_at = brand, condition, now
+        prod.in_stock = normalize(str(r.get("en_stock") if r.get("en_stock") is not None else "oui")) not in NOT_IN_STOCK
         have = {f.variant_id for f in prod.fitments}
-        for vid in variant_ids:
+        for vid in dict.fromkeys(variant_ids):
             if vid not in have:
                 prod.fitments.append(ProductFitment(variant_id=vid))
-                have.add(vid)
-        rep.created += existing is None
-        rep.updated += existing is not None
+    db.add_all(new)
     db.flush()
     return rep
 
@@ -281,7 +382,7 @@ def product_template(db: Session) -> bytes:
     for row in TEMPLATE_EXAMPLES:
         ex.append(row)
     ex.append([])
-    ex.append(["Etat : neuf, origine, adaptable ou occasion. En_stock : oui ou non. Prix en dinars, sans espace."])
+    ex.append(["Etat : neuf, origine, adaptable ou occasion. En_stock : oui ou non. Prix en dinars."])
     ex.append(["Compatibilite : « Marque Modèle Motorisation Année », plusieurs véhicules séparés par ; (facultatif)."])
     fam = wb.create_sheet("Familles")
     fam.append(["Famille (à recopier dans la colonne Famille)", "Groupe"])

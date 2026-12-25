@@ -11,13 +11,13 @@ import math
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
-from sqlalchemy import String, cast, func, select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from .ratings import verified_stats
+from .shop_reviews import verified_counts
 
 from ..models import (
-    Feedback,
     PartCategory,
     Product,
     ProductFitment,
@@ -129,9 +129,9 @@ def score_shop(s: ShopSignals, now: datetime | None = None) -> ScoredShop:
     if s.distance_km is not None:
         reasons.append(f"à {s.distance_km:.1f} km".replace(".", ","))
     if s.found_yes:
-        reasons.append(f"pièce trouvée par {s.found_yes} client(s)")
+        reasons.append(f"pièce trouvée par {s.found_yes} client{'s' if s.found_yes > 1 else ''}")
     if rated(s):
-        reasons.append(f"noté {s.rating_avg:.1f}/5 par {s.rating_verified} client(s)".replace(".", ","))
+        reasons.append(f"noté {s.rating_avg:.1f}/5 par {s.rating_verified} client{'s' if s.rating_verified > 1 else ''}".replace(".", ","))
     if stale:
         reasons.append("fiche à reconfirmer")
     return ScoredShop(s.shop_id, round(total, 4), {k: round(v, 3) for k, v in b.items()}, reasons, stale, s.distance_km)
@@ -216,16 +216,9 @@ def recommend(
             )
         }
 
-    # « Pièce trouvée » : un retour par client et par jour (empreinte + date), pour qu'on ne puisse pas gonfler le
-    # score d'un magasin en répétant le même retour. Retours anciens sans empreinte : comptés un par un.
-    voter = func.coalesce(Feedback.client_hash, "id:" + cast(Feedback.id, String)) + "|" + func.date(Feedback.created_at)
-    fb = {
-        (sid, found): n for sid, found, n in db.execute(
-            select(Feedback.shop_id, Feedback.part_found, func.count(func.distinct(voter)))
-            .where(Feedback.shop_id.in_(ids), Feedback.part_found.is_not(None))
-            .group_by(Feedback.shop_id, Feedback.part_found)
-        )
-    }
+    # « Pièce trouvée » : seulement les retours d'un client qui a d'abord contacté le magasin, un par client et par
+    # jour (même règle que les avis de la fiche), pour qu'on ne puisse pas gonfler ni couler un magasin.
+    fb = verified_counts(db, ids)
     resp = {
         sid: (n, answered or 0) for sid, n, answered in db.execute(
             select(
@@ -269,7 +262,7 @@ def recommend(
 
 
 # Filtre « neuf ou occasion » de la comparaison des prix : états de produit, origines déclarées par le magasin
-CONDITIONS = {"neuf": ("neuf", "adaptable"), "occasion": ("occasion",)}
+CONDITIONS = {"neuf": ("neuf", "origine", "adaptable"), "occasion": ("occasion",)}
 ORIGINS = {"neuf": ("origine", "adaptable"), "occasion": ("occasion",)}
 
 

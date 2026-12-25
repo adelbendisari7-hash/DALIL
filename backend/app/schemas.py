@@ -2,9 +2,11 @@ from __future__ import annotations
 
 import re
 from datetime import date, datetime, timedelta
+from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
+from .clock import today_algiers
 from .models import Shop
 
 DTC_PATTERN = r"^[PCBUpcbu][0-3][0-9A-Fa-f]{3}$"
@@ -56,26 +58,43 @@ class AnswersRequest(BaseModel):
     defer_llm: bool = False
 
 
+MAX_PRICE = 100_000_000   # dinars ; un prix infini ou absurde rendrait le catalogue public illisible (JSON)
+
+
+def shop_name(v: str | None) -> str:
+    v = " ".join((v or "").split())
+    if len(v) < 2:
+        raise ValueError("Écrivez le nom du magasin (2 lettres au moins)")
+    return v
+
+
+Origin = Literal["origine", "adaptable", "occasion"]
+
+
 class ShopIn(BaseModel):
-    name: str = Field(min_length=2, max_length=160)
-    phone: str | None = None
-    whatsapp: str | None = None
+    name: str = Field(max_length=160)
+    phone: str | None = Field(None, max_length=40)
+    whatsapp: str | None = Field(None, max_length=40)
     commune_id: int | None = None
-    lat: float | None = Field(None, ge=-90, le=90)
-    lng: float | None = Field(None, ge=-180, le=180)
-    address: str | None = None
-    hours: str | None = None
+    lat: float | None = Field(None, ge=-90, le=90, allow_inf_nan=False)
+    lng: float | None = Field(None, ge=-180, le=180, allow_inf_nan=False)
+    address: str | None = Field(None, max_length=300)
+    hours: str | None = Field(None, max_length=200)
     shop_type: str = Field("pieces", pattern="^(pieces|casse|pneus|garage)$")
-    parts_origin: list[str] = Field(default_factory=list)
+    parts_origin: list[Origin] = Field(default_factory=list, max_length=3)
     sale_mode: str | None = Field(None, pattern="^(gros|detail|les_deux)$")
     brand_ids: list[int] = Field(default_factory=list)
     category_ids: list[int] = Field(default_factory=list)
-    photo_url: str | None = None
-    surveyor: str | None = None
+    surveyor: str | None = Field(None, max_length=120)   # la photo passe par POST /shops/{id}/photo, jamais par une adresse
     survey: dict | None = None  # questions d'étude de marché (section 14)
     landmark: str | None = Field(None, max_length=200)
     opening: dict | None = None   # horaires structurés, voir services/shop_onboarding.check_opening
     specialties: list[str] = Field(default_factory=list, max_length=12)   # garage
+
+    @field_validator("name")
+    @classmethod
+    def _name(cls, v):
+        return shop_name(v)
 
     @field_validator("opening")
     @classmethod
@@ -91,15 +110,15 @@ class ShopIn(BaseModel):
 
 
 class ShopPatch(BaseModel):
-    name: str | None = None
-    phone: str | None = None
-    whatsapp: str | None = None
+    name: str | None = Field(None, max_length=160)
+    phone: str | None = Field(None, max_length=40)
+    whatsapp: str | None = Field(None, max_length=40)
     commune_id: int | None = None
-    lat: float | None = None
-    lng: float | None = None
-    address: str | None = None
-    hours: str | None = None
-    parts_origin: list[str] | None = None
+    lat: float | None = Field(None, ge=-90, le=90, allow_inf_nan=False)
+    lng: float | None = Field(None, ge=-180, le=180, allow_inf_nan=False)
+    address: str | None = Field(None, max_length=300)
+    hours: str | None = Field(None, max_length=200)
+    parts_origin: list[Origin] | None = Field(None, max_length=3)
     sale_mode: str | None = Field(None, pattern="^(gros|detail|les_deux)$")
     brand_ids: list[int] | None = None
     category_ids: list[int] | None = None
@@ -110,6 +129,11 @@ class ShopPatch(BaseModel):
     closed_note: str | None = Field(None, max_length=120)
     shop_type: str | None = Field(None, pattern="^(pieces|casse|pneus|garage)$")
     specialties: list[str] | None = Field(None, max_length=12)
+
+    @field_validator("name")
+    @classmethod
+    def _name(cls, v):   # appelé seulement si le nom est envoyé : il se change, il ne s'efface pas
+        return shop_name(v)
 
     @field_validator("specialties")
     @classmethod
@@ -126,7 +150,7 @@ class ShopPatch(BaseModel):
     @field_validator("closed_until")
     @classmethod
     def _closed(cls, v):
-        if v is not None and not date.today() - timedelta(days=1) <= v <= date.today() + timedelta(days=90):
+        if v is not None and not today_algiers() - timedelta(days=1) <= v <= today_algiers() + timedelta(days=90):
             raise ValueError("Fermeture exceptionnelle : une date dans les 90 prochains jours")
         return v
 
@@ -145,17 +169,17 @@ class ShopVerifyIn(BaseModel):
 class ProductIn(BaseModel):
     title: str = Field(min_length=2, max_length=200)
     category_id: int
-    oem_ref: str | None = None
-    part_brand: str | None = None
+    oem_ref: str | None = Field(None, max_length=60)
+    part_brand: str | None = Field(None, max_length=60)
     condition: str = Field("neuf", pattern="^(neuf|origine|adaptable|occasion)$")
-    price: float | None = Field(None, ge=0)
+    price: float | None = Field(None, ge=0, le=MAX_PRICE, allow_inf_nan=False)
     in_stock: bool = True
     variant_ids: list[int] = Field(default_factory=list)
 
 
 class ProductPatch(BaseModel):
     """Modification rapide depuis la liste du catalogue : prix, stock, ou simple confirmation (« toujours ce prix »)."""
-    price: float | None = Field(None, ge=0, le=100_000_000)
+    price: float | None = Field(None, ge=0, le=MAX_PRICE, allow_inf_nan=False)
     in_stock: bool | None = None
     confirm: bool = False
 
@@ -171,6 +195,7 @@ class ContactEventIn(BaseModel):
 class FeedbackIn(BaseModel):
     shop_id: int | None = None
     session_id: int | None = None
+    session_token: str | None = Field(None, max_length=64)   # preuve que le diagnostic est bien celui du client
     category_id: int | None = None
     part_found: bool | None = None
     diagnosis_correct: bool | None = None
@@ -238,7 +263,7 @@ class MePatch(BaseModel):
     def _birth(cls, v):
         if v is None:
             return v
-        age = (date.today() - v).days / 365.25
+        age = (today_algiers() - v).days / 365.25
         if not 16 <= age <= 110:
             raise ValueError("Date de naissance invalide (16 ans au moins)")
         return v
@@ -350,13 +375,16 @@ class PasswordResetIn(BaseModel):
 VIN_RE = re.compile(r"^[A-HJ-NPR-Z0-9]{17}$")   # 17 caractères, sans I, O ni Q (norme ISO 3779)
 
 
+WILAYAS = 69   # découpage de 2026 (data/seed/geo_algerie.json)
+
+
 def normalize_plate(raw: str) -> str:
     """Matricule algérien -> chiffres seuls : numéro d'ordre (3 à 6 chiffres), catégorie et année (3), wilaya (2).
     « 12345 115 31 », « 12345-115-31 » et « 12345.115.31 » donnent tous « 1234511531 »."""
     digits = re.sub(r"[\s\-./_]", "", raw or "")
     if not digits.isdigit() or not 8 <= len(digits) <= 11:
         raise ValueError("Matricule invalide : 8 à 11 chiffres, par exemple 12345-115-31")
-    if digits[-2:] == "00":
+    if not 1 <= int(digits[-2:]) <= WILAYAS:
         raise ValueError("Matricule invalide : les deux derniers chiffres sont le numéro de la wilaya")
     return digits
 
@@ -368,7 +396,7 @@ def format_plate(digits: str) -> str:
 class VehicleIn(BaseModel):
     plate: str = Field(..., max_length=24)
     variant_id: int | None = None
-    year: int | None = Field(None, ge=1950, le=2100)
+    year: int | None = Field(None, ge=1950)
     label: str | None = Field(None, max_length=120)
     nickname: str | None = Field(None, max_length=60)
     mileage_km: int | None = Field(None, ge=0, le=2_000_000)
@@ -378,6 +406,13 @@ class VehicleIn(BaseModel):
     @classmethod
     def _plate(cls, v):
         return normalize_plate(v)
+
+    @field_validator("year")
+    @classmethod
+    def _year(cls, v):
+        if v is not None and v > today_algiers().year + 1:
+            raise ValueError("Année impossible : vérifiez l'année de la voiture")
+        return v
 
     @field_validator("vin")
     @classmethod
@@ -397,6 +432,7 @@ class VehicleIn(BaseModel):
 
 class VehiclePatch(VehicleIn):
     plate: str | None = Field(None, max_length=24)   # tout est facultatif dans une modification
+    mileage_confirmed: bool = False   # kilométrage plus petit que l'ancien : à confirmer (faute de frappe fréquente)
 
     @field_validator("plate")
     @classmethod
@@ -423,7 +459,7 @@ class PartRequestIn(BaseModel):
 
 class PartResponseIn(BaseModel):
     available: bool
-    price: float | None = Field(None, ge=0)
+    price: float | None = Field(None, ge=0, le=MAX_PRICE, allow_inf_nan=False)
 
 
 def shop_out(shop: Shop, full: bool = True) -> dict:
@@ -432,7 +468,8 @@ def shop_out(shop: Shop, full: bool = True) -> dict:
         "commune": shop.commune.nom_fr if shop.commune else None, "commune_id": shop.commune_id,
         "phone": shop.phone, "whatsapp": shop.whatsapp, "hours": shop.hours, "shop_type": shop.shop_type,
         "status": shop.status, "is_demo": shop.is_demo, "landmark": shop.landmark,
-        "verified": shop.status in ("verified", "claimed") and shop.verified_at is not None,
+        # Un magasin fictif n'a été vérifié par personne : il porte l'étiquette « démo », jamais « Vérifié »
+        "verified": shop.status in ("verified", "claimed") and shop.verified_at is not None and not shop.is_demo,
         "verified_at": _iso(shop.verified_at), "open_status": _open_status(shop),
         "specialties": shop.specialties or [],
     }

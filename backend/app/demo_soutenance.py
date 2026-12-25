@@ -16,6 +16,7 @@ from datetime import date, datetime, timedelta, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from .clock import today_algiers
 from .models import (Brand, ContactEvent, DiagnosisSession, Feedback, FuelFill, MaintenanceRecord, MaintenanceVisit,
                      Model, PartCategory, PartHold, PartRequest, PricePoint, PriceWatch, Product, RequestResponse, Shop, User, UserVehicle, VehicleDocument,
                      VehicleTransfer, VehicleVariant)
@@ -65,7 +66,7 @@ def _variant(db: Session) -> VehicleVariant | None:
 
 
 def run(db: Session, today: date | None = None) -> dict:
-    today = today or date.today()
+    today = today or today_algiers()
     now = datetime.now(timezone.utc)
     shops = list(db.scalars(select(Shop).where(Shop.is_demo.is_(True), Shop.shop_type != "garage").order_by(Shop.id)))
     if not shops:

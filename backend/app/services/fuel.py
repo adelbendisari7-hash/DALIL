@@ -15,9 +15,11 @@ from statistics import median
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from ..clock import today_algiers
 from ..models import FuelFill, UserVehicle
 from .maintenance import add_months
 
+LITER_PRICE = (5, 500)    # DA par litre : hors de cette plage large, c'est une faute de frappe
 RISE_THRESHOLD = 1.20     # +20 % au-dessus de l'habitude
 MIN_HISTORY = 3           # mesures précédentes nécessaires pour parler d'habitude
 BASELINE_WINDOW = 6
@@ -72,8 +74,8 @@ def summary(db: Session, car: UserVehicle) -> dict:
     by_fill = {s["fill_id"]: s for s in segs}
     dist = sum(s["km"] for s in segs)
     avg = round(sum(s["liters"] for s in segs) / dist * 100, 1) if dist else None
-    year_ago = date.today().replace(year=date.today().year - 1) if not (date.today().month == 2 and date.today().day == 29) \
-        else date(date.today().year - 1, 2, 28)
+    year_ago = today_algiers().replace(year=today_algiers().year - 1) if not (today_algiers().month == 2 and today_algiers().day == 29) \
+        else date(today_algiers().year - 1, 2, 28)
     recent = [f for f in rows if f.done_on > year_ago]
     return {"fills": [fill_out(f, by_fill.get(f.id)) for f in reversed(rows)],
             "last": segs[-1]["l_per_100"] if segs else None,

@@ -28,13 +28,31 @@ log = logging.getLogger("dalil.auth")
 bearer = HTTPBearer(auto_error=False)
 
 PHONE_RE = re.compile(r"^(?:\+213|0)(5|6|7)\d{8}$")
+LANDLINE_RE = re.compile(r"^(?:\+213|0)[234]\d{7}$")   # fixe : indicatif de deux chiffres et six chiffres (041 xx xx xx)
+
+
+def _bare_phone(raw: str) -> str:
+    p = re.sub(r"[\s.\-()]", "", raw or "")
+    return "+" + p[2:] if p.startswith("00213") else p
+
+
+def normalize_shop_phone(raw: str) -> str:
+    """Numéro d'un magasin : mobile, ou téléphone fixe (beaucoup de magasins n'ont que cela)."""
+    p = _bare_phone(raw)
+    if LANDLINE_RE.match(p):
+        return "+213" + p[-8:]
+    if not PHONE_RE.match(p):
+        raise HTTPException(422, "Numéro de téléphone algérien invalide (ex. 0550 12 34 56 ou 041 12 34 56)")
+    return "+213" + p[-9:]
+
+
+def is_landline(phone: str | None) -> bool:
+    return bool(phone and LANDLINE_RE.match(phone))
 
 
 def normalize_phone(raw: str) -> str:
     """Normalise un numéro mobile algérien au format +213XXXXXXXXX."""
-    p = re.sub(r"[\s.\-()]", "", raw or "")
-    if p.startswith("00213"):
-        p = "+" + p[2:]
+    p = _bare_phone(raw)
     if not PHONE_RE.match(p):
         raise HTTPException(422, "Numéro de mobile algérien invalide (ex. 0550 12 34 56)")
     return "+213" + p[-9:]
@@ -261,18 +279,20 @@ class RateLimiter:
 
     MAX_KEYS = 50_000
 
-    def __init__(self, per_minute: int, window: float = 60.0, name: str = "limit"):
+    def __init__(self, per_minute: int, window: float = 60.0, name: str = "limit", shared: int = 1):
         self.per_minute = per_minute
+        self.shared = shared   # clients d'une même adresse (opérateur mobile) : plafond de l'adresse = shared x limite
         self.window = window
         self.name = name
         self.hits: dict[str, deque] = defaultdict(deque)
         self._lock = threading.Lock()
 
-    def hit(self, key: str) -> bool:
-        """Compte un passage ; False si la limite est dépassée."""
+    def hit(self, key: str, limit: int | None = None) -> bool:
+        """Compte un passage ; False si la limite (`limit`, sinon celle du limiteur) est dépassée."""
+        limit = limit or self.per_minute
         r = redis_client()
         if r is not None:
-            return self._redis_hit(r, key)
+            return self._redis_hit(r, key, limit)
         now = time.monotonic()
         with self._lock:
             if len(self.hits) > self.MAX_KEYS:
@@ -280,7 +300,7 @@ class RateLimiter:
             q = self.hits[key]
             while q and now - q[0] > self.window:
                 q.popleft()
-            if len(q) >= self.per_minute:
+            if len(q) >= limit:
                 return False
             q.append(now)
             return True
@@ -306,13 +326,13 @@ class RateLimiter:
     def _rkey(self, key: str) -> str:
         return f"dalil:limite:{self.name}:{key}"
 
-    def _redis_hit(self, r, key: str) -> bool:
+    def _redis_hit(self, r, key: str, limit: int) -> bool:
         rk, now = self._rkey(key), time.time()
         pipe = r.pipeline()
         pipe.zremrangebyscore(rk, 0, now - self.window)
         pipe.zcard(rk)
         _, n = pipe.execute()
-        if n >= self.per_minute:
+        if n >= limit:
             return False
         pipe = r.pipeline()
         pipe.zadd(rk, {f"{now}:{secrets.token_hex(4)}": now})
@@ -326,8 +346,16 @@ class RateLimiter:
         if len(self.hits) > self.MAX_KEYS:   # avalanche : on repart de zéro plutôt que de saturer la mémoire
             self.hits.clear()
 
+    def allowed(self, request: Request) -> bool:
+        """Les clients d'un opérateur mobile partagent souvent une adresse : chaque appareil a sa limite, et l'adresse un
+        plafond plus haut. Sans numéro d'appareil, ou s'il change à chaque requête, seule l'adresse compte."""
+        ip, device = client_ip(request), device_id(request)
+        if not device or self.shared <= 1:
+            return self.hit(ip)
+        return self.hit(f"{ip}|{device}") and self.hit(f"{ip}|*", self.per_minute * self.shared)
+
     def __call__(self, request: Request) -> None:
-        if not self.hit(client_ip(request)):
+        if not self.allowed(request):
             security_event("rate_limited", request, detail=f"{self.name} {request.scope.get('path', '')}"[:300])
             raise HTTPException(429, "Trop de demandes, réessayez dans une minute")
 
@@ -349,10 +377,12 @@ def redis_client():
     return _redis
 
 
-diagnosis_limiter = RateLimiter(get_settings().diagnosis_rate_per_minute, name="diagnostic")
-feedback_limiter = RateLimiter(get_settings().feedback_rate_per_minute, name="retours")
+SHARED_ADDRESS = 5   # clients comptés pour une même adresse (réseau mobile, cybercafé)
+diagnosis_limiter = RateLimiter(get_settings().diagnosis_rate_per_minute, name="diagnostic", shared=SHARED_ADDRESS)
+feedback_limiter = RateLimiter(get_settings().feedback_rate_per_minute, name="retours", shared=SHARED_ADDRESS)
 otp_limiter = RateLimiter(get_settings().otp_rate_per_minute, name="sms")
-login_limiter = RateLimiter(get_settings().login_rate_per_minute, name="connexion")   # par adresse IP
+# Par appareil et par adresse ; les essais sur un même numéro sont en plus bloqués par `login_lock`
+login_limiter = RateLimiter(get_settings().login_rate_per_minute, name="connexion", shared=SHARED_ADDRESS)
 # Toutes les requêtes d'une adresse IP (protection contre l'épuisement du serveur), main.py
 global_limiter = RateLimiter(get_settings().global_rate_per_minute, name="global")
 
@@ -381,10 +411,36 @@ otp_phone_limiter = RateLimiter(get_settings().otp_per_phone_per_hour, window=36
 
 
 def client_hash(request: Request) -> str:
-    """Empreinte courte et non réversible du client (HMAC de l'adresse IP avec la clé du serveur) : sert à compter
-    les retours par client sans conserver d'adresse IP (collecte minimale, section 10)."""
-    ip = client_ip(request)
-    return hmac.new(get_settings().jwt_secret.encode(), f"client:{ip}".encode(), hashlib.sha256).hexdigest()[:16]
+    """Empreinte courte et non réversible du client (HMAC de l'adresse IP et du numéro d'appareil, avec la clé
+    du serveur) : sert à compter les retours par client sans conserver d'adresse IP (collecte minimale, section 10).
+    Huit signes pour l'adresse, huit pour l'appareil ; sans numéro d'appareil, l'adresse seule."""
+    ip, device = client_ip(request), device_id(request)
+    address = _short_hmac(f"client:{ip}")
+    return address if not device else address[:8] + _short_hmac(f"appareil:{device}")[:8]
+
+
+def _short_hmac(text: str) -> str:
+    return hmac.new(get_settings().jwt_secret.encode(), text.encode(), hashlib.sha256).hexdigest()[:16]
+
+
+DEVICE_RE = re.compile(r"^[A-Za-z0-9-]{16,64}$")
+
+
+def device_id(request: Request) -> str | None:
+    """Numéro tiré au hasard par le navigateur (en-tête X-Dalil-Device) : distingue les clients d'une même adresse. Il
+    n'est jamais une preuve : n'importe qui peut en inventer un."""
+    v = request.headers.get("x-dalil-device") or ""
+    return v if DEVICE_RE.match(v) else None
+
+
+def client_key(client: str | None) -> str | None:
+    """Partie qui reconnaît le même client plus tard : l'appareil (l'adresse d'un mobile change), sinon l'adresse."""
+    return client[8:] if client and len(client) == 16 else client
+
+
+def same_address(client: str | None) -> str | None:
+    """Partie « adresse » d'une empreinte : compte des clients différents sans se fier au numéro d'appareil."""
+    return client[:8] if client else None
 
 
 sec_log = logging.getLogger("dalil.securite")

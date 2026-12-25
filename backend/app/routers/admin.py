@@ -32,8 +32,9 @@ from ..models import (
     UserVehicle,
 )
 from ..schemas import PasswordResetIn, ShopIn, ShopRejectIn, ShopVerifyIn, format_plate, shop_out
-from ..security import ALERT_LABELS, ALERTS as ALERT_THRESHOLDS, hash_password, log_admin, normalize_phone, require_admin, temporary_password
-from ..services.catalog import resolve_category, resolve_variants
+from ..security import ALERT_LABELS, ALERTS as ALERT_THRESHOLDS, hash_password, is_landline, log_admin, normalize_phone, normalize_shop_phone, require_admin, temporary_password
+from ..services import shop_merge
+from ..services.catalog import CatalogIndex
 from ..services.imports import ImportRefused, import_shops, read_table, read_upload
 from ..services.recommendation import STALE_DAYS
 from ..services.shop_onboarding import hours_text, nearest_commune, possible_duplicates
@@ -59,10 +60,16 @@ def admin_shop_create(body: ShopIn, db: Session = Depends(get_db), admin: User =
     """Saisie terrain (formulaire mobile) : la fiche est vérifiée d'office, l'enquêteur était sur place."""
     now = datetime.now(timezone.utc)
     data = body.model_dump(exclude={"brand_ids", "category_ids", "surveyor"})
-    for k in ("phone", "whatsapp"):
+    for k, norm in (("phone", normalize_shop_phone), ("whatsapp", normalize_phone)):
         if data.get(k):
-            data[k] = normalize_phone(data[k])
-    if data.get("phone") and not data.get("whatsapp"):
+            data[k] = norm(data[k])
+    if data.get("commune_id") and db.get(Commune, data["commune_id"]) is None:
+        raise HTTPException(422, "Commune inconnue")
+    if any(db.get(Brand, i) is None for i in body.brand_ids):
+        raise HTTPException(422, "Marque de voiture inconnue")
+    if any(db.get(PartCategory, i) is None for i in body.category_ids):
+        raise HTTPException(422, "Famille de pièces inconnue")
+    if data.get("phone") and not data.get("whatsapp") and not is_landline(data["phone"]):
         data["whatsapp"] = data["phone"]
     if data.get("phone") and db.scalar(select(Shop).where(Shop.phone == data["phone"])):
         raise HTTPException(409, "Un magasin avec ce numéro existe déjà : utilisez la fusion")
@@ -169,27 +176,12 @@ def admin_claim(claim_id: int, action: str, body: ShopRejectIn | None = None, db
 
 @router.post("/shops/{shop_id}/merge")
 def admin_merge(shop_id: int, into: int, db: Session = Depends(get_db), admin: User = Depends(require_admin)):
-    """Fusionne la fiche `shop_id` dans `into` (doublon OSM / terrain / inscription)."""
+    """Fusionne la fiche `shop_id` dans `into` (doublon OSM / terrain / inscription) :
+    tout ce qui lui est rattaché suit (services/shop_merge.py)."""
     src, dst = db.get(Shop, shop_id), db.get(Shop, into)
     if not src or not dst or src.id == dst.id:
         raise HTTPException(404, "Fiches invalides")
-    for col in ("phone", "whatsapp", "commune_id", "lat", "lng", "address", "hours", "osm_id", "photo_url", "owner_user_id", "sale_mode"):
-        if getattr(dst, col) in (None, "") and getattr(src, col) not in (None, ""):
-            value = getattr(src, col)
-            if col in ("phone", "osm_id"):
-                setattr(src, col, None)
-                db.flush()
-            setattr(dst, col, value)
-    dst.parts_origin = sorted(set(dst.parts_origin or []) | set(src.parts_origin or []))
-    have_b = {b.brand_id for b in dst.brands}
-    dst.brands += [ShopBrand(brand_id=b.brand_id, source=b.source, confirmed_at=b.confirmed_at) for b in src.brands if b.brand_id not in have_b]
-    have_c = {c.category_id for c in dst.categories}
-    dst.categories += [ShopCategory(category_id=c.category_id, source=c.source, confidence=c.confidence, confirmed_at=c.confirmed_at)
-                       for c in src.categories if c.category_id not in have_c]
-    for model in (Product, ContactEvent, Feedback):
-        for row in db.scalars(select(model).where(model.shop_id == src.id)):
-            row.shop_id = dst.id
-    db.delete(src)
+    shop_merge.merge(db, src, dst)
     log_admin(db, admin, "shop.merge", f"{shop_id}->{into}")
     db.commit()
     return shop_out(dst)
@@ -200,7 +192,7 @@ async def admin_import(file: UploadFile = File(...), source: str = "terrain", db
     try:
         rows = read_table(await read_upload(file), file.filename or "import.csv")
     except ImportRefused as e:
-        raise HTTPException(413, str(e)) from None
+        raise HTTPException(e.status, str(e)) from None
     rep = import_shops(db, rows, default_source=source)
     log_admin(db, admin, "shop.import", file.filename, {"created": rep.created, "updated": rep.updated, "errors": len(rep.errors)})
     db.commit()
@@ -213,11 +205,12 @@ async def admin_refs_import(file: UploadFile = File(...), db: Session = Depends(
     try:
         rows = read_table(await read_upload(file), file.filename or "refs.csv")
     except ImportRefused as e:
-        raise HTTPException(413, str(e)) from None
+        raise HTTPException(e.status, str(e)) from None
     created, errors = 0, []
+    index = CatalogIndex(db)
     for line, r in enumerate(rows, start=2):
-        cat = resolve_category(db, str(r.get("famille") or ""))
-        variants = resolve_variants(db, str(r.get("vehicule") or ""))
+        cat = index.category(str(r.get("famille") or ""))
+        variants = index.variants(str(r.get("vehicule") or ""))
         ref = str(r.get("reference") or "").strip()
         if not cat or not variants or not ref:
             errors.append({"line": line, "error": "famille, véhicule ou référence non reconnus"})

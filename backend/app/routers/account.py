@@ -13,12 +13,13 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from ..clock import today_algiers
 from ..db import get_db
 from ..models import (ContactEvent, DiagnosisSession, FuelFill, MaintenanceRecord, MaintenanceVisit, PartRequest, PlateReport,
                       PartCategory, PriceWatch, RequestResponse, SecondOpinion, Shop, User, UserVehicle, VehicleDocument,
                       VehicleVariant)
 from ..schemas import PlateReportIn, VehicleIn, VehiclePatch, format_plate, normalize_plate
-from ..security import client_hash, current_user, feedback_limiter, login_limiter
+from ..security import client_hash, client_key, current_user, feedback_limiter, login_limiter
 from ..services import (expenses, fuel, maintenance, price_history, price_watch, recalls, seasons, vehicle_papers,
                         vehicle_transfer)
 from ..services.recommendation import RECOMMENDABLE_STATUSES
@@ -43,7 +44,7 @@ def vehicle_out(v: UserVehicle, db: Session | None = None) -> dict:
                if x["status"] in ("due", "soon")]
         # Jamais noté et intervalle dépassé : le témoin « Entretien » dit « à vérifier » (audit du 04/12/2026)
         extra = {"maintenance_due": len(due), "maintenance_items": due,
-                 "maintenance_check": sum(1 for x in sched if x["status"] == "check"),
+                 "maintenance_check": sum(1 for x in sched if x["status"] == "check" and not x["if_fuel"]),
                  "papers": vehicle_papers.current(db, v), "papers_alerts": vehicle_papers.alerts(db, v),
                  "recalls_count": len(recalls.for_car(db, v)), "fuel": fuel.status(db, v)}
     return {**extra, "id": v.id, "plate": format_plate(v.plate), "variant_id": v.variant_id, "year": v.year, "label": v.label,
@@ -61,6 +62,10 @@ def _own(db: Session, user: User, vehicle_id: int) -> UserVehicle:
 
 PLATE_TAKEN = {"code": "plate_taken", "message": "Ce matricule est déjà enregistré sur un autre compte. S'il s'agit de "
                                                  "votre voiture, signalez-le : l'équipe DALIL vérifiera."}
+
+
+MILEAGE_LOWER = {"code": "mileage_lower", "message": "Ce kilométrage est plus petit que celui déjà enregistré : "
+                                                    "vérifiez-le, puis confirmez."}
 
 
 def _commit(db: Session) -> None:
@@ -111,6 +116,10 @@ def vehicle_edit(vehicle_id: int, body: VehiclePatch, user: User = Depends(curre
     if data.get("plate") is None:
         data.pop("plate", None)   # le matricule ne s'efface pas
     _check(db, data, current=v)
+    confirmed = data.pop("mileage_confirmed", False)
+    km = data.get("mileage_km")
+    if km is not None and v.mileage_km is not None and km < v.mileage_km and not confirmed:
+        raise HTTPException(409, detail=MILEAGE_LOWER)
     for k, val in data.items():
         setattr(v, k, val)
     if not v.variant_id and not v.label:
@@ -214,14 +223,25 @@ def _visit_values(body: MaintenanceIn) -> tuple[list[str], str | None, date]:
     other = _clean(body.other)
     if not items and not other:
         raise HTTPException(422, "Choisissez au moins une opération, ou écrivez ce qui a été fait")
-    done_on = body.done_on or date.today()
-    if done_on > date.today():
-        raise HTTPException(422, "La date ne peut pas être dans le futur")
+    done_on = body.done_on or today_algiers()
+    _check_past(done_on)
     return items, other, done_on
+
+
+OLDEST = date(1980, 1, 1)
+
+
+def _check_past(done_on: date, car: UserVehicle | None = None) -> None:
+    """Ni dans le futur, ni avant la voiture (faute de frappe sur l'année)."""
+    if done_on > today_algiers():
+        raise HTTPException(422, "La date ne peut pas être dans le futur")
+    if done_on < OLDEST or (car is not None and car.year and done_on.year < car.year - 1):
+        raise HTTPException(422, "La date est plus ancienne que la voiture : vérifiez l'année")
 
 
 def _fill_visit(db: Session, visit: MaintenanceVisit, car: UserVehicle, body: MaintenanceIn) -> None:
     items, other, done_on = _visit_values(body)
+    _check_past(done_on, car)
     shop = None
     if body.shop_id is not None:
         shop = db.get(Shop, body.shop_id)
@@ -256,7 +276,7 @@ def maintenance_history(vehicle_id: int, user: User = Depends(current_user), db:
     car = _own(db, user, vehicle_id)
     visits = list(db.scalars(select(MaintenanceVisit).where(MaintenanceVisit.user_vehicle_id == car.id)
                              .order_by(MaintenanceVisit.done_on.desc(), MaintenanceVisit.id.desc())))
-    year_ago = maintenance.add_months(date.today(), -12)
+    year_ago = maintenance.add_months(today_algiers(), -12)
     return {"visits": [visit_out(v, db) for v in visits],
             "total": sum(v.price or 0 for v in visits),
             "total_12_months": sum(v.price or 0 for v in visits if v.done_on > year_ago),
@@ -267,7 +287,7 @@ def maintenance_history(vehicle_id: int, user: User = Depends(current_user), db:
 def maintenance_done(vehicle_id: int, body: MaintenanceIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
     """Noter un passage au garage (aujourd'hui par défaut) avec ses opérations, son prix et son kilométrage."""
     car = _own(db, user, vehicle_id)
-    visit = MaintenanceVisit(user_vehicle_id=car.id, done_on=date.today())
+    visit = MaintenanceVisit(user_vehicle_id=car.id, done_on=today_algiers())
     _fill_visit(db, visit, car, body)
     db.add(visit)
     db.commit()
@@ -405,7 +425,7 @@ def vehicle_booklet(vehicle_id: int, prices: bool = True, user: User = Depends(c
     upcoming = [{k: x[k] for k in ("item", "name", "status", "next_km", "next_date", "every_km", "every_months")}
                 for x in maintenance.schedule(db, car) if x["status"] in ("due", "check", "soon", "ok")]
     fills = fuel.summary(db, car)
-    out = {"vehicle": vehicle_out(car), "generated_on": date.today().isoformat(), "prices": prices,
+    out = {"vehicle": vehicle_out(car), "generated_on": today_algiers().isoformat(), "prices": prices,
            "visits": [visit_out(v, db) for v in visits], "papers": docs, "upcoming": upcoming,
            "fuel": {"count": len(fills["fills"]), "average": fills["average"], "last": fills["last"]},
            "recalls": len(recalls.for_car(db, car))}
@@ -431,8 +451,9 @@ def contacted_shops(request: Request, user: User = Depends(current_user), db: Se
     magasins qui ont répondu « disponible » à ses demandes. Pour relier un passage du carnet à un magasin."""
     since = datetime.now(timezone.utc) - timedelta(days=180)
     last: dict[int, datetime] = {}
+    me = client_key(client_hash(request))
     rows = list(db.execute(select(ContactEvent.shop_id, ContactEvent.created_at)
-                           .where(ContactEvent.client_hash == client_hash(request), ContactEvent.created_at >= since)))
+                           .where(ContactEvent.client_hash.endswith(me), ContactEvent.created_at >= since)))
     rows += [r for r in db.execute(select(RequestResponse.shop_id, RequestResponse.responded_at)
                                    .join(PartRequest, PartRequest.id == RequestResponse.request_id)
                                    .where(PartRequest.user_id == user.id, RequestResponse.available.is_(True)))
@@ -457,7 +478,7 @@ class PaperIn(BaseModel):
 
 
 def _fill_paper(doc: VehicleDocument, body: PaperIn) -> None:
-    today = date.today()
+    today = today_algiers()
     if body.done_on and body.done_on > today:
         raise HTTPException(422, "La date où il a été fait ne peut pas être dans le futur")
     if body.done_on and body.valid_until <= body.done_on:
@@ -602,9 +623,10 @@ class FuelIn(BaseModel):
 
 
 def _fill_fuel(db: Session, f: FuelFill, car: UserVehicle, body: FuelIn) -> None:
-    done_on = body.done_on or date.today()
-    if done_on > date.today():
-        raise HTTPException(422, "La date ne peut pas être dans le futur")
+    done_on = body.done_on or today_algiers()
+    _check_past(done_on, car)
+    if body.price is not None and not fuel.LITER_PRICE[0] <= body.price / body.liters <= fuel.LITER_PRICE[1]:
+        raise HTTPException(422, "Prix du plein impossible pour ce nombre de litres : vérifiez les deux")
     err = fuel.check_order(db, car, done_on, body.km, exclude_id=f.id)
     if err:
         raise HTTPException(422, err)

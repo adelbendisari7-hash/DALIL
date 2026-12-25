@@ -10,13 +10,14 @@ from sqlalchemy.orm import Session
 from ..config import get_settings
 from ..db import SessionLocal, get_db
 from ..models import (
-    Brand, Commune, DiagnosisSession, DtcCode, DtcPart, Model, PartCategory, PartReference, Product, User, UserVehicle,
+    Brand, Commune, DiagnosisSession, DtcCode, DtcPart, Model, PartCategory, PartReference, Product, Shop, User, UserVehicle,
     VehicleRequest, VehicleVariant, Wilaya,
 )
 from ..schemas import AnswersRequest, DiagnosisRequest, VehicleRequestIn
 from ..security import client_hash, current_user_optional, diagnosis_limiter, feedback_limiter
 from ..services.catalog import search_categories
 from ..services.geo import wilaya_out
+from ..services.recommendation import RECOMMENDABLE_STATUSES
 from .mechanic import owned_job
 from ..services.diagnosis.llm import get_llm
 from ..services.diagnosis.pipeline import DiagnosisInput, run_diagnosis
@@ -140,7 +141,8 @@ def references(ref: str = Query(..., min_length=3, max_length=60), db: Session =
             v = db.get(VehicleVariant, r.variant_id)
             out.append({"oem_ref": r.oem_ref, "category_id": r.category_id, "variant_id": r.variant_id,
                         "vehicle": f"{v.model.brand.name} {v.model.name} {v.engine}", "level": 2, "source": r.source})
-    for p in db.scalars(select(Product).where(Product.oem_ref.is_not(None))):
+    for p in db.scalars(select(Product).join(Shop, Shop.id == Product.shop_id)
+                        .where(Product.oem_ref.is_not(None), Shop.status.in_(RECOMMENDABLE_STATUSES))):
         if key in p.oem_ref.replace(" ", "").replace("-", "").upper():
             out.append({"oem_ref": p.oem_ref, "category_id": p.category_id, "shop_id": p.shop_id, "title": p.title,
                         "level": 3, "source": "catalogue magasin"})
@@ -263,4 +265,7 @@ def diagnosis_answers(session_id: int, body: AnswersRequest, background: Backgro
 def diagnosis_get(session_id: int, db: Session = Depends(get_db), token: str | None = Query(None, max_length=64),
                   user: User | None = Depends(current_user_optional)):
     sess = _own_session(db, session_id, token, user)
-    return {"session_id": sess.id, "input_text": sess.input_text, "variant_id": sess.variant_id, **(sess.result_json or {})}
+    if not sess.access_token:   # diagnostic d'avant les jetons : il en faut un pour le lien « envoyer à mon mécanicien »
+        sess.access_token = secrets.token_urlsafe(24)
+        db.commit()
+    return {"session_id": sess.id, "access_token": sess.access_token, "input_text": sess.input_text, "variant_id": sess.variant_id, **(sess.result_json or {})}

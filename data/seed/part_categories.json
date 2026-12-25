@@ -7,6 +7,7 @@
       {"slug": "plaquettes-arriere", "name_fr": "Plaquettes de frein arrière", "pilot": true, "synonyms": ["plaquettes arriere", "plaquettes", "plaquette arriere"]},
       {"slug": "disques-frein", "name_fr": "Disques de frein", "pilot": true, "synonyms": ["disque", "disques", "disque de frein", "disques voilés"]},
       {"slug": "machoires-frein", "name_fr": "Mâchoires et tambours de frein", "synonyms": ["machoires", "tambour", "tambours", "segments de frein"]},
+      {"slug": "frein-a-main", "name_fr": "Frein à main (câble et mécanisme)", "synonyms": ["frein a main", "frein à main", "cable de frein a main", "frein de stationnement", "frein de parking"]},
       {"slug": "etrier-frein", "name_fr": "Étrier de frein", "synonyms": ["etrier", "étrier", "piston de frein"]},
       {"slug": "flexible-frein", "name_fr": "Flexible de frein", "synonyms": ["flexible", "durite de frein"]},
       {"slug": "maitre-cylindre", "name_fr": "Maître-cylindre de frein", "synonyms": ["maitre cylindre", "maître cylindre"]},
@@ -36,7 +37,9 @@
       {"slug": "durite-refroidissement", "name_fr": "Durite de refroidissement", "synonyms": ["durite", "durites", "tuyau d'eau"]},
       {"slug": "ventilateur-radiateur", "name_fr": "Motoventilateur", "synonyms": ["ventilateur", "ventilo", "moto ventilateur"]},
       {"slug": "sonde-temperature", "name_fr": "Sonde de température d'eau", "synonyms": ["sonde temperature", "capteur temperature", "thermocontact"]},
-      {"slug": "vase-expansion", "name_fr": "Vase d'expansion", "synonyms": ["bocal", "vase d'expansion", "bouchon de radiateur"]}
+      {"slug": "vase-expansion", "name_fr": "Vase d'expansion", "synonyms": ["bocal", "vase d'expansion", "bouchon de radiateur"]},
+      {"slug": "radiateur-chauffage", "name_fr": "Radiateur de chauffage", "synonyms": ["radiateur de chauffage", "radiateur chauffage", "aerotherme", "aérotherme"]},
+      {"slug": "robinet-chauffage", "name_fr": "Robinet (vanne) de chauffage", "synonyms": ["robinet de chauffage", "vanne de chauffage", "electrovanne de chauffage"]}
     ]},
     {"slug": "suspension", "name_fr": "Suspension", "name_ar": "التعليق", "synonyms": ["suspension"], "children": [
       {"slug": "amortisseurs", "name_fr": "Amortisseurs", "pilot": true, "synonyms": ["amortisseur", "amorto", "amortos"]},
@@ -47,6 +50,7 @@
     {"slug": "train-roulant", "name_fr": "Train roulant et transmission aux roues", "synonyms": ["train avant", "train arriere"], "children": [
       {"slug": "roulements-roue", "name_fr": "Roulements de roue", "pilot": true, "synonyms": ["roulement", "roulements", "roulement de roue", "moyeu"]},
       {"slug": "pneus", "name_fr": "Pneus", "synonyms": ["pneu", "pneus", "crevaison", "gomme"]},
+      {"slug": "equilibrage", "name_fr": "Équilibrage des roues (masses)", "synonyms": ["equilibrage", "équilibrage", "masse d'equilibrage", "plomb de roue"]},
       {"slug": "valves-tpms", "name_fr": "Valves et capteurs de pression des pneus", "synonyms": ["valve", "capteur de pression pneu", "tpms", "capteur tpms"]},
       {"slug": "cardans", "name_fr": "Cardans et soufflets", "synonyms": ["cardan", "soufflet", "soufflet de cardan", "transmission"]},
       {"slug": "triangles", "name_fr": "Triangles de suspension", "synonyms": ["triangle", "bras de suspension"]},
@@ -61,7 +65,8 @@
     ]},
     {"slug": "transmission", "name_fr": "Embrayage et boîte", "name_ar": "ناقل الحركة", "synonyms": ["embrayage", "boite"], "children": [
       {"slug": "kit-embrayage", "name_fr": "Kit d'embrayage", "pilot": true, "synonyms": ["embrayage", "kit embrayage", "disque d'embrayage", "butée d'embrayage", "mécanisme d'embrayage"]},
-      {"slug": "cable-embrayage", "name_fr": "Câble ou commande d'embrayage", "synonyms": ["cable embrayage", "câble d'embrayage", "emetteur embrayage", "recepteur embrayage"]},
+      {"slug": "cable-embrayage", "name_fr": "Câble ou commande d'embrayage", "synonyms": ["cable embrayage", "câble d'embrayage"]},
+      {"slug": "emetteur-embrayage", "name_fr": "Émetteur et récepteur d'embrayage", "synonyms": ["emetteur embrayage", "émetteur d'embrayage", "recepteur embrayage", "récepteur d'embrayage", "maitre cylindre d'embrayage"]},
       {"slug": "volant-moteur", "name_fr": "Volant moteur", "synonyms": ["volant bimasse", "bimasse"]},
       {"slug": "boite-vitesses", "name_fr": "Boîte de vitesses", "synonyms": ["boite de vitesse", "boîte", "bv", "boite auto"]}
     ]},
@@ -86,6 +91,7 @@
     {"slug": "alimentation", "name_fr": "Alimentation carburant et air", "synonyms": ["injection", "carburant"], "children": [
       {"slug": "injecteurs", "name_fr": "Injecteurs", "synonyms": ["injecteur", "injecteurs"]},
       {"slug": "pompe-carburant", "name_fr": "Pompe à carburant", "synonyms": ["pompe a essence", "pompe à gasoil", "pompe de gavage", "pompe haute pression", "pompe carburant"]},
+      {"slug": "durite-carburant", "name_fr": "Durite de carburant", "synonyms": ["durite de carburant", "durite d'essence", "durite de gasoil", "tuyau d'essence", "tuyau de gasoil"]},
       {"slug": "regulateur-pression", "name_fr": "Régulateur de pression carburant", "synonyms": ["régulateur de pression", "regulateur pression"]},
       {"slug": "turbocompresseur", "name_fr": "Turbocompresseur", "synonyms": ["turbo"]}
     ]},
@@ -93,10 +99,13 @@
       {"slug": "joint-culasse", "name_fr": "Joint de culasse", "synonyms": ["joint de culasse", "culasse"]},
       {"slug": "joint-cache-culbuteurs", "name_fr": "Joint de cache-culbuteurs", "synonyms": ["joint cache culbuteur", "joint de couvre culasse", "cache culbuteur"]},
       {"slug": "support-moteur", "name_fr": "Supports moteur", "synonyms": ["support moteur", "silentbloc moteur", "tampon moteur"]},
-      {"slug": "huile-moteur", "name_fr": "Huile moteur", "synonyms": ["huile", "vidange", "lubrifiant"]}
+      {"slug": "huile-moteur", "name_fr": "Huile moteur", "synonyms": ["huile", "vidange", "lubrifiant"]},
+      {"slug": "segments", "name_fr": "Segments de piston", "synonyms": ["segments de piston", "segmentation", "segment de piston"]},
+      {"slug": "joints-queue-soupape", "name_fr": "Joints de queue de soupape", "synonyms": ["joint de queue de soupape", "joints de queue de soupape", "joints de soupape"]}
     ]},
     {"slug": "echappement", "name_fr": "Échappement", "name_ar": "العادم", "synonyms": ["echappement", "pot"], "children": [
-      {"slug": "catalyseur", "name_fr": "Catalyseur et filtre à particules", "synonyms": ["catalyseur", "pot catalytique", "fap", "filtre à particules"]},
+      {"slug": "catalyseur", "name_fr": "Catalyseur", "synonyms": ["catalyseur", "pot catalytique"]},
+      {"slug": "filtre-particules", "name_fr": "Filtre à particules (FAP)", "synonyms": ["fap", "filtre à particules", "filtre a particules", "dpf"]},
       {"slug": "silencieux", "name_fr": "Silencieux et ligne d'échappement", "synonyms": ["silencieux", "pot d'échappement", "pot", "ligne d'échappement"]}
     ]},
     {"slug": "climatisation", "name_fr": "Climatisation", "name_ar": "التكييف", "synonyms": ["clim", "climatisation"], "children": [

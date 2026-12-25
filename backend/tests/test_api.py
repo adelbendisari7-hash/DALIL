@@ -160,8 +160,9 @@ def test_contact_et_retour_modifient_le_score(client, db):
     after = {s["id"]: s for s in client.get(f"{API}/shops/recommend", params={"category_id": cid, "variant_id": vid}).json()}
     assert after[target["id"]]["score"] > target["score"]
     db.expire_all()
+    # La famille n'est ajoutée au magasin qu'après trois clients différents (tests/test_corrections_audit.py)
     sc = db.get(ShopCategory, (target["id"], cid))
-    assert sc is not None and sc.source in ("observed", "terrain", "declared")
+    assert sc is None or sc.source in ("observed", "terrain", "declared")
 
 
 # --- Connexion et rôles ---------------------------------------------------

@@ -16,6 +16,7 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from ..security import client_key
 from ..models import (ContactEvent, MaintenanceVisit, PartHold, PartRequest, RequestResponse, ShopRating, User,
                       UserVehicle)
 
@@ -54,10 +55,10 @@ def _day(d: datetime) -> str:
 def had_contact(db: Session, shop_id: int, user: User, client_hash: str | None) -> bool:
     """Le client a-t-il vraiment eu affaire à ce magasin ?"""
     since = datetime.now(timezone.utc) - CONTACT_WINDOW
-    if client_hash and db.scalar(select(ContactEvent.id).where(
-            ContactEvent.shop_id == shop_id, ContactEvent.client_hash == client_hash,
-            ContactEvent.created_at >= since).limit(1)):
-        return True
+    if client_hash:   # même appareil : son adresse a pu changer, et d'autres clients peuvent avoir la même
+        seen = db.scalars(select(ContactEvent.client_hash).where(ContactEvent.shop_id == shop_id, ContactEvent.created_at >= since))
+        if client_key(client_hash) in {client_key(h) for h in seen if h}:
+            return True
     if db.scalar(select(RequestResponse.shop_id).join(PartRequest, PartRequest.id == RequestResponse.request_id).where(
             RequestResponse.shop_id == shop_id, PartRequest.user_id == user.id,
             RequestResponse.responded_at.is_not(None)).limit(1)):

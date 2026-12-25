@@ -1,7 +1,7 @@
 """Deuxième avis d'un mécanicien sur un diagnostic (05/12/2026).
 
 Le client (avec un compte) envoie un diagnostic qu'il a fait. Les mécaniciens de sa wilaya le voient, sans rien savoir
-de lui : le texte (numéros et e-mails masqués), la voiture, les codes, les voyants, le bruit et les causes proposées
+de lui (seulement ceux dont le garage est vérifié par l'équipe : se déclarer mécanicien ne suffit pas) : le texte (numéros et e-mails masqués), la voiture, les codes, les voyants, le bruit et les causes proposées
 par DALIL. Une demande restée sans réponse 24 h s'ouvre aux mécaniciens de toutes les wilayas. Le premier qui répond :
 - confirme la première cause ;
 - ou nomme une autre cause proposée, ou une autre pièce du référentiel ;
@@ -17,7 +17,7 @@ from fastapi import HTTPException
 from sqlalchemy import or_, select, update
 from sqlalchemy.orm import Session
 
-from ..models import Commune, DiagnosisSession, Fault, PartCategory, SecondOpinion, User, VehicleVariant
+from ..models import Commune, DiagnosisSession, Fault, PartCategory, SecondOpinion, Shop, ShopMember, User, VehicleVariant
 from .recommendation import RECOMMENDABLE_STATUSES
 
 MAX_OPEN = 3             # demandes sans réponse en même temps, par client
@@ -63,16 +63,20 @@ def request(db: Session, sess: DiagnosisSession, user: User, question: str | Non
 
 
 def mechanics_to_notify(db: Session, op: SecondOpinion) -> list[int]:
-    q = select(User.id).where(User.role == "mechanic", User.id != op.user_id)
+    """Mécaniciens de la wilaya dont le garage est vérifié (les seuls à pouvoir répondre, voir `verified_mechanic`)."""
+    garage = (Shop.shop_type == "garage") & Shop.status.in_(RECOMMENDABLE_STATUSES)
+    owners = select(Shop.owner_user_id).where(garage, Shop.owner_user_id.is_not(None))
+    staff = select(ShopMember.user_id).join(Shop, Shop.id == ShopMember.shop_id).where(garage, ShopMember.status == "active")
+    q = select(User.id).where(User.role == "mechanic", User.id != op.user_id, or_(User.id.in_(owners), User.id.in_(staff)))
     if op.wilaya_code:
         q = q.join(Commune, Commune.id == User.commune_id).where(Commune.wilaya_code == op.wilaya_code)
     return list(db.scalars(q.limit(200)))
 
 
 def _garage(db: Session, mechanic_id: int | None) -> dict | None:
-    from ..routers.mechanic import garage_of
-    g = garage_of(db, mechanic_id) if mechanic_id else None
-    return {"id": g.id, "name": g.name} if g and g.status in RECOMMENDABLE_STATUSES else None
+    from ..routers.mechanic import verified_garage
+    g = verified_garage(db, mechanic_id) if mechanic_id else None
+    return {"id": g.id, "name": g.name} if g else None
 
 
 def client_out(db: Session, op: SecondOpinion) -> dict:

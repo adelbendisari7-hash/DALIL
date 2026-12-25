@@ -22,14 +22,14 @@ def _cat(db, slug):
 def test_retours_deviennent_des_exemples(client, db, tmp_path, monkeypatch):
     oui = _diag(client, "ça grince fort quand je freine depuis une semaine")
     first = oui["causes"][0]
-    assert client.post(f"{API}/feedback", json={"session_id": oui["session_id"], "diagnosis_correct": True,
+    assert client.post(f"{API}/feedback", json={"session_id": oui["session_id"], "session_token": oui["access_token"], "diagnosis_correct": True,
                                                  "category_id": first["part"]["category_id"]}).status_code == 201
     non = _diag(client, "la voiture ne démarre pas le matin, elle tousse puis s'arrête")
     assert client.post(f"{API}/feedback", json={
-        "session_id": non["session_id"], "diagnosis_correct": False, "category_id": _cat(db, "batterie"),
+        "session_id": non["session_id"], "session_token": non["access_token"], "diagnosis_correct": False, "category_id": _cat(db, "batterie"),
         "comment": "Le mécanicien a changé la batterie, appelez-moi au 0550 12 34 56 ou ali@exemple.dz"}).status_code == 201
     inconnu = _diag(client, "bruit bizarre à l'arrière sur les bosses")
-    client.post(f"{API}/feedback", json={"session_id": inconnu["session_id"], "diagnosis_correct": False})
+    client.post(f"{API}/feedback", json={"session_id": inconnu["session_id"], "session_token": inconnu["access_token"], "diagnosis_correct": False})
 
     rows, stats = export_retours.export(db)
     by_id = {r["id"]: r for r in rows}

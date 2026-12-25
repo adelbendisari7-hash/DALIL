@@ -14,7 +14,7 @@ from ..models import SecondOpinion, User
 from ..security import current_user, feedback_limiter
 from ..services import push
 from ..services import second_opinion as so
-from .mechanic import mechanic
+from .mechanic import verified_mechanic
 from .public import _own_session
 
 router = APIRouter()
@@ -81,7 +81,7 @@ def opinion_cancel(session_id: int, db: Session = Depends(get_db), user: User = 
 
 @router.get("/mechanic/opinions")
 def opinions_list(status: str = Query("open", pattern="^(open|answered)$"), db: Session = Depends(get_db),
-                  user: User = Depends(mechanic)):
+                  user: User = Depends(verified_mechanic)):
     """Mécanicien : demandes d'avis à prendre (sa wilaya d'abord) ou celles auxquelles il a répondu."""
     if status == "open":
         rows = db.scalars(so.visible_query(db, user).limit(100))
@@ -92,7 +92,7 @@ def opinions_list(status: str = Query("open", pattern="^(open|answered)$"), db: 
 
 
 @router.post("/mechanic/opinions/{opinion_id}/answer")
-def opinion_answer(opinion_id: int, body: AnswerIn, db: Session = Depends(get_db), user: User = Depends(mechanic)):
+def opinion_answer(opinion_id: int, body: AnswerIn, db: Session = Depends(get_db), user: User = Depends(verified_mechanic)):
     op = db.get(SecondOpinion, opinion_id)
     visible = op is not None and op.status == "open" and op.id in set(db.scalars(
         so.visible_query(db, user).with_only_columns(SecondOpinion.id)))
