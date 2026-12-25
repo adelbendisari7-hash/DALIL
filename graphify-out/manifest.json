@@ -516,9 +516,9 @@
     "semantic_hash": "03263e7873691ddebc97b6f9d7c278ad"
   },
   "CLAUDE.md": {
-    "mtime": 1798156629.472126,
-    "seen": 1798158392.5869775,
-    "ast_hash": "9cdc9381065216b0b5187fb21b1e1e49",
+    "mtime": 1798162611.7823439,
+    "seen": 1798162744.999765,
+    "ast_hash": "cfe7786026fa90f5b5903b1f8b474f27",
     "semantic_hash": ""
   },
   "README.md": {
@@ -534,10 +534,10 @@
     "semantic_hash": "a92efc7ea3ae4204468dc927d67fb579"
   },
   "data/SOURCES.md": {
-    "mtime": 1796424362.0102038,
-    "seen": 1796426213.5617793,
-    "ast_hash": "951d10d9956abaeb8ad09f994761590b",
-    "semantic_hash": "951d10d9956abaeb8ad09f994761590b"
+    "mtime": 1798162611.773607,
+    "seen": 1798162744.999765,
+    "ast_hash": "335224619a269f77bdd45527453de5a0",
+    "semantic_hash": ""
   },
   "data/pipeline/requirements-translate.txt": {
     "mtime": 1794658978.993051,
@@ -600,10 +600,10 @@
     "semantic_hash": "83d19da56998b787f993829d2639c536"
   },
   "ml/README.md": {
-    "mtime": 1796315398.5978427,
-    "seen": 1796422475.2936957,
-    "ast_hash": "5c14b22698a6a06e2a9982abb0997952",
-    "semantic_hash": "5c14b22698a6a06e2a9982abb0997952"
+    "mtime": 1798162638.8814132,
+    "seen": 1798162744.999765,
+    "ast_hash": "eb4c70e8bcc8dd325a6b2bb1d5fc0d20",
+    "semantic_hash": ""
   },
   "backend/tests/test_models.py": {
     "mtime": 1794781751.7036386,
@@ -630,10 +630,10 @@
     "semantic_hash": "2cce4676e61c82c45ce8b1bc858f5ac7"
   },
   "ml/kaggle/make_notebooks.py": {
-    "mtime": 1796359975.9452016,
-    "seen": 1796422475.2936957,
-    "ast_hash": "eed19e7a9307ae1534f196b1d0f42123",
-    "semantic_hash": "eed19e7a9307ae1534f196b1d0f42123"
+    "mtime": 1798162119.5215218,
+    "seen": 1798162744.999765,
+    "ast_hash": "4adc2c785362da1072df9281fac33448",
+    "semantic_hash": ""
   },
   "ml/results/20261114-1233-premier-banc.json": {
     "mtime": 1794659626.5154972,
@@ -672,10 +672,10 @@
     "semantic_hash": "9bc14a7d40432fea8d9882b666bf1f98"
   },
   "ml/kaggle/README.md": {
-    "mtime": 1795751142.984592,
-    "seen": 1796422475.2936957,
-    "ast_hash": "52d72ed6af2d971e117694ce320d6ed8",
-    "semantic_hash": "52d72ed6af2d971e117694ce320d6ed8"
+    "mtime": 1798162611.7823439,
+    "seen": 1798162744.999765,
+    "ast_hash": "1a1f0785e71fc83e55ff04b47c679036",
+    "semantic_hash": ""
   },
   "ml/results/20261114-1233-premier-banc.md": {
     "mtime": 1794659626.5154972,
@@ -720,10 +720,10 @@
     "semantic_hash": "a909050b02722ca5f7fb253bc8d52bca"
   },
   "ml/kaggle/kaggle_run.py": {
-    "mtime": 1796359976.0293677,
-    "seen": 1796422475.2936957,
-    "ast_hash": "cd2afb8cf089aa783f55f57e081e44ec",
-    "semantic_hash": "cd2afb8cf089aa783f55f57e081e44ec"
+    "mtime": 1798162540.5955584,
+    "seen": 1798162744.999765,
+    "ast_hash": "495edc7993ae806e1206fa6852afab80",
+    "semantic_hash": ""
   },
   "ml/results/20261114-1401-A-vs-B-enfr.json": {
     "mtime": 1794664973.9507384,
@@ -864,9 +864,9 @@
     "semantic_hash": "60501d0ef00fe678e7fdd1b3fa59e129"
   },
   "docs/SUIVI.md": {
-    "mtime": 1798156629.472126,
-    "seen": 1798158392.5869775,
-    "ast_hash": "08a62f846347d2c720770a2872cdffd3",
+    "mtime": 1798162729.6661992,
+    "seen": 1798162744.999765,
+    "ast_hash": "844943b1391097444158c562ba4acd62",
     "semantic_hash": ""
   },
   "ml/results/20261115-2244-lora-q8.md": {
@@ -1572,10 +1572,10 @@
     "semantic_hash": "1014df961b2cc5b9b8a60651632981ae"
   },
   "data/pipeline/sources/techniconnexion.py": {
-    "mtime": 1795739028.2644742,
-    "seen": 1796422475.2936957,
-    "ast_hash": "9d5898cbaa5e94241f2efa87c44e4819",
-    "semantic_hash": "9d5898cbaa5e94241f2efa87c44e4819"
+    "mtime": 1798160286.0556426,
+    "seen": 1798162744.999765,
+    "ast_hash": "831cc561f2ef5f0e13d4a2ad48ae3972",
+    "semantic_hash": ""
   },
   "data/pipeline/tests/test_techniconnexion.py": {
     "mtime": 1795738986.9710763,
@@ -2952,9 +2952,9 @@
     "semantic_hash": ""
   },
   "docs/memoire/01-cahier-des-charges-allege.md": {
-    "mtime": 1798156610.8330371,
-    "seen": 1798158392.5869775,
-    "ast_hash": "e94de69627085a2990c5908a20cb6677",
+    "mtime": 1798162729.453788,
+    "seen": 1798162744.999765,
+    "ast_hash": "3753620fad7525b68c1d47bc7e8c0b2e",
     "semantic_hash": ""
   },
   "docs/memoire/02-diagrammes-cas-d-utilisation.md": {
@@ -3333,6 +3333,66 @@
     "mtime": 1798154200.8579779,
     "seen": 1798158392.5869775,
     "ast_hash": "5755244932181dec62dc03fb5b1701b3",
+    "semantic_hash": ""
+  },
+  "backend/tests/test_professeur_eleve.py": {
+    "mtime": 1798162639.2974682,
+    "seen": 1798162744.999765,
+    "ast_hash": "bef6c926d128077078a69117e2ce835d",
+    "semantic_hash": ""
+  },
+  "ml/evaluer_eleve.py": {
+    "mtime": 1798162306.483647,
+    "seen": 1798162744.999765,
+    "ast_hash": "92e6b445609dbf96e057c4d7731a16c8",
+    "semantic_hash": ""
+  },
+  "ml/evaluer_professeur.py": {
+    "mtime": 1798161078.010395,
+    "seen": 1798162744.999765,
+    "ast_hash": "eb46bf3be7d6d5600ca15675f0600126",
+    "semantic_hash": ""
+  },
+  "ml/kaggle/eleve.py": {
+    "mtime": 1798162272.7698798,
+    "seen": 1798162744.999765,
+    "ast_hash": "8be0bfe90c778eee67e4ffb08a9a3408",
+    "semantic_hash": ""
+  },
+  "ml/kaggle/professeur.py": {
+    "mtime": 1798161914.8004713,
+    "seen": 1798162744.999765,
+    "ast_hash": "1aeb97f93c8507cac2ba345754d0d2f9",
+    "semantic_hash": ""
+  },
+  "ml/kaggle/professeur_tpu.py": {
+    "mtime": 1798161819.7866676,
+    "seen": 1798162744.999765,
+    "ast_hash": "2c3cc6dc8855444ee18e03f0dbb005c8",
+    "semantic_hash": ""
+  },
+  "ml/preparer_anglais.py": {
+    "mtime": 1798161764.3745391,
+    "seen": 1798162744.999765,
+    "ast_hash": "820dcedd72a53095872b9d79a0ff5da0",
+    "semantic_hash": ""
+  },
+  "ml/preparer_discussions.py": {
+    "mtime": 1798160409.5906484,
+    "seen": 1798162744.999765,
+    "ast_hash": "2f10046f801639a017446445f1383fb9",
+    "semantic_hash": ""
+  },
+  "ml/preparer_eleve.py": {
+    "mtime": 1798162540.5955584,
+    "seen": 1798162744.999765,
+    "ast_hash": "3de0de3dd040f100f3adf7436fa18ab0",
+    "semantic_hash": ""
+  },
+  "ml/preparer_mqa.py": {
+    "mtime": 1798162524.6142597,
+    "seen": 1798162744.999765,
+    "ast_hash": "94974aa39f8116af46faf90b881d7287",
     "semantic_hash": ""
   },
   "frontend/package-lock.json": {

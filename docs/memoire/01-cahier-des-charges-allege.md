@@ -126,7 +126,7 @@ Mots de passe chiffrés (scrypt), double authentification obligatoire pour l'adm
 | Inscription d'un magasin en moins de 3 min, produit en moins de 30 s | Parcours prévu pour ; à chronométrer sur le terrain |
 | Textes de l'interface dans des fichiers de traduction | Français et arabe |
 | Traçabilité de l'IA | Chaque diagnostic garde la version du modèle, les passages utilisés et le résultat |
-| Qualité | 549 tests de l'API, 17 fichiers de scénarios de bout en bout, intégration continue |
+| Qualité | 556 tests de l'API, 17 fichiers de scénarios de bout en bout, intégration continue |
 
 ## 9. Ce qui reste à faire
 

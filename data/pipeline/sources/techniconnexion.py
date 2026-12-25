@@ -210,13 +210,16 @@ def _vehicle(t: dict) -> dict:
             "engine": t.get("engine_code") or t.get("displacement") or None, "dalil_brand": None, "dalil_model": None}
 
 
-def _read_posts(path: Path) -> dict[int, list[dict]]:
+def _read_posts(path: Path, part: int = 0, parts: int = 1) -> dict[int, list[dict]]:
+    """Messages par discussion. `part`/`parts` : ne lire qu'un morceau (la relecture du HTML est lente)."""
     posts: dict[int, list[dict]] = defaultdict(list)
     with path.open(encoding="utf-8") as f:
         for line in f:
             if not line.strip():
                 continue
             p = json.loads(line)
+            if p["topic_id"] % parts != part:
+                continue
             posts[p["topic_id"]].append({
                 "i": p.get("post_index") or 0, "author": p.get("author") or "",
                 "rank": _plain(p.get("author_rank") or ""),

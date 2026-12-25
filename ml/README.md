@@ -360,3 +360,35 @@ par le défaut de chargement du reclassement au démarrage. Les 6 fiches ne font
 10 fiches du 26/11 : un cas gagné sur l'audit d'Oran (« ri7a ta3 l'essence », qui n'était pas reconnu), un cas gagné
 en top-1 et un perdu en top-3 sur le contrôle L'Argus (pompe à carburant, ctl035), rien d'autre ne bouge. Fiches
 gardées : elles sont nécessaires aux voyants ABS, airbag, pneus, ESP et FAP.
+
+## Professeur et élève : nouveau modèle français (25/12/2026, en cours)
+
+**Pourquoi.** Le classifieur en service a appris de 892 cas vérifiés à la main ; 31 des 81 pièces n'en ont aucun. Les deux
+forums contiennent pourtant 83 204 discussions utilisables, où la cause est souvent écrite plus loin que la question : dans
+le retour de l'auteur. Lire tout cela à la main est impossible ; un grand modèle ouvert le fait.
+
+**Méthode.**
+1. `ml/preparer_discussions.py` : discussions entières et anonymisées, rangées par utilité (cas vérifiés, auteur qui annonce
+   une solution, auteur qui revient, réponses seules). Les 363 cas des jeux privés sont exclus et 546 discussions sont mises
+   de côté pour un contrôle final, jamais entraînées. Compléments : `ml/preparer_mqa.py` (3 083 discussions de L'Argus
+   absentes de notre base) et `ml/preparer_anglais.py` (16 427 cas anglais citant une pièce de la liste, pièces rares d'abord).
+2. Le **professeur** (`ml/kaggle/professeur.py`, carnets 07) lit chaque discussion et rend : la preuve recopiée, l'état
+   (confirmée, probable, inconnue, hors sujet), la pièce prise dans la liste, les autres pièces à vérifier, et les symptômes
+   résumés comme un conducteur les dirait, sans nommer la cause.
+3. `ml/preparer_eleve.py` : jeu d'entraînement (question d'origine et résumé, réponse souple, poids selon la confiance).
+4. L'**élève** (`ml/kaggle/eleve.py`, carnet 08) : CamemBERT v2 (après lecture libre des forums) et CamemBERTa v2, exportés
+   pour l'application (ONNX), comparés seuls et mélangés au classifieur actuel par `ml/evaluer_eleve.py`.
+
+**Mesure du professeur** (`ml/evaluer_professeur.py`), sur 300 cas vérifiés à la main qu'il ne connaît pas :
+
+| Professeur | Pannes dites confirmées | Bonne pièce parmi elles | Vitesse (2 T4) |
+| --- | ---: | ---: | ---: |
+| Gemma 4 26B-A4B, 4 bits, première consigne | 282 sur 300 | 90,4 % | 0,77 discussion/s |
+| Gemma 4 26B-A4B, 4 bits, consigne précisée (en production) | 283 sur 300 | 92,6 % | 0,57 (résumé des symptômes en plus) |
+| Qwen4-35B-A3B, 4 bits | non mesuré, essai arrêté | - | 0,20 discussion/s |
+
+Les écarts relus viennent pour partie du corrigé, écrit avant l'ajout de pièces comme la durite de carburant, et pour partie
+du rangement (joint d'injecteur, poulie d'alternateur, faux contact sur un capteur) : la consigne a été précisée ensuite.
+
+**Point de départ à battre** (`ml/evaluer_eleve.py`, classifieur seul, sans recherche ni règles) : 359 vrais cas jamais
+appris, bonne pièce en premier 40,9 % (intervalle à 95 % : 36 à 46), dans les trois premières 65,2 %.

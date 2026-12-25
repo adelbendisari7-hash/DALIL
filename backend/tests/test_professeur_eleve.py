@@ -1,0 +1,101 @@
+"""Scripts du nouveau modèle français : consigne du professeur, anonymisation, fusion des avis, jeu de l'élève."""
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+for d in ("ml", "ml/kaggle", "data"):
+    sys.path.insert(0, str(ROOT / d))
+
+import evaluer_eleve as E  # noqa: E402
+import preparer_anglais as A  # noqa: E402
+import preparer_discussions as D  # noqa: E402
+import preparer_eleve as P  # noqa: E402
+import professeur as T  # noqa: E402
+
+FAMILLES = json.loads((ROOT / "data" / "seed" / "part_categories.json").read_text(encoding="utf-8"))["families"]
+PIECES = [{"slug": c["slug"], "nom": c["name_fr"]} for f in FAMILLES for c in f["children"]]
+CODES = {p["slug"] for p in PIECES}
+
+
+def avis(piece, etat="confirmee", possibles=()):
+    return {"etat": etat, "piece": piece, "possibles": list(possibles), "symptomes": "Ma voiture broute."}
+
+
+def test_consigne_ne_cite_que_des_pieces_de_la_liste():
+    import re
+    texte = T.consignes(PIECES)
+    assert all(f"{p['slug']} = {p['nom']}" in texte for p in PIECES)
+    regles = texte.split("Règles :")[1].split("Liste des pièces")[0]
+    cites = set(re.findall(r'"([a-z-]+)"', regles)) - {"probable", "autre"}
+    assert cites and cites <= CODES
+    champs = T.schema(PIECES)
+    assert champs["required"] == ["preuve", "etat", "piece", "autre", "possibles", "symptomes"]
+    assert set(champs["properties"]["piece"]["enum"]) == CODES | {"autre", "aucune"}
+
+
+def test_plaques_et_chassis_masques():
+    t = D.masquer("Clio 1234 AB 13, puis AB-123-CD, châssis VF1BB0A0F12345678 ; moteur 1900 TDI 90")
+    assert "1234 AB 13" not in t and "AB-123-CD" not in t and "VF1BB0A0F12345678" not in t
+    assert "1900 TDI 90" in t
+
+
+def test_discussion_garde_le_retour_de_l_auteur():
+    suite = [("RÉPONSE", "x" * 340)] * 40 + [("AUTEUR", "Résolu : c'était l'alternateur.")]
+    t = D.discussion("Clio", "La batterie se vide.", suite)
+    assert len(t) < D.MAX_TOTAL + 300 and "c'était l'alternateur" in t and t.startswith("VÉHICULE : Clio")
+
+
+def test_reponse_souple_et_accord_des_professeurs():
+    c = P.cible("batterie", ["batterie", "alternateur", "demarreur"])
+    assert abs(sum(c.values()) - 1) < 1e-6 and max(c, key=c.get) == "batterie" and c["alternateur"] > c["demarreur"]
+    seul, deux = P.fusionner([avis("batterie")]), P.fusionner([avis("batterie"), avis("batterie", "probable")])
+    assert deux["poids"] > seul["poids"]
+    contraires = P.fusionner([avis("batterie"), avis("alternateur")])
+    assert contraires["cible"] == {"batterie": 0.5, "alternateur": 0.5} and contraires["poids"] < seul["poids"]
+    assert P.fusionner([avis("aucune", "inconnue"), {"etat": "illisible"}]) is None
+
+
+def test_cas_anglais_ranges_par_piece_rare():
+    assert "capteur-abs" in A.pieces_citees("The dealer replaced the left wheel speed sensor and the light went off.")
+    assert "fusibles-cosses" in A.pieces_citees("It turned out to be a corroded ground under the battery tray.")
+    assert {s for s, _ in A.EN_PLUS} <= CODES
+    lignes = [("1", "", "", "The touch screen froze."), ("2", "", "", "New battery fixed it."), ("3", "", "", "The heater core was leaking.")]
+    ordre, premiers = A.par_priorite(lignes)
+    assert [r[0] for r in ordre] == ["3", "2"] and premiers == 1
+
+
+def test_melange_des_classifieurs():
+    m = E.melanger([{"batterie": 0.9, "alternateur": 0.1}, {"batterie": 0.2, "alternateur": 0.8}], [0.5, 0.5])
+    assert abs(sum(m.values()) - 1) < 1e-6 and m["batterie"] > m["alternateur"]
+
+
+def test_le_jeu_de_l_eleve_ignore_les_cas_mis_de_cote(tmp_path, monkeypatch, capsys):
+    """« controle », jeux de test et résumés qui nomment la pièce n'entrent jamais dans l'entraînement."""
+    disc, out = tmp_path / "d", tmp_path / "o"
+    disc.mkdir()
+    ecrire = lambda p, rows: p.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in rows), encoding="utf-8")  # noqa: E731
+    q = ["Ma voiture ne démarre plus le matin quand il gèle", "Le volant vibre très fort quand je freine en descente",
+         "Un voyant rouge reste allumé après le démarrage du moteur"]
+    ecrire(disc / "index.jsonl", [{"n": i, "id": f"f:{i}", "question": t, "controle": i == 1} for i, t in enumerate(q)])
+    ecrire(disc / "index_en.jsonl", [{"n": 1_000_000, "id": "en:0", "vehicule": ""}])
+    ecrire(disc / "a_lire.jsonl", [{"n": i, "t": t} for i, t in enumerate(q)])
+    ecrire(tmp_path / "v.jsonl", [])
+    ecrire(tmp_path / "ex.jsonl", [])
+    ecrire(tmp_path / "e.jsonl", [
+        {"n": 0, **avis("batterie"), "symptomes": "Ma batterie est vide le matin."}, {"n": 1, **avis("disques-frein")},
+        {"n": 2, **avis("alternateur"), "symptomes": "Un voyant rouge reste allumé en roulant."},
+        {"n": 1_000_000, **avis("cardans"), "symptomes": "Ça claque quand je tourne à fond."}])
+    monkeypatch.setattr(P, "DISCUSSIONS", disc)
+    monkeypatch.setattr(P, "OUT", out)
+    monkeypatch.setattr(P, "VERIFIES", tmp_path / "v.jsonl")
+    monkeypatch.setattr(P, "EXEMPLES", tmp_path / "ex.jsonl")
+    monkeypatch.setattr(sys, "argv", ["x", str(tmp_path / "e.jsonl")])
+    P.main()
+    textes = {r["texte"]: r for nom in ("train", "val") for r in P.lire(out / f"{nom}.jsonl")}
+    assert q[0] in textes and q[2] in textes and q[1] not in textes
+    assert "Ma batterie est vide le matin." not in textes
+    assert textes["Ça claque quand je tourne à fond."]["origine"] == "resume_en"
+    assert textes["Ça claque quand je tourne à fond."]["poids"] < textes[q[0]]["poids"]
+    import gzip
+    assert q[1] not in gzip.open(out / "corpus.txt.gz", "rt", encoding="utf-8").read()

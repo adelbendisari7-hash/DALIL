@@ -765,7 +765,67 @@ json.dump({"types": TYPES, "model_id": MODEL_ID, "pooling": "mean_last_hidden_st
 print(json.dumps(res, ensure_ascii=False, indent=1))'''),
 ]
 
+# 25/12/2026 : un grand modèle ouvert lit les discussions entières (ml/kaggle/professeur.py, jeu « dalil-discussions »)
+# Ordre de lecture : cas vérifiés (mesure immédiate) et discussions où l'auteur annonce une solution, cas anglais des pièces
+# rares, discussions où l'auteur revient, reste des cas anglais, puis discussions sans retour de l'auteur
+PLAN = [("a_lire.jsonl", 0, 13605), ("a_lire_en.jsonl", 0, 9590), ("a_lire.jsonl", 13605, 48966),
+        ("a_lire_en.jsonl", 9590, None), ("a_lire.jsonl", 48966, None)]
+
+
+def professeur(juge: str, essais: list[tuple], lot: tuple | None = None, heures: float = 11.2,
+               plan: list[tuple] | None = None) -> list[tuple[str, str]]:
+    return [
+        ("md", f"# DALIL : lecture des discussions par le professeur ({juge})\n\nParamètres Kaggle : **GPU T4 x2**, "
+               "**Internet activé**. Voir `ml/README.md` ; code : `ml/kaggle/professeur.py`."),
+        ("code", (HERE / "professeur.py").read_text(encoding="utf-8")),
+        ("code", f"main({juge!r}, {essais!r}, lot={lot!r}, heures={heures}, plan={plan!r})"),
+    ]
+
+
+def professeur_tpu(essais: list[tuple], **options) -> list[tuple[str, str]]:
+    code = "".join((HERE / f).read_text(encoding="utf-8") + "\n\n" for f in ("professeur.py", "professeur_tpu.py"))
+    args = ", ".join(f"{k}={v!r}" for k, v in options.items())
+    return [("md", "# DALIL : lecture des discussions par le professeur (TPU)\n\nParamètres Kaggle : **TPU v5e-8**, "
+                   "**Internet activé**. Code : `ml/kaggle/professeur.py` et `professeur_tpu.py`."),
+            ("code", code), ("code", f"main_tpu({essais!r}{', ' + args if args else ''})")]
+
+
+def eleve(par_carte: list[list[str]]) -> list[tuple[str, str]]:
+    """Un ou plusieurs entraînements de ml/kaggle/eleve.py à la suite sur chaque carte, les deux cartes en même temps."""
+    return [
+        ("md", "# DALIL : entraînement de l'élève\n\nParamètres Kaggle : **GPU T4 x2**, **Internet activé**. "
+               "Code : `ml/kaggle/eleve.py`."),
+        ("code", '!pip install -q -U "transformers>=4.48" accelerate onnx onnxruntime'),
+        ("code", "%%writefile /kaggle/working/eleve.py\n" + (HERE / "eleve.py").read_text(encoding="utf-8")),
+        ("code", f"""import subprocess, threading
+PAR_CARTE = {par_carte!r}
+
+def carte(k, essais):
+    for i, options in enumerate(essais):
+        with subprocess.Popen(f"CUDA_VISIBLE_DEVICES={{k}} TOKENIZERS_PARALLELISM=true python -u /kaggle/working/eleve.py {{options}}",
+                              shell=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) as p:
+            for ligne in p.stdout:
+                if "it/s" not in ligne and "Warning" not in ligne:
+                    print(f"[{{k}}]", ligne.rstrip(), flush=True)
+        print(f"[{{k}}] fin de l'essai {{i}} : code {{p.returncode}}", flush=True)
+
+fils = [threading.Thread(target=carte, args=(k, e)) for k, e in enumerate(PAR_CARTE)]
+[t.start() for t in fils]; [t.join() for t in fils]"""),
+    ]
+
+
 NOTEBOOKS = {
+    # deux élèves en même temps : l'un lit d'abord les forums (mots masqués), l'autre part du modèle français tel quel
+    "08_eleve": eleve([["--modele almanach/camembertv2-base --nom v2 --adaptation 1 --epoques 5"],
+                       ["--modele almanach/camembertav2-base --nom av2 --epoques 5 --lr 3e-5"]]),
+    "07_professeur_essai_tpu": professeur_tpu([("direct", None, 0, 300), ("reflechi", "low", 0, 300)], heures=2.5),
+    # calibrage : 300 cas déjà vérifiés à la main, avec et sans preuve recopiée
+    "07_professeur_essai_qwen4": professeur("qwen4", [("preuve", 16, True, 0, 300), ("sans", 24, False, 0, 300)], heures=1.5),
+    "07_professeur_essai_gemma4": professeur("gemma4", [("preuve", 16, True, 0, 300), ("sans", 24, False, 0, 300)], heures=1.5),
+    # lecture complète, partagée entre deux carnets (numéros pairs et impairs)
+    "07_professeur_a": professeur("gemma4", [("a", 16, True, 0, None)], lot=(0, 2), plan=PLAN),
+    "07_professeur_b": professeur("gemma4", [("b", 16, True, 0, None)], lot=(1, 2), plan=PLAN),
+    "07_professeur_tpu": professeur_tpu([("complet", None, 0, None)], heures=8.6, plan=PLAN),
     "01_traduction": NB_TRANSLATE,
     "02_encodeur_fr": encoder("fr"),          # variante B sur textes traduits (après le carnet 01)
     "02_encodeur_enfr": encoder("en+fr"),     # variante B par transfert multilingue (sans traduction)

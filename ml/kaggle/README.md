@@ -63,6 +63,20 @@ l'utilisateur, écrits à archiver ; jamais `data/test_prive/`, le script le ref
 
 Résultats et décision : `ml/README.md`, section « Techniconnexion et CamemBERT ».
 
+## Professeur et élève (25/12/2026)
+
+Commandes avec `ml/kaggle/.venv/Scripts/python ml/kaggle/kaggle_run.py` ; `KAGGLE_ACCELERATOR=NvidiaTeslaT4` pour les carnets GPU.
+
+1. `dataset-discussions` : discussions anonymisées et liste des pièces, jeu privé. L'index et le corrigé restent sur le PC.
+2. `push 07_professeur_a` et `push 07_professeur_b` : la lecture, partagée en deux (11,2 h au plus chacun ; ce qui est lu est
+   gardé). Le journal affiche des lignes « TÉMOIN » : les réponses aux 300 cas vérifiés, pour mesurer sans attendre la fin.
+   `07_professeur_tpu` : même lecture avec Qwen3.8-27B sur TPU, si Kaggle en attribue un.
+3. `output 07_professeur_a`, puis `python ml/evaluer_professeur.py ...` et `python ml/preparer_eleve.py ...`.
+4. `dataset-eleve`, `push 08_eleve`, `output 08_eleve` : un dossier ONNX par élève.
+
+Essai du code d'entraînement sur le PC, sans carte graphique : variables `ELEVE_ENTREE`, `ELEVE_SORTIE`, `ELEVE_TMP` et
+option `--essai 16`.
+
 ## Préparer le jeu de données Kaggle « dalil-pipeline »
 
 Sur le portable :

@@ -30,6 +30,10 @@ avec sa licence. `knowledge_chunks.license` est obligatoire en base.
 | RappelConso (`rappelconso`) | `pipeline/sources/rappelconso.py` | Licence Ouverte v2.0 (Etalab) | Collectée, en base | [Fiche](sources/rappelconso.md). Rappels de sécurité en français ; depuis le 28/11/2026, aussi montrés au client pour le modèle de ses voitures (« rappel possible », source citée, lien vers la fiche officielle) |
 | Stack Exchange Mechanics (`stackexchange_mechanics`) | `pipeline/sources/stackexchange.py` | CC BY-SA 4.0 | Collectée, à traduire | [Fiche](sources/stackexchange_mechanics.md). Export du 31/12/2024, antérieur à juin 2025 |
 | CVFFAD, Chine (`cvffad`) | `pipeline/sources/cvffad.py` | CC BY 4.0 | Collectée, à traduire | [Fiche](sources/cvffad.md). **Synthétique** (textes générés, flottes de camions anonymisées) : ne couvre pas les marques chinoises du parc algérien |
+| NHTSA, plaintes 2020 à 2026 (fichiers complets) | `ml/preparer_anglais.py` ← `raw/nhtsa/flat/` | Domaine public (US) | Entraînement de l'élève (25/12/2026) | Seulement les plaintes qui racontent une réparation ou un diagnostic. Le professeur en tire la pièce et réécrit les symptômes en français : textes produits par un modèle, moins comptés, jamais utilisés pour mesurer |
+| MQA, partie largus.fr (Hugging Face `clips/mqa`) | `ml/preparer_mqa.py` → `raw/mqa/largus_absents.jsonl` | CC0 pour le corpus ; textes couverts par l'accord déclaré de L'Argus | Entraînement de l'élève (25/12/2026) | 3 083 discussions absentes de notre base. Les autres forums français du corpus sont exclus (voir plus bas) |
+| Modèle « professeur » Gemma 4 26B-A4B (`unsloth/gemma-4-26B-A4B-it-qat-GGUF`) | `ml/kaggle/professeur.py` | Apache 2.0 | Étiquetage (25/12/2026) | Lit les discussions sur Kaggle (jeu privé, textes anonymisés). Essayés aussi : Qwen4-35B-A3B et Qwen3.8-27B, Apache 2.0 |
+| Modèles « élèves » CamemBERT v2 et CamemBERTa v2 (`almanach/camembertv2-base`, `almanach/camembertav2-base`) | `ml/kaggle/eleve.py` | MIT | En cours (25/12/2026) | Affinés sur nos données ; poids hors git |
 
 Pipeline complet, rejouable : `python data/pipeline/run.py all` (voir `data/processed/report.md`).
 
@@ -61,6 +65,10 @@ Non téléchargés : OtoMobile (Northwestern, accès sur demande, à envoyer par
 - **Reddit** (r/AskAMechanic interdit l'usage pour l'IA).
 - **Google Maps** : aide à la visite seulement, pas de copie en base.
 - **Ouedkniss**, forums (Planète Renault…) : pas de collecte automatique sans accord écrit.
+- **Forums français du corpus MQA, examinés le 25/12/2026** : la licence CC0 du corpus ne vaut pas accord des sites.
+  - Caradisiac / Forum-Auto (14 481 questions) : `robots.txt` refuse l'entraînement de modèles (`ai-train=no`, `tdm-reservation: 1`). Le plus utile des trois : demander un accord écrit, comme pour L'Argus.
+  - L'Internaute (9 113 questions) : mentions légales qui interdisent l'usage pour entraîner une IA.
+  - Auto-Evasion (946 questions) : site injoignable, conditions impossibles à vérifier.
 - **TecDoc** : licence commerciale, après levée de fonds.
 - **Hugging Face, examinés le 03/12/2026** (contenu lu, pas seulement la fiche) :
   - `zhengr/Automotive_Industry_Fault_Data_Set` (Apache-2.0, 1 400 lignes) : textes de réparation **en chinois** au format « extraction de triplets » (pièce, type de panne, symptôme), mêlés de matériel électrique non automobile ; ni étiquette de panne, ni marché proche. Écarté.

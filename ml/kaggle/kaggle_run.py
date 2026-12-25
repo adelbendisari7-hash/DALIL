@@ -39,7 +39,14 @@ CAMEMBERT_INCLUDE = ["data/seed", "data/test", "data/processed/camembert", "data
                      "data/processed/largus_forum.jsonl", "data/processed/techniconnexion.jsonl"]
 ADAPTER_SLUG = "dalil-lora-adapter"
 ADAPTER_DIR = ROOT / "ml" / "artifacts" / "lora_adapter"
+DISCUSSIONS_SLUG = "dalil-discussions"   # discussions anonymisées (ml/preparer_discussions.py), privé
+ELEVE_SLUG = "dalil-eleve"               # jeu d'entraînement de l'élève (ml/preparer_eleve.py)
 NOTEBOOKS = {
+    **{f"07_professeur_{x}": {"slug": f"dalil-07-professeur-{x.replace('_', '-')}", "outputs": ["etiquettes_*.jsonl"],
+                              "base": DISCUSSIONS_SLUG} for x in ("essai_qwen4", "essai_gemma4", "a", "b")},
+    **{f"07_professeur_{x}": {"slug": f"dalil-07-professeur-{x.replace('_', '-')}", "outputs": ["etiquettes_*.jsonl", "vllm.log"],
+                              "base": DISCUSSIONS_SLUG, "tpu": True} for x in ("essai_tpu", "tpu")},
+    "08_eleve": {"slug": "dalil-08-eleve", "outputs": ["*.onnx", "*.json", "*.npz", "*.log"], "base": ELEVE_SLUG},
     "01_traduction": {"slug": "dalil-01-traduction", "outputs": ["dalil_processed.zip"]},
     "02_encodeur_fr": {"slug": "dalil-02-encodeur-fr", "outputs": ["*_onnx.zip"]},
     "02_encodeur_enfr": {"slug": "dalil-02-encodeur-enfr", "outputs": ["*_onnx.zip"]},
@@ -180,6 +187,53 @@ def cmd_dataset_sons() -> None:
     print(kaggle("datasets", "status", f"{user}/{SONS_SLUG}", check=False))
 
 
+def cmd_dataset_discussions() -> None:
+    """Envoie les discussions anonymisées (numéro neutre et texte) et la liste des pièces : jeu privé « dalil-discussions ».
+    L'index (identifiants, corrigés, cas de contrôle) reste sur le PC."""
+    user = username()
+    folder = STAGING.with_name("staging-discussions")
+    if folder.exists():
+        shutil.rmtree(folder, onexc=_force_remove)
+    folder.mkdir(parents=True)
+    for nom in ("a_lire.jsonl", "a_lire_en.jsonl", "a_lire_plus.jsonl"):
+        shutil.copy2(ROOT / "data" / "processed" / "discussions" / nom, folder / nom)
+    familles = json.loads((ROOT / "data" / "seed" / "part_categories.json").read_text(encoding="utf-8"))["families"]
+    pieces = [{"slug": c["slug"], "nom": c["name_fr"], "famille": f["slug"]} for f in familles for c in f["children"]]
+    (folder / "pieces.json").write_text(json.dumps(pieces, ensure_ascii=False), encoding="utf-8")
+    (folder / "dataset-metadata.json").write_text(json.dumps({
+        "title": DISCUSSIONS_SLUG, "id": f"{user}/{DISCUSSIONS_SLUG}", "licenses": [{"name": "other"}],
+        "subtitle": "Discussions de forums anonymisées de DALIL (privé)"}, ensure_ascii=False, indent=2), encoding="utf-8")
+    print([(p.name, round(p.stat().st_size / 1e6, 1)) for p in folder.iterdir()])
+    if DISCUSSIONS_SLUG in kaggle("datasets", "list", "--mine", "-s", DISCUSSIONS_SLUG, check=False):
+        print(kaggle("datasets", "version", "-p", str(folder), "-m", "mise à jour", "-r", "zip"))
+    else:
+        print(kaggle("datasets", "create", "-p", str(folder), "-r", "zip"))   # privé par défaut
+    print(kaggle("datasets", "status", f"{user}/{DISCUSSIONS_SLUG}", check=False))
+
+
+def cmd_dataset_eleve() -> None:
+    """Envoie le jeu d'entraînement de l'élève (ml/preparer_eleve.py) : jeu privé « dalil-eleve »."""
+    user, src = username(), ROOT / "data" / "processed" / "eleve"
+    folder = STAGING.with_name("staging-eleve")
+    if folder.exists():
+        shutil.rmtree(folder, onexc=_force_remove)
+    folder.mkdir(parents=True)
+    for nom in ("train.jsonl", "val.jsonl", "corpus.txt.gz"):
+        shutil.copy2(src / nom, folder / nom)
+    shutil.copy2(ROOT / "data" / "test" / "dev_fr_synthetique.jsonl", folder / "dev.jsonl")   # réglages, jamais appris
+    familles = json.loads((ROOT / "data" / "seed" / "part_categories.json").read_text(encoding="utf-8"))["families"]
+    (folder / "pieces.json").write_text(json.dumps([{"slug": c["slug"], "nom": c["name_fr"], "famille": f["slug"]}
+                                                    for f in familles for c in f["children"]], ensure_ascii=False), encoding="utf-8")
+    (folder / "dataset-metadata.json").write_text(json.dumps({
+        "title": ELEVE_SLUG, "id": f"{user}/{ELEVE_SLUG}", "licenses": [{"name": "other"}],
+        "subtitle": "Jeu d'entraînement de l'élève de DALIL (privé, forums anonymisés)"}, ensure_ascii=False, indent=2), encoding="utf-8")
+    if ELEVE_SLUG in kaggle("datasets", "list", "--mine", "-s", ELEVE_SLUG, check=False):
+        print(kaggle("datasets", "version", "-p", str(folder), "-m", "mise à jour", "-r", "zip"))
+    else:
+        print(kaggle("datasets", "create", "-p", str(folder), "-r", "zip"))   # privé par défaut
+    print(kaggle("datasets", "status", f"{user}/{ELEVE_SLUG}", check=False))
+
+
 def cmd_adapter() -> None:
     """Envoie l'adaptateur LoRA entraîné par le carnet 03 (ml/artifacts/lora_adapter) comme jeu de données privé,
     pour que le carnet 04 fasse évaluation, fusion et GGUF sans réentraîner."""
@@ -210,13 +264,13 @@ def cmd_push(name: str) -> None:
     (folder / "kernel-metadata.json").write_text(json.dumps({
         "id": f"{user}/{nb['slug']}", "title": nb["slug"], "code_file": f"{name}.ipynb",
         "language": "python", "kernel_type": "notebook", "is_private": True,
-        "enable_gpu": True, "enable_internet": True,
+        "enable_gpu": not nb.get("tpu"), "enable_tpu": bool(nb.get("tpu")), "enable_internet": True,
         "dataset_sources": [f"{user}/{d}" for d in [nb.get("base", DATASET_SLUG), *nb.get("datasets", [])]],
         "competition_sources": [], "kernel_sources": [],
     }, indent=2), encoding="utf-8")
     # Pas de type de GPU imposé : imposer la T4 a laissé un carnet plus d'une heure en file d'attente,
     # alors que Kaggle démarre aussitôt sur le premier GPU libre. KAGGLE_ACCELERATOR pour en forcer un.
-    accel = os.environ.get("KAGGLE_ACCELERATOR")
+    accel = "TpuV5E8" if nb.get("tpu") else os.environ.get("KAGGLE_ACCELERATOR")
     print(kaggle("kernels", "push", "-p", str(folder), *(["--accelerator", accel] if accel else [])))
     print(f"suivi : https://www.kaggle.com/code/{user}/{nb['slug']}")
 
@@ -249,6 +303,10 @@ def main() -> None:
         cmd_dataset_camembert()
     elif cmd == "dataset-sons":
         cmd_dataset_sons()
+    elif cmd == "dataset-discussions":
+        cmd_dataset_discussions()
+    elif cmd == "dataset-eleve":
+        cmd_dataset_eleve()
     elif cmd == "adapter":
         cmd_adapter()
     elif cmd in ("push", "status", "output"):
