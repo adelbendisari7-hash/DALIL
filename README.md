@@ -39,7 +39,7 @@ docker compose up --build    # PostgreSQL + PostGIS + pgvector, API, site
 ## Tests
 
 ```bash
-cd backend && .venv/Scripts/python -m pytest -q                 # 54 tests : API, imports, score, 20 cas de démo
+cd backend && .venv/Scripts/python -m pytest -q                 # API, imports, score, diagnostic, sécurité
 cd frontend && npx playwright test   # parcours dans un navigateur mobile (trouve seul backend/.venv)
 ```
 
@@ -50,7 +50,7 @@ cd frontend && npx playwright test   # parcours dans un navigateur mobile (trouv
 | 0. Graphify | À lancer : `pip install graphifyy && graphify install`, puis `/graphify .` |
 | 1. Socle | Fait : mono-repo, Docker Compose, CI |
 | 2. Schéma | Fait : toutes les tables, migrations rejouables, communes d'Oran |
-| 3. Référentiels | Fait : 15 marques, taxonomie à 2 niveaux (15 familles, 65 sous-familles dont 21 du pilote), 47 codes OBD en français ; import OBDex prêt |
+| 3. Référentiels | Fait : 15 marques, taxonomie à 2 niveaux (15 familles, 81 sous-familles), 127 codes OBD en français ; import OBDex prêt |
 | 4. Annuaire | Fait : back-office, import CSV, script Overpass, formulaire terrain mobile |
 | 5. Recommandation | Fait : score section 6.4 avec raisons, 10 scénarios testés |
 | 6. Données de diagnostic | Fait : pipeline rejouable (`python data/pipeline/run.py all`), 6 sources avec fiche et licence, base de connaissances chargée ; traduction complète à lancer sur Kaggle |

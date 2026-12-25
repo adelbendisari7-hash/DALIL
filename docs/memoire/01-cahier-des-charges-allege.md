@@ -37,18 +37,21 @@
 
 - Description par **texte**, **dictée**, **bruit du moteur** (15 secondes enregistrées, reconnues par un modèle de sons), **code OBD-II** (codes expliqués en français) et **voyants** du tableau de bord.
 - **Questions de précision** quand deux causes sont trop proches ; réponse « je ne sais pas » sous un seuil de confiance.
-- **Règles de sûreté** : freinage, direction, odeur de carburant, surchauffe affichent « ne roulez pas » en premier ; chaque résultat rappelle qu'il s'agit d'une aide.
-- **Darija** (lettres latines et arabes) reconnue par un lexique avant toute la chaîne.
+- **Règles de sûreté** : freinage, direction, roue ou pneu, surchauffe, pression d'huile affichent « ne roulez pas » en premier ; un feu ou une fuite de carburant a sa propre consigne (sortir, s'éloigner, Protection civile) ; chaque résultat rappelle qu'il s'agit d'une aide.
+- **Darija** (lettres latines et arabes) et **fautes courantes** reconnues par un lexique avant toute la chaîne.
+- **Hors sujet** (téléphone, réfrigérateur, moto, politesse) : aucune pièce de voiture n'est proposée.
+- **Codes OBD** : 127 codes génériques expliqués en français ; un code propre au constructeur est signalé comme tel, sans sens inventé.
 - **Écouter le résultat** à voix haute (voix du téléphone, français ou arabe).
-- **Deuxième avis d'un mécanicien** : le client (avec un compte) envoie son diagnostic aux mécaniciens de sa wilaya, sans son nom ni son numéro ; le premier qui répond confirme la cause ou en nomme une autre. Chaque réponse devient un vrai exemple candidat pour l'entraînement, à relire.
-- **Trois niveaux de réponse** pour la pièce : famille de pièce (toujours), référence trouvée dans une table, référence confirmée par un magasin. Une référence n'est jamais produite par un modèle.
+- **Deuxième avis d'un mécanicien** : le client (avec un compte) envoie son diagnostic aux mécaniciens de sa wilaya, sans son nom ni son numéro ; seuls répondent ceux dont le garage est vérifié par l'équipe, et le premier qui répond confirme la cause ou en nomme une autre. Chaque réponse devient un vrai exemple candidat pour l'entraînement, à relire.
+- **Trois niveaux de réponse** pour la pièce : famille de pièce (toujours), référence trouvée dans une table, référence confirmée par un magasin vérifié. Une référence n'est jamais produite par un modèle.
 
 ### 4.2 Pièces et magasins
 
-- Taxonomie des pièces (familles, sous-familles, synonymes) et recherche directe par nom ou par référence.
+- Taxonomie des pièces (15 familles, 81 sous-familles, synonymes) et recherche directe par nom ou par référence.
+- **Liste et carte des magasins** sans choisir de pièce, du plus près au plus loin ou par wilaya.
 - **Score des magasins** (cinq signaux : produit compatible au catalogue, marque, famille de pièce, proximité, fiabilité), avec un poids léger pour les avis à partir de 3 avis vérifiés. La raison du classement est affichée.
 - **Comparaison des prix**, carte et liste, tri « du plus près », lien « Itinéraire », contact par **appel** ou **WhatsApp** (message prérempli avec véhicule et pièce).
-- Retour **« pièce trouvée ? »** qui modifie le score (compté une fois par client et par jour).
+- Retour **« pièce trouvée ? »** qui modifie le score (compté une fois par client et par jour, seulement si ce client a d'abord contacté le magasin).
 
 ### 4.3 Compte client
 
@@ -58,7 +61,7 @@
 - **Rappels des constructeurs** (RappelConso) pour le modèle de la voiture.
 - **Demande de pièce diffusée** aux magasins qui vendent la marque et la famille (photo facultative) ; **pièce mise de côté** avec un code de retrait (le magasin voit le prénom, jamais le numéro).
 - **Prix suivis**, **notes et avis** sur les magasins (avis « vérifié » après un vrai contact), **notifications** sur le téléphone.
-- **Carnet transmis à l'acheteur** lors d'une revente ; **carnet en PDF** (complet, ou sans prix pour un acheteur) ; suppression du compte.
+- **Carnet transmis à l'acheteur** lors d'une revente ; **carnet en PDF** (complet, ou sans prix pour un acheteur) ; suppression du compte (mot de passe demandé ; une fiche de magasin qui portait le numéro personnel n'est plus affichée).
 - **Rappels de saison** (vents de sable, chaleurs, premières pluies, froid), une fois par an.
 - **Vérifier une voiture d'occasion** avant d'acheter (sans compte) : points à regarder sur place, entretiens qui ont dû être faits au kilométrage annoncé, rappels du constructeur ; verdict « grave », « à négocier » ou « rien d'inquiétant ».
 - Page **« En panne sur la route »** : consignes de sécurité, garages et dépanneurs proches, position à partager.
@@ -73,8 +76,8 @@
 
 ### 4.5 Mécanicien et administration
 
-- **Mécanicien** : dossiers des voitures de ses clients, diagnostics et demandes de pièces rattachés à chaque voiture, relance en un clic, fiche du garage ; **avis demandés** par les automobilistes de sa wilaya (ouverts à toutes les wilayas après 24 h).
-- **Administration** : validation ou rejet des magasins, revendications, fusion des doublons, import CSV et OpenStreetMap (62 lieux d'Oran importés en brouillons), saisie terrain, import des références de pièces, modération des avis, signalements de matricules, indicateurs, journal des actions et journal de sécurité.
+- **Mécanicien** : dossiers des voitures de ses clients, diagnostics et demandes de pièces rattachés à chaque voiture, relance en un clic, fiche du garage ; **avis demandés** par les automobilistes de sa wilaya, une fois son garage vérifié (ouverts à toutes les wilayas après 24 h).
+- **Administration** : validation ou rejet des magasins, revendications, fusion des doublons (tout ce qui est rattaché à la fiche supprimée est repris), import CSV et OpenStreetMap (62 lieux d'Oran importés en brouillons), saisie terrain, import des références de pièces, modération des avis, signalements de matricules, indicateurs, journal des actions et journal de sécurité.
 
 ### 4.6 Sécurité et données personnelles
 
@@ -82,7 +85,7 @@ Mots de passe chiffrés (scrypt), double authentification obligatoire pour l'adm
 
 ## 5. Intelligence artificielle
 
-**Chaîne de diagnostic** : normalisation (langue, darija, lexique) → recherche hybride (mots-clés et vecteurs) dans la base de connaissances → classifieur de familles de pièces → modèle de langage (facultatif) → règles de sûreté et questions de précision.
+**Chaîne de diagnostic** : normalisation (langue, darija, lexique) → recherche hybride (mots-clés et vecteurs) dans la base de connaissances → classifieur de familles de pièces, complété par les pannes que le texte nomme lui-même → modèle de langage (facultatif) → règles de sûreté et questions de précision.
 
 **Variantes comparées** (cahier, section 6.2), sur des jeux écrits par l'équipe :
 
@@ -123,7 +126,7 @@ Mots de passe chiffrés (scrypt), double authentification obligatoire pour l'adm
 | Inscription d'un magasin en moins de 3 min, produit en moins de 30 s | Parcours prévu pour ; à chronométrer sur le terrain |
 | Textes de l'interface dans des fichiers de traduction | Français et arabe |
 | Traçabilité de l'IA | Chaque diagnostic garde la version du modèle, les passages utilisés et le résultat |
-| Qualité | 399 tests de l'API, 15 fichiers de scénarios de bout en bout, intégration continue |
+| Qualité | 549 tests de l'API, 17 fichiers de scénarios de bout en bout, intégration continue |
 
 ## 9. Ce qui reste à faire
 

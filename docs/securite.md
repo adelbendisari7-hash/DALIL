@@ -133,7 +133,7 @@
 - Les réponses propres à un compte sont marquées `Cache-Control: no-store`. Le service worker ne garde jamais en cache une requête connectée ni `/me`, `/auth`, `/admin`, `/part-requests` ou `/diagnosis`, et l'ancien cache a été effacé (`dalil-data-v2`). La déconnexion vide ce cache.
 - Sont chiffrés : le secret de double authentification dans la base, et les sauvegardes (section 11).
 - Aucun secret dans git : historique contrôlé le 04/12/2026 (rien trouvé), puis gitleaks à chaque envoi. Fichiers `.env` exclus de git.
-- **Loi 18-07** : collecte minimale, suppression du compte sur demande (voitures, photos, notifications, équipes). Les adresses IP sont remplacées par une empreinte, et le journal de sécurité ne contient ni adresse IP ni mot de passe.
+- **Loi 18-07** : collecte minimale, suppression du compte sur demande, avec le mot de passe (voitures, photos, notifications, équipes). Les adresses IP sont remplacées par une empreinte, et le journal de sécurité ne contient ni adresse IP ni mot de passe.
 
 ## 6. Fichiers envoyés
 
@@ -166,6 +166,7 @@
 
 ## 9. Disponibilité
 
+- **Limites par appareil** : le navigateur garde un numéro au hasard (en-tête `X-Dalil-Device`, sans lien avec le compte ni le téléphone) ; plusieurs clients derrière la même adresse d'un opérateur mobile ne se bloquent plus entre eux. Ce numéro se falsifie : un plafond par adresse (5 fois la limite) reste donc en place, et l'envoi de SMS reste limité par adresse seule.
 - Limites par adresse IP :
   - toutes requêtes : 600 par minute (la surveillance `/health` n'est jamais bloquée) ;
   - diagnostic : 20 par minute ;
@@ -232,7 +233,11 @@
 ## 13. Facteur humain et logique métier
 
 - Faux magasins : une fiche créée en libre-service attend la vérification par appel de l'administrateur. Une revendication sans numéro prouvé attend aussi.
-- Abus : retours, contacts, demandes et mises de côté limités. Un retour « pièce trouvée » compte une fois par client et par jour. Les mises de côté expirent.
+- Abus : retours, contacts, demandes et mises de côté limités. Un retour « pièce trouvée » compte une fois par client et par jour, et seulement si ce client a d'abord contacté le magasin ; une famille ou une marque nouvelle n'est ajoutée à une fiche qu'après 3 clients différents. Un retour sur un diagnostic demande son jeton ou le compte qui l'a fait.
+- Faux mécaniciens : se déclarer mécanicien ne donne accès à aucune demande d'avis ; il faut un garage vérifié par l'équipe.
+- Lien « Envoyer à mon mécanicien » : il contient l'accès au diagnostic, après le « # » (jamais envoyé au serveur ni écrit dans ses journaux). Qui reçoit le lien lit ce diagnostic, sans nom ni numéro du client.
+- Fusion de deux fiches (administrateur) : refusée si chacune a son gérant ; rien de ce qui est rattaché n'est perdu.
+- Autres abus : Les mises de côté expirent.
 - Les magasins ne voient jamais le numéro du client pour une mise de côté (prénom et code de retrait seulement).
 - **À faire** :
   - 2FA obligatoire pour tout membre de l'équipe ;
@@ -247,7 +252,7 @@
 
 ## 15. Tests et processus
 
-- 37 tests de sécurité (`test_securite.py`), en plus des tests de chaque fonction (accès refusé à un autre compte, jetons des demandes de pièce…).
+- 40 tests de sécurité (`test_securite.py`), en plus des tests de chaque fonction (accès refusé à un autre compte, jetons des demandes de pièce…).
 - À chaque envoi sur GitHub : `pip-audit`, `bandit`, `npm audit` (site et application), gitleaks, contrôle des conteneurs sans root et refus de démarrer avec des réglages de développement.
 - **À faire avant le vrai lancement** :
   - une analyse dynamique (OWASP ZAP, mode « baseline », contre une copie en ligne) ;

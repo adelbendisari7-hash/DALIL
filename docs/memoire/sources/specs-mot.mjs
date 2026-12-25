@@ -91,7 +91,7 @@ const avis = mot("mot-5-deuxieme-avis",
   [
     ["e1", 0, 80, "Diagnostic obtenu", ["avec un compte"], "E"],
     ["o1", 0, 185, "Demander l'avis d'un mécanicien", ["question facultative ;", "3 demandes en attente au plus"], "C"],
-    ["o2", 1, 320, "Adresser la demande", ["mécaniciens de la wilaya du client,", "sans son nom ni son numéro"], "A"],
+    ["o2", 1, 320, "Adresser la demande", ["mécaniciens de la wilaya, garage", "vérifié ; ni nom ni numéro du client"], "A"],
     ["o3", 2, 450, "Lire le cas et répondre", ["confirmer, autre cause ou pièce,", "ou « il faut voir la voiture »"], "C"],
     ["o4", 1, 590, "Enregistrer l'avis", ["le premier qui répond l'emporte ;", "client prévenu"], "A"],
     ["o5", 0, 720, "Lire l'avis", ["et le garage du mécanicien", "s'il est vérifié"], "C"],

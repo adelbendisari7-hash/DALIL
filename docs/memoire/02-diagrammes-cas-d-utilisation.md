@@ -39,7 +39,7 @@ L'employé n'a que les accès donnés par le gérant (demandes, prix, produits, 
 
 ![Cas d'utilisation : mécanicien](images/uc-5-mecanicien.png)
 
-Le mécanicien note le prénom du client, jamais son numéro. Les magasins qui reçoivent sa demande voient le nom de son garage. Il donne aussi son avis sur les diagnostics que les automobilistes de sa wilaya lui envoient (sans leur nom ni leur numéro).
+Le mécanicien note le prénom du client, jamais son numéro. Les magasins qui reçoivent sa demande voient le nom de son garage. Une fois son garage vérifié par l'équipe, il donne aussi son avis sur les diagnostics que les automobilistes de sa wilaya lui envoient (sans leur nom ni leur numéro).
 
 ## 6. Administrateur
 

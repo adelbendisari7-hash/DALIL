@@ -73,8 +73,8 @@ Ovale jaune : événement déclencheur. Flèche : enchaînement, avec la conditi
 | N° | Opération | Poste | Nature | Moment | Résultat |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Demander l'avis d'un mécanicien sur un diagnostic (question facultative ; 3 demandes en attente au plus) | Client | Conversationnelle | Jour J | Demande créée |
-| 2 | Adresser la demande aux mécaniciens de la wilaya du client, sans son nom ni son numéro | DALIL | Automatique | Aussitôt | Mécaniciens prévenus ; toutes les wilayas après 24 h sans réponse |
-| 3 | Lire le cas et répondre (confirmer, autre cause ou pièce, ou « il faut voir la voiture ») | Mécanicien | Conversationnelle | Dès lecture | Réponse saisie |
+| 2 | Adresser la demande aux mécaniciens de la wilaya du client dont le garage est vérifié, sans son nom ni son numéro | DALIL | Automatique | Aussitôt | Mécaniciens prévenus ; toutes les wilayas après 24 h sans réponse |
+| 3 | Lire le cas et répondre (confirmer, autre cause ou pièce, ou « il faut voir la voiture ») | Mécanicien (garage vérifié) | Conversationnelle | Dès lecture | Réponse saisie |
 | 4 | Enregistrer l'avis (le premier qui répond l'emporte) | DALIL | Automatique | Aussitôt | Client prévenu |
 | 5 | Lire l'avis, et le garage du mécanicien s'il est vérifié | Client | Conversationnelle | Ensuite | Avis lu |
 | 6 | Proposer l'avis comme exemple d'entraînement (`python -m app.export_retours`) | DALIL | Automatique | À l'export | Exemple candidat, relu par l'équipe avant usage |
