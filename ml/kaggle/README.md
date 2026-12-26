@@ -70,7 +70,8 @@ Commandes avec `ml/kaggle/.venv/Scripts/python ml/kaggle/kaggle_run.py` ; `KAGGL
 1. `dataset-discussions` : discussions anonymisées et liste des pièces, jeu privé. L'index et le corrigé restent sur le PC.
 2. `push 07_professeur_a` et `push 07_professeur_b` : la lecture, partagée en deux (11,2 h au plus chacun ; ce qui est lu est
    gardé). Le journal affiche des lignes « TÉMOIN » : les réponses aux 300 cas vérifiés, pour mesurer sans attendre la fin.
-   `07_professeur_tpu` : même lecture avec Qwen3.8-27B sur TPU, si Kaggle en attribue un.
+   `07_professeur_tpu` : second juge, Qwen3.8-27B sur TPU ; relit toutes les discussions, le français d'abord (quota TPU séparé ;
+   l'essai du 25/12 a attendu plusieurs heures avant d'obtenir un TPU).
 3. `output 07_professeur_a`, puis `python ml/evaluer_professeur.py ...` et `python ml/preparer_eleve.py ...`.
    Suite de la lecture : `07_professeur_c`, puis `d` et `e` (discussions restantes, plan `SUITE` de `make_notebooks.py`).
 4. `dataset-eleve`, `push 08_eleve`, `output 08_eleve` : un dossier ONNX par élève, à copier dans `ml/artifacts/eleve/`.

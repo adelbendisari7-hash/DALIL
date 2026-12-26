@@ -386,6 +386,12 @@ le retour de l'auteur. Lire tout cela à la main est impossible ; un grand modè
 | Gemma 4 26B-A4B, 4 bits, première consigne | 282 sur 300 | 90,4 % | 0,77 discussion/s |
 | Gemma 4 26B-A4B, 4 bits, consigne précisée (en production) | 283 sur 300 | 92,6 % | 0,57 (résumé des symptômes en plus) |
 | Qwen4-35B-A3B, 4 bits | non mesuré, essai arrêté | - | 0,20 discussion/s |
+| Qwen3.8-27B complet, TPU, sans réflexion (second juge) | 285 sur 300 | 92,6 % | 4,5 discussions/s |
+| Qwen3.8-27B complet, TPU, réflexion courte | 277 sur 300 | 93,9 % | 2,0 discussions/s |
+
+Quand Gemma (première consigne) et Qwen sans réflexion s'accordent (258 cas sur 300), la pièce est la bonne dans 95,7 % des cas :
+le second juge relit toutes les discussions (`07_professeur_tpu`), et `fusionner` (`ml/preparer_eleve.py`) donne plus de poids
+aux réponses communes.
 
 Les écarts relus viennent pour partie du corrigé, écrit avant l'ajout de pièces comme la durite de carburant, et pour partie
 du rangement (joint d'injecteur, poulie d'alternateur, faux contact sur un capteur) : la consigne a été précisée ensuite.
@@ -452,6 +458,7 @@ pièce en passant : le poids des pièces nommées y descend à un quart (`SIGN_L
 Recherche hybride (celle du lanceur) : cas neufs 19 -> 23 sur 51 en premier, 35 -> 36 dans les trois ; pièces ajoutées 2 et 9 sur 23 ;
 phrases courtes et refus inchangés. Les 359 vrais cas n'ont pas été remesurés dans ce mode.
 
-**Version 6, préparée :** lecture des 27 743 dernières discussions avec la liste élargie (`07_professeur_d` et `e`), textes courts
+**Version 6, en apprentissage (26/12/2026) :** les 27 743 dernières discussions lues avec la liste élargie (`07_professeur_d` et
+`e` ; 103 423 discussions en tout), jeu de l'élève de 176 001 textes, textes courts
 ajoutés au jeu de l'élève (titres, premier symptôme du résumé, poids 0,35) et fautes de frappe simulées pendant l'apprentissage
 (`--bruit`), pour que les élèves comprennent aussi les messages de cinq mots.

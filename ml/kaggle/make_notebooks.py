@@ -773,6 +773,8 @@ PLAN = [("a_lire.jsonl", 0, 13605), ("a_lire_en.jsonl", 0, 9590), ("a_lire.jsonl
 # Seconde vague : ce que les carnets a et b n'ont pas eu le temps de lire (42 683 discussions, dans cet ordre)
 SUITE = [("a_lire_plus.jsonl", 0, None), ("a_lire_en.jsonl", 10356, None), ("a_lire.jsonl", 48966, None)]
 RESTE = [("a_lire.jsonl", 55461, None)]   # ce que c n'a pas lu
+# second juge (Qwen, TPU) : tout relire, le français d'abord
+TOUT = [("a_lire.jsonl", 0, None), ("a_lire_plus.jsonl", 0, None), ("a_lire_en.jsonl", 0, None)]
 
 
 def professeur(juge: str, essais: list[tuple], lot: tuple | None = None, heures: float = 11.2,
@@ -836,7 +838,7 @@ NOTEBOOKS = {
     # troisième vague (26/12/2026) : le reste, avec les 24 pièces ajoutées à la liste
     "07_professeur_d": professeur("gemma4", [("d", 16, True, 0, None)], lot=(0, 2), plan=RESTE),
     "07_professeur_e": professeur("gemma4", [("e", 16, True, 0, None)], lot=(1, 2), plan=RESTE),
-    "07_professeur_tpu": professeur_tpu([("complet", None, 0, None)], heures=8.6, plan=PLAN),
+    "07_professeur_tpu": professeur_tpu([("complet", None, 0, None)], heures=8.6, plan=TOUT),
     "01_traduction": NB_TRANSLATE,
     "02_encodeur_fr": encoder("fr"),          # variante B sur textes traduits (après le carnet 01)
     "02_encodeur_enfr": encoder("en+fr"),     # variante B par transfert multilingue (sans traduction)

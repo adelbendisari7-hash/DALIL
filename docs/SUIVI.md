@@ -53,12 +53,14 @@ Résultats sur les jeux écrits par l'équipe, qui sont biaisés en faveur du mo
    **Pour reprendre :**
    1. fait : `07_professeur_c` lu (15 649 discussions) ; 24 pièces absentes de la liste ajoutées (une panne réelle sur quatre
       en venait) ; jeu de l'élève refait avec des textes courts ;
-   2. `07_professeur_d` et `e` : les 27 743 dernières discussions, à envoyer après la remise à zéro du quota (26/12/2026, 0 h heure
-      universelle, 1 h à Alger) : `KAGGLE_ACCELERATOR=NvidiaTeslaT4 ml/kaggle/.venv/Scripts/python ml/kaggle/kaggle_run.py push
-      07_professeur_d` (puis `e`, `status`, `output`), environ 4 h chacun en même temps ;
-   3. `python ml/preparer_eleve.py` avec les cinq fichiers d'étiquettes, `dataset-eleve`, `push 08_eleve` (quatre essais) ;
+   2. fait le 26/12 : `07_professeur_d` et `e` lus ; **les 103 423 discussions sont lues** ; jeu de l'élève refait avec les cinq
+      fichiers (176 001 textes, 1 041 de validation, aucune pièce sans exemple) et envoyé ;
+   3. lancés le 26/12 à 12 h 45 (heure d'Alger) : `08_eleve` (quatre essais ; ceux de la version 5 sont gardés dans
+      `ml/kaggle/_outputs/08_eleve_v5`) et `07_professeur_tpu` (second juge Qwen, relit tout, quota TPU). `status`, puis `output` ;
    4. comparer comme pour la version 5 (359 vrais cas, 51 neufs, 23 cas des pièces ajoutées, phrases courtes) ; remplacer
       seulement si c'est mieux. Régler alors de nouveau `SIGN_LONG` et la part de l'ancien modèle, sur la validation.
+   5. quand le second juge a fini : `python ml/preparer_eleve.py` avec les six fichiers (deux avis d'accord : poids plus fort ;
+      désaccord : réponse partagée), nouvel entraînement si le quota le permet, même comparaison.
    La darija vient après : elle reste traitée par l'ancien modèle et ses règles. Le serveur (`deploy/docker-compose.prod.yml`)
    attend les mêmes fichiers, à copier ; l'essai sur Hugging Face garde l'ancien modèle.
    **À faire par l'utilisateur : archiver les accords écrits de L'Argus et de Techniconnexion** (pour l'instant déclarés).
