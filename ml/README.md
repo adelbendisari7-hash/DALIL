@@ -458,7 +458,26 @@ pièce en passant : le poids des pièces nommées y descend à un quart (`SIGN_L
 Recherche hybride (celle du lanceur) : cas neufs 19 -> 23 sur 51 en premier, 35 -> 36 dans les trois ; pièces ajoutées 2 et 9 sur 23 ;
 phrases courtes et refus inchangés. Les 359 vrais cas n'ont pas été remesurés dans ce mode.
 
-**Version 6, en apprentissage (26/12/2026) :** les 27 743 dernières discussions lues avec la liste élargie (`07_professeur_d` et
-`e` ; 103 423 discussions en tout), jeu de l'élève de 176 001 textes, textes courts
-ajoutés au jeu de l'élève (titres, premier symptôme du résumé, poids 0,35) et fautes de frappe simulées pendant l'apprentissage
-(`--bruit`), pour que les élèves comprennent aussi les messages de cinq mots.
+**Version 6, en service dans le lanceur (26/12/2026).** Les 27 743 dernières discussions lues avec la liste élargie
+(`07_professeur_d` et `e` ; 102 714 en tout) ; jeu de l'élève : 176 001 textes, dont 49 765 courts (titres, premier symptôme du
+résumé, poids 0,35), 1 041 de validation. Quatre élèves appris (`08_eleve`, 3 h 47) : `v2`, `v2_net` (sans fautes simulées), `av2`,
+`av2_b` (autre graine) ; seuls ou par deux, ils se valent, et quatre ne font pas mieux que deux. Retenu : `v6_v2` et `v6_av2`
+(0,475 chacun), ancien modèle à 0,05 dans les longs textes (choisi sur la validation) et toujours seul jusqu'à 8 mots. Poids de la
+recherche et `SIGN_LONG` essayés de nouveau : aucun écart net, inchangés. Chaîne complète, première / trois premières :
+
+| Jeu | Version 5 | Version 6 | Écart (intervalle à 95 %) |
+| --- | ---: | ---: | --- |
+| Validation, toutes pièces, hybride (233 tirés au hasard) | 29,6 / 56,7 % | **39,1 / 64,4 %** | +9,4 [3,4 ; 15,5] / +7,7 [2,6 ; 13,3] |
+| Validation, toutes pièces, mots-clés (471) | 35,2 / 60,3 % | **44,2 / 68,6 %** | +8,9 [4,9 ; 13,0] / +8,3 [4,9 ; 11,7] |
+| dont pièces ajoutées (122, nombre) | 1 / 44 | **58 / 79** | |
+| dont anciennes pièces (349, nombre) | 165 / 240 | 150 / 244 | -4,3 [-8,0 ; -0,6] / +1,1 [-2,3 ; 4,3] |
+| 23 cas des pièces ajoutées, mots-clés (nombre) | 2 / 7 | **12 / 18** | |
+| 51 cas neufs, mots-clés (nombre) | 22 / 35 | 24 / 38 | dans la marge |
+| Vrais cas sans pièce ajoutée, hybride (185 sur 359) | 47,0 / 77,8 % | 45,9 / 73,5 % | -1,1 [-5,4 ; 3,8] / -4,3 [-8,6 ; 0,0] |
+| Les mêmes, mots-clés (359) | 46,8 / 73,8 % | 42,3 / 71,0 % | -4,5 [-8,4 ; -0,8] / -2,8 [-5,8 ; 0,3] |
+| 149 phrases courtes, mots-clés (nombre) | 137 / 141 | 137 / 141 | aucun |
+
+La validation est étiquetée par le professeur (juste dans neuf cas confirmés sur dix) et elle a servi au choix de la part ; elle a
+la vraie proportion de pièces ajoutées (une panne sur quatre). Les 359 cas n'en contiennent aucune : la version 6, qui choisit
+entre 24 pièces de plus, y perd en première place (perte nette en mots-clés, dans la marge en hybride), peu dans les trois. Refus des textes hors sujet inchangés (18 sur 18). Alerte « ne roulez pas » quand la vraie
+cause est grave : 119 -> 128 sur 160. La mesure hybride a été arrêtée à mi-parcours (ordre tiré au hasard, 14 s par cas).

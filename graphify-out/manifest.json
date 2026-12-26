@@ -516,9 +516,9 @@
     "semantic_hash": "03263e7873691ddebc97b6f9d7c278ad"
   },
   "CLAUDE.md": {
-    "mtime": 1798230637.4248502,
-    "seen": 1798230734.90584,
-    "ast_hash": "ed55d07e5f7ced5a2a1555e22ed247c0",
+    "mtime": 1798324630.5715294,
+    "seen": 1798324880.8161414,
+    "ast_hash": "72a7fb487a2c4ad1027c4bdf0a1aa743",
     "semantic_hash": ""
   },
   "README.md": {
@@ -600,9 +600,9 @@
     "semantic_hash": "83d19da56998b787f993829d2639c536"
   },
   "ml/README.md": {
-    "mtime": 1798230637.405611,
-    "seen": 1798230734.90584,
-    "ast_hash": "9b5012ea95cad188c981a981a322f5cf",
+    "mtime": 1798324801.616678,
+    "seen": 1798324880.817139,
+    "ast_hash": "ac328f79e0c2a7882958232873eed3e8",
     "semantic_hash": ""
   },
   "backend/tests/test_models.py": {
@@ -630,9 +630,9 @@
     "semantic_hash": "2cce4676e61c82c45ce8b1bc858f5ac7"
   },
   "ml/kaggle/make_notebooks.py": {
-    "mtime": 1798229649.7045257,
-    "seen": 1798230734.90584,
-    "ast_hash": "ea3a4b0bbfa6925e933da33a0091ec72",
+    "mtime": 1798285533.687055,
+    "seen": 1798324880.8161414,
+    "ast_hash": "c16fd8deea46412aba218e34ced2f66a",
     "semantic_hash": ""
   },
   "ml/results/20261114-1233-premier-banc.json": {
@@ -672,9 +672,9 @@
     "semantic_hash": "9bc14a7d40432fea8d9882b666bf1f98"
   },
   "ml/kaggle/README.md": {
-    "mtime": 1798216795.8144636,
-    "seen": 1798216838.453201,
-    "ast_hash": "f8a6c4492ffe5b218e126138bf8a63f1",
+    "mtime": 1798285635.588769,
+    "seen": 1798324880.817139,
+    "ast_hash": "9df7c1f4c9c994531bc38bd9c1c28c7d",
     "semantic_hash": ""
   },
   "ml/results/20261114-1233-premier-banc.md": {
@@ -864,9 +864,9 @@
     "semantic_hash": "60501d0ef00fe678e7fdd1b3fa59e129"
   },
   "docs/SUIVI.md": {
-    "mtime": 1798230637.4733067,
-    "seen": 1798230734.90584,
-    "ast_hash": "53f9687ea1e616e6112b9ea99661e862",
+    "mtime": 1798324801.6833346,
+    "seen": 1798324880.8161414,
+    "ast_hash": "aa5ae98d1a658da01a15ed60324e950f",
     "semantic_hash": ""
   },
   "ml/results/20261115-2244-lora-q8.md": {
@@ -2112,9 +2112,9 @@
     "semantic_hash": "e51c3c8f480a374724a72ca2fad73cd5"
   },
   "deploy/docker-compose.prod.yml": {
-    "mtime": 1798211110.119686,
-    "seen": 1798216838.4522004,
-    "ast_hash": "e9663b633faa24a26936861fdd036f45",
+    "mtime": 1798324630.5705302,
+    "seen": 1798324880.8151412,
+    "ast_hash": "ddab01a31d14debef08ad816d38b7da8",
     "semantic_hash": ""
   },
   "deploy/sauvegarde.sh": {
@@ -2952,9 +2952,9 @@
     "semantic_hash": ""
   },
   "docs/memoire/01-cahier-des-charges-allege.md": {
-    "mtime": 1798230637.4021957,
-    "seen": 1798230734.90584,
-    "ast_hash": "00611dd84878061d946f0cd9c253c543",
+    "mtime": 1798324801.6833346,
+    "seen": 1798324880.8161414,
+    "ast_hash": "94669f81fe2f4d0a02a0f09bfe0c02a6",
     "semantic_hash": ""
   },
   "docs/memoire/02-diagrammes-cas-d-utilisation.md": {
@@ -3396,9 +3396,9 @@
     "semantic_hash": ""
   },
   "ml/assembler_melange.py": {
-    "mtime": 1798211065.5281649,
-    "seen": 1798216838.4522004,
-    "ast_hash": "d26585f84ac2d775a3884d5a4378d6c3",
+    "mtime": 1798324630.5715294,
+    "seen": 1798324880.8161414,
+    "ast_hash": "8892d116b6f9dcda87fc243e6ad3f8ea",
     "semantic_hash": ""
   },
   "backend/tests/test_pannes_par_piece.py": {

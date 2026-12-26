@@ -47,20 +47,18 @@ Résultats sur les jeux écrits par l'équipe, qui sont biaisés en faveur du mo
 **À faire par l'équipe après ces corrections** : relancer `DEMARRER-DALIL.bat` (nouvelles pièces, pannes et codes OBD chargés au démarrage) ; faire relire les nouvelles phrases arabes par un locuteur, et les 49 pannes (13 de l'audit, 36 le 25/12) et 80 codes OBD ajoutés par un mécanicien ; refaire l'APK (`cd mobile && npm run apk`).
 **À savoir après ces corrections** : aucun avis de mécanicien ne sera donné tant qu'un garage n'est pas vérifié dans l'administration ; un « pièce trouvée » ne compte que si le client a d'abord contacté le magasin.
 
-0. **Nouveau modèle français, « professeur et élève » (décision de l'utilisateur, 25/12/2026) : première version en service
-   dans le lanceur, deuxième lecture en cours.** Sur 359 vrais cas, chaîne complète : bonne pièce en premier 37,9 -> 45,1 %,
-   dans les trois premières 61,0 -> 75,8 % ; phrases courtes inchangées. Détail : `ml/README.md`, dernière section.
+0. **Nouveau modèle français, « professeur et élève » (décision de l'utilisateur, 25/12/2026) : version 6 en service dans le
+   lanceur (26/12/2026).** Toutes les pannes de validation, recherche hybride : bonne pièce en premier 29,6 -> 39,1 %, dans les
+   trois premières 56,7 -> 64,4 % (la version 5 ne connaissait pas les 24 pièces ajoutées) ; phrases courtes inchangées ; léger
+   recul sur les anciennes pièces. Détail : `ml/README.md`, dernière section. Retour en arrière : `OLD_MODEL=5` dans le lanceur.
    **Pour reprendre :**
-   1. fait : `07_professeur_c` lu (15 649 discussions) ; 24 pièces absentes de la liste ajoutées (une panne réelle sur quatre
-      en venait) ; jeu de l'élève refait avec des textes courts ;
-   2. fait le 26/12 : `07_professeur_d` et `e` lus ; **les 103 423 discussions sont lues** ; jeu de l'élève refait avec les cinq
-      fichiers (176 001 textes, 1 041 de validation, aucune pièce sans exemple) et envoyé ;
-   3. lancés le 26/12 à 12 h 45 (heure d'Alger) : `08_eleve` (quatre essais ; ceux de la version 5 sont gardés dans
-      `ml/kaggle/_outputs/08_eleve_v5`) et `07_professeur_tpu` (second juge Qwen, relit tout, quota TPU). `status`, puis `output` ;
-   4. comparer comme pour la version 5 (359 vrais cas, 51 neufs, 23 cas des pièces ajoutées, phrases courtes) ; remplacer
-      seulement si c'est mieux. Régler alors de nouveau `SIGN_LONG` et la part de l'ancien modèle, sur la validation.
-   5. quand le second juge a fini : `python ml/preparer_eleve.py` avec les six fichiers (deux avis d'accord : poids plus fort ;
-      désaccord : réponse partagée), nouvel entraînement si le quota le permet, même comparaison.
+   1. `07_professeur_tpu` (second juge Qwen, relit les 102 714 discussions, quota TPU) envoyé le 26/12 à 12 h 45, encore en file
+      d'attente à 23 h 50 : `kaggle_run.py status 07_professeur_tpu`, puis `output` ;
+   2. `python ml/preparer_eleve.py` avec les six fichiers d'étiquettes (deux avis d'accord : poids plus fort ; désaccord : réponse
+      partagée), `dataset-eleve`, `push 08_eleve` (3 h 47 de GPU ; il en restait 17,7 h le 26/12, remise à zéro le 02/01/2027).
+      Sauver d'abord `ml/kaggle/_outputs/08_eleve` sous `08_eleve_v6` ;
+   3. comparer à la version 6 (validation séparée en pièces ajoutées et anciennes, 359 vrais cas, 51 neufs, 23 cas des pièces
+      ajoutées, phrases courtes, alertes de danger) ; remplacer seulement si c'est mieux.
    La darija vient après : elle reste traitée par l'ancien modèle et ses règles. Le serveur (`deploy/docker-compose.prod.yml`)
    attend les mêmes fichiers, à copier ; l'essai sur Hugging Face garde l'ancien modèle.
    **À faire par l'utilisateur : archiver les accords écrits de L'Argus et de Techniconnexion** (pour l'instant déclarés).
@@ -271,3 +269,4 @@ Résultats sur les jeux écrits par l'équipe, qui sont biaisés en faveur du mo
 | 25/12/2026 | **Lecture du professeur terminée, 12 pannes ajoutées, un défaut corrigé.** (1) 60 031 discussions lues (48 966 françaises, 11 065 anglaises), 14 595 pannes confirmées ; 91,3 % de bonnes pièces sur 792 cas vérifiés à la main, environ 89 % sur 70 autres relus. Jeu de l'élève : 81 325 textes, toutes les pièces ont des exemples. (2) Contrôle neuf de 51 discussions jamais apprises (`data/test_prive/controle_frais.jsonl`, hors git) : le modèle en service n'y donne la bonne pièce en premier que dans 25,5 % des cas (43,1 % dans les trois), moins que sur l'ancien contrôle (40,9 et 65,2 %), qui avait guidé des réglages. (3) 14 pièces n'étaient la pièce principale d'aucune panne et ne pouvaient jamais être proposées en premier (5 % des pannes confirmées) : 12 pannes ajoutées (79 au total), deux pièces restent couvertes par leur panne sœur. Phrases courtes inchangées. À relire par un mécanicien, et par un locuteur pour l'arabe. (4) Défaut ancien : si le modèle de langage ne retenait que des pannes presque exclues, la liste était vide et le diagnostic plantait ; corrigé et testé. 575 tests de l'API et 53 du pipeline |
 | 25/12/2026 | **Nouveau modèle français en service dans le lanceur (version 5).** Quatre élèves comparés ; retenu : mélange de l'ancien modèle (0,15) et de deux élèves CamemBERT (0,425 chacun), l'ancien décidant seul jusqu'à 8 mots. Chaîne complète en recherche hybride : 359 vrais cas 37,9 -> 45,1 % en premier et 61,0 -> 75,8 % dans les trois ; 51 cas neufs 21,6 -> 37,3 % et 47,1 -> 68,6 % ; phrases courtes et refus inchangés. 1,3 Go de mémoire, 0,3 à 0,6 s par question. Retour en arrière : `OLD_MODEL=1` dans le lanceur. Deuxième lecture de discussions lancée (`07_professeur_c`). 577 tests de l'API et 53 du pipeline |
 | 25/12/2026 | **24 pièces ajoutées à la liste (105 pièces, 103 pannes, nouvelle famille « Habitacle et commandes »).** Trouvé en lisant les réponses « autre » du professeur : 25 % des pannes réelles des forums, 32 % des confirmées, venaient d'une pièce absente, donc impossible à proposer. Français, arabe, signes et tests ; à relire par un mécanicien et un locuteur. Pièces nommées moins fortes dans un long message ; pannes inconnues de l'ancien modèle plus étouffées. 359 vrais cas : 46,8 % en premier, 73,8 % dans les trois (45,7 et 75,5 avant, dans la marge) ; phrases courtes inchangées ; les pièces ajoutées ne seront bien reconnues qu'avec la version 6. 635 tests de l'API et 53 du pipeline |
+| 26/12/2026 | **Version 6 du modèle français en service dans le lanceur.** Les 102 714 discussions sont lues ; jeu de 176 001 textes ; quatre élèves appris sur Kaggle, deux retenus (`v6_v2`, `v6_av2`, 0,475 chacun, ancien modèle 0,05 dans les longs textes). Validation, recherche hybride (233 cas tirés au hasard) : 29,6 -> 39,1 % en premier (+9,4, intervalle 3,4 à 15,5), 56,7 -> 64,4 % dans les trois premières. Pièces ajoutées, mots-clés : 1 -> 58 sur 122 en premier ; anciennes pièces : 165 -> 150 sur 349 en premier, 240 -> 244 dans les trois. Phrases courtes et refus inchangés ; alertes de danger pour une cause grave : 119 -> 128 sur 160. Diagnostic : 2 à 4,5 s. Second juge (Qwen, TPU) mesuré sur 300 cas (92,6 % ; 95,7 % quand il s'accorde avec Gemma) et envoyé pour tout relire |

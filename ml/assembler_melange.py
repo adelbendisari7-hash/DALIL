@@ -1,7 +1,7 @@
 """Assemble un mélange de classifieurs en un fichier que l'application sait charger (25/12/2026).
 
-    python ml/assembler_melange.py --out ml/artifacts/melange_v5.joblib --court 1.0,8,30 --version v5-eleves-20261225 \\
-        ml/artifacts/famille_rerank_a0.25.joblib=0.15 ml/artifacts/eleve/v2=0.425 ml/artifacts/eleve/av2=0.425
+    python ml/assembler_melange.py --out ml/artifacts/melange_v6.joblib --court 1.0,8,30 --version v6-eleves-20261226 \\
+        ml/artifacts/famille_rerank_a0.25.joblib=0.05 ml/artifacts/eleve/v6_v2=0.475 ml/artifacts/eleve/v6_av2=0.475
 
 --court part,mots,mots : part du premier membre pour un texte court (jusqu'à 8 mots ici), qui rejoint sa part normale à 30
 mots. Le premier membre doit alors être l'ancien modèle, meilleur sur les phrases brèves.
