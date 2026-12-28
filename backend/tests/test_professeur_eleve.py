@@ -201,6 +201,17 @@ def test_fautes_simulees_gardent_la_phrase():
     assert len(set(sorties)) > 5 and all(len(s.split()) == len(texte.split()) for s in sorties)
 
 
+def test_portions_gardent_le_lot_entier_et_tiennent_en_memoire():
+    import ast
+    arbre = ast.parse((ROOT / "ml" / "kaggle" / "eleve.py").read_text(encoding="utf-8"))   # sans charger torch
+    espace = {}
+    exec(compile(ast.Module([n for n in arbre.body if getattr(n, "name", "") == "portions"], []), "eleve", "exec"), espace)
+    for longueur, attendu in ((40, 32), (256, 32), (300, 23), (512, 8)):
+        parts = espace["portions"](list(range(32)), [longueur] * 32)
+        assert [i for p in parts for i in p] == list(range(32)) and max(map(len, parts)) == attendu
+        assert max(map(len, parts)) * max(longueur, 256) ** 2 <= 32 * 256 ** 2
+
+
 def test_piece_nommee_pese_moins_dans_un_long_message():
     from app.services.diagnosis import pipeline
     assert pipeline.sign_weight("le neiman est bloqué") == 1.0

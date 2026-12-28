@@ -489,3 +489,9 @@ trouve 16 275. Avec la liste de 105 pièces, Qwen ne range plus que 4,6 % des pa
 suffit. Défaut corrigé dans la fusion : les lectures `a`, `b`, `c` n'avaient pas les 24 pièces ajoutées, leur « autre » ou leur
 pièce voisine ne compte plus contre un juge qui les avait (réponses partagées : 40 170 -> 22 313). Autre constat : 21 % des
 questions de validation dépassent les 256 jetons lus par les élèves ; `--longueur 512` est essayé.
+Premier passage (`v2`, 704 questions de validation) : 512 jetons 46,0 % en premier et 71,2 % dans les trois premières, 256 jetons
+45,9 et 69,6 %. `av2` à 512 jetons débordait des 15 Go de la carte : les lots de textes longs sont maintenant calculés en portions
+(`portions`), le lot le plus long passe en premier, et le carnet finit en erreur si un essai s'arrête.
+Mélange provisoire (ancien modèle 0,05 + `v7_v2` + `v6_av2`) contre la version 6 : 416 questions de validation où les deux juges
+sont d'accord et que la version 6 n'a pas apprises, +0,2 point en premier et +1,2 dans les trois ; 359 vrais cas, +1,9 et -0,3.
+Tous ces écarts sont dans la marge du hasard : rien n'est remplacé avant les deux `av2`.

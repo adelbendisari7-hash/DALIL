@@ -56,7 +56,9 @@ Résultats sur les jeux écrits par l'équipe, qui sont biaisés en faveur du mo
       de temps, sans importance). Fusion des deux avis corrigée (`fusionner`, `ml/preparer_eleve.py`) ; jeu refait : 209 658
       textes, 1 274 de validation (l'ancien est gardé dans `data/processed/eleve_v6`) ;
    2. version 7 lancée le 28/12 au soir (`08_eleve`) : `v2` et `av2` lisent 512 jetons, `v2_256` en lit 256, `av2_freq` suit les
-      fréquences réelles des pièces. `kaggle_run.py status 08_eleve`, puis `output` ; copier sous `ml/artifacts/eleve/v7_*` ;
+      fréquences réelles des pièces. `v2` et `v2_256` sont finis et copiés (`ml/artifacts/eleve/v7_v2`, `v7_v2_256`) ; les deux
+      `av2` avaient débordé de la mémoire de la carte dès le début : corrigé (`portions`, `ml/kaggle/eleve.py`), relancés seuls le
+      29/12 à 0 h 07. `kaggle_run.py status 08_eleve`, puis `output` ; copier sous `ml/artifacts/eleve/v7_av2*` ;
    3. comparer à la version 6 (validation séparée en pièces ajoutées et anciennes, 359 vrais cas, 51 neufs, 23 cas des pièces
       ajoutées, phrases courtes, alertes de danger) ; mesurer surtout sur les questions de validation où les deux juges sont
       d'accord (champ `accord` de `val.jsonl`) ; remplacer seulement si c'est mieux.

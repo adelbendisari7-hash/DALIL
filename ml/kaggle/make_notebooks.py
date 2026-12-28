@@ -805,6 +805,8 @@ def eleve(par_carte: list[list[str]]) -> list[tuple[str, str]]:
         ("code", f"""import subprocess, threading
 PAR_CARTE = {par_carte!r}
 
+ECHECS = []
+
 def carte(k, essais):
     for i, options in enumerate(essais):
         with subprocess.Popen(f"CUDA_VISIBLE_DEVICES={{k}} TOKENIZERS_PARALLELISM=true python -u /kaggle/working/eleve.py {{options}}",
@@ -813,9 +815,13 @@ def carte(k, essais):
                 if "it/s" not in ligne and "Warning" not in ligne:
                     print(f"[{{k}}]", ligne.rstrip(), flush=True)
         print(f"[{{k}}] fin de l'essai {{i}} : code {{p.returncode}}", flush=True)
+        if p.returncode:
+            ECHECS.append(options)
 
 fils = [threading.Thread(target=carte, args=(k, e)) for k, e in enumerate(PAR_CARTE)]
-[t.start() for t in fils]; [t.join() for t in fils]"""),
+[t.start() for t in fils]; [t.join() for t in fils]
+if ECHECS:   # le carnet finit en erreur (les modèles réussis restent récupérables), au lieu de paraître réussi
+    raise SystemExit(f"essais arrêtés : {{ECHECS}}")"""),
     ]
 
 
@@ -824,10 +830,10 @@ NOTEBOOKS = {
     # Version 7 (28/12/2026) : étiquettes des deux juges. Deux questions : lire le message entier (512) aide-t-il, un message
     # sur cinq étant coupé à 256 ? Les fréquences réelles des pièces (--equilibre 0) redonnent-elles les anciennes pièces ?
     # (déjà vu : les étiquettes « probables » aident ; renforcer les pièces rares, le bruit ou une autre graine : rien de net)
-    "08_eleve": eleve([["--modele almanach/camembertv2-base --nom v2 --adaptation 1 --epoques 5 --bruit 0.35 --longueur 512",
-                        "--modele /tmp/v2_adapte --nom v2_256 --epoques 5 --bruit 0.35"],
-                       ["--modele almanach/camembertav2-base --nom av2 --epoques 5 --lr 3e-5 --bruit 0.35 --longueur 512",
-                        "--modele almanach/camembertav2-base --nom av2_freq --epoques 5 --lr 3e-5 --bruit 0.35 --longueur 512 "
+    # Premier passage : v2 (512) et v2_256 finis ; 512 aide un peu (validation, 3 premières : 71,2 % contre 69,6 %). Les deux
+    # av2 avaient débordé de la mémoire de la carte : relancés seuls le 29/12, un par carte (lots coupés, « portions »).
+    "08_eleve": eleve([["--modele almanach/camembertav2-base --nom av2 --epoques 5 --lr 3e-5 --bruit 0.35 --longueur 512"],
+                       ["--modele almanach/camembertav2-base --nom av2_freq --epoques 5 --lr 3e-5 --bruit 0.35 --longueur 512 "
                         "--equilibre 0"]]),
     "07_professeur_essai_tpu": professeur_tpu([("direct", None, 0, 300), ("reflechi", "low", 0, 300)], heures=2.5),
     # calibrage : 300 cas déjà vérifiés à la main, avec et sans preuve recopiée

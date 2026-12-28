@@ -77,6 +77,13 @@ def lots_par_longueur(longueurs, taille, rnd):
     return lots
 
 
+def portions(lot, longueurs):
+    """Coupe un lot en portions que la carte peut garder en mémoire : la mémoire suit nombre x longueur². 32 textes de 256
+    jetons passent avec les deux modèles ; 32 textes de 512 débordent avec camembertav2 (arrêt du 28/12/2026)."""
+    n = max(1, int(32 * 256 ** 2 // max(256, max(longueurs[i] for i in lot)) ** 2))
+    return [lot[i:i + n] for i in range(0, len(lot), n)]
+
+
 def adapter(modele_id, corpus, passes, sortie, graine, lr=5e-5, taille=32, max_minutes=170, garder=None):
     """Lecture libre du corpus (mots masqués) : le modèle apprend le vocabulaire des pannes avant de les classer."""
     tok = AutoTokenizer.from_pretrained(modele_id)
@@ -172,8 +179,9 @@ def main():
     print(f"{len(train)} textes, {len(val)} de validation, {len(dev)} dev, {len(compte)} pièces présentes", flush=True)
 
     @torch.no_grad()
-    def predire(textes, taille=64):
+    def predire(textes):
         m.eval()
+        taille = 64 * 256 // max(256, MAX_LEN)
         out = []
         for i in range(0, len(textes), taille):
             b = tok(textes[i:i + taille], truncation=True, max_length=MAX_LEN, padding=True, return_tensors="pt").to(CARTE)
@@ -218,18 +226,24 @@ def main():
         if a.bruit:
             enc = tok([bruiter(r["texte"], rnd) if rnd.random() < a.bruit else r["texte"] for r in train],
                       truncation=True, max_length=MAX_LEN)["input_ids"]
-        for k, lot in enumerate(lots_par_longueur([len(x) for x in enc], a.taille, rnd)):
-            b = tok.pad({"input_ids": [enc[i] for i in lot]}, return_tensors="pt").to(CARTE)
-            y, w = torch.tensor(cibles[lot]).to(CARTE), torch.tensor(poids[lot]).to(CARTE)
-            with precision():
-                logits = m(**b).logits
-            perte = -(torch.log_softmax(logits.float(), -1) * y).sum(-1)
-            perte = (perte * w).sum() / w.sum()
-            ech.scale(perte).backward()
+        longueurs = [len(x) for x in enc]
+        lots = lots_par_longueur(longueurs, a.taille, rnd)
+        if ep == 0:   # le lot le plus long d'abord : un manque de mémoire se voit tout de suite, pas après des heures
+            lots.insert(0, lots.pop(max(range(len(lots)), key=lambda j: len(lots[j]) * max(longueurs[i] for i in lots[j]))))
+        for k, lot in enumerate(lots):
+            total = float(poids[lot].sum())
+            for part in portions(lot, longueurs):   # même correction que le lot entier, en plusieurs calculs
+                b = tok.pad({"input_ids": [enc[i] for i in part]}, return_tensors="pt").to(CARTE)
+                y, w = torch.tensor(cibles[part]).to(CARTE), torch.tensor(poids[part]).to(CARTE)
+                with precision():
+                    logits = m(**b).logits
+                perte = -(torch.log_softmax(logits.float(), -1) * y).sum(-1)
+                perte = (perte * w).sum() / total
+                ech.scale(perte).backward()
+                cumul += perte.item()
             ech.unscale_(opt)
             torch.nn.utils.clip_grad_norm_(m.parameters(), 1.0)
             ech.step(opt); ech.update(); opt.zero_grad(); sched.step()
-            cumul += perte.item()
             if k % 500 == 499:
                 print(f"{a.nom} époque {ep} pas {k + 1} perte {cumul / 500:.3f}", flush=True)
                 cumul = 0.0
