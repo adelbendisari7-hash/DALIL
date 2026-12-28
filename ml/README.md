@@ -481,3 +481,11 @@ La validation est étiquetée par le professeur (juste dans neuf cas confirmés 
 la vraie proportion de pièces ajoutées (une panne sur quatre). Les 359 cas n'en contiennent aucune : la version 6, qui choisit
 entre 24 pièces de plus, y perd en première place (perte nette en mots-clés, dans la marge en hybride), peu dans les trois. Refus des textes hors sujet inchangés (18 sur 18). Alerte « ne roulez pas » quand la vraie
 cause est grave : 119 -> 128 sur 160. La mesure hybride a été arrêtée à mi-parcours (ordre tiré au hasard, 14 s par cas).
+
+**Version 7, en apprentissage (28/12/2026).** Le second juge (Qwen, `07_professeur_tpu`) a relu 97 865 discussions en 7 h 45, dont
+toutes les françaises. Sur les 843 cas vérifiés à la main lus par les deux : bonne pièce dans 90,9 % des cas, contre 88,1 % pour
+Gemma ; 93,7 % sur les 781 où ils donnent la même. Sur tout le corpus : même pièce 50 547, pièces différentes 17 779, un seul
+trouve 16 275. Avec la liste de 105 pièces, Qwen ne range plus que 4,6 % des pannes dans « autre », très dispersées : la liste
+suffit. Défaut corrigé dans la fusion : les lectures `a`, `b`, `c` n'avaient pas les 24 pièces ajoutées, leur « autre » ou leur
+pièce voisine ne compte plus contre un juge qui les avait (réponses partagées : 40 170 -> 22 313). Autre constat : 21 % des
+questions de validation dépassent les 256 jetons lus par les élèves ; `--longueur 512` est essayé.

@@ -52,13 +52,14 @@ Résultats sur les jeux écrits par l'équipe, qui sont biaisés en faveur du mo
    trois premières 56,7 -> 64,4 % (la version 5 ne connaissait pas les 24 pièces ajoutées) ; phrases courtes inchangées ; léger
    recul sur les anciennes pièces. Détail : `ml/README.md`, dernière section. Retour en arrière : `OLD_MODEL=5` dans le lanceur.
    **Pour reprendre :**
-   1. `07_professeur_tpu` (second juge Qwen, relit les 102 714 discussions, quota TPU) envoyé le 26/12 à 12 h 45, encore en file
-      d'attente à 23 h 50 : `kaggle_run.py status 07_professeur_tpu`, puis `output` ;
-   2. `python ml/preparer_eleve.py` avec les six fichiers d'étiquettes (deux avis d'accord : poids plus fort ; désaccord : réponse
-      partagée), `dataset-eleve`, `push 08_eleve` (3 h 47 de GPU ; il en restait 17,7 h le 26/12, remise à zéro le 02/01/2027).
-      Sauver d'abord `ml/kaggle/_outputs/08_eleve` sous `08_eleve_v6` ;
+   1. fait le 28/12 : second juge (Qwen, TPU) lu : 97 865 discussions, toutes les françaises ; il manque 4 849 cas anglais (limite
+      de temps, sans importance). Fusion des deux avis corrigée (`fusionner`, `ml/preparer_eleve.py`) ; jeu refait : 209 658
+      textes, 1 274 de validation (l'ancien est gardé dans `data/processed/eleve_v6`) ;
+   2. version 7 lancée le 28/12 au soir (`08_eleve`) : `v2` et `av2` lisent 512 jetons, `v2_256` en lit 256, `av2_freq` suit les
+      fréquences réelles des pièces. `kaggle_run.py status 08_eleve`, puis `output` ; copier sous `ml/artifacts/eleve/v7_*` ;
    3. comparer à la version 6 (validation séparée en pièces ajoutées et anciennes, 359 vrais cas, 51 neufs, 23 cas des pièces
-      ajoutées, phrases courtes, alertes de danger) ; remplacer seulement si c'est mieux.
+      ajoutées, phrases courtes, alertes de danger) ; mesurer surtout sur les questions de validation où les deux juges sont
+      d'accord (champ `accord` de `val.jsonl`) ; remplacer seulement si c'est mieux.
    La darija vient après : elle reste traitée par l'ancien modèle et ses règles. Le serveur (`deploy/docker-compose.prod.yml`)
    attend les mêmes fichiers, à copier ; l'essai sur Hugging Face garde l'ancien modèle.
    **À faire par l'utilisateur : archiver les accords écrits de L'Argus et de Techniconnexion** (pour l'instant déclarés).

@@ -820,13 +820,15 @@ fils = [threading.Thread(target=carte, args=(k, e)) for k, e in enumerate(PAR_CA
 
 
 NOTEBOOKS = {
-    # deux élèves en même temps : l'un lit d'abord les forums (mots masqués), l'autre part du modèle français tel quel ;
-    # les fautes de frappe simulées (--bruit) sont comparées à un apprentissage sans elles, et une seconde graine est essayée
-    # (première comparaison du 25/12/2026 : les étiquettes « probables » aident, renforcer les pièces rares n'apporte rien)
-    "08_eleve": eleve([["--modele almanach/camembertv2-base --nom v2 --adaptation 1 --epoques 5 --bruit 0.35",
-                        "--modele /tmp/v2_adapte --nom v2_net --epoques 5"],
-                       ["--modele almanach/camembertav2-base --nom av2 --epoques 5 --lr 3e-5 --bruit 0.35",
-                        "--modele almanach/camembertav2-base --nom av2_b --epoques 5 --lr 3e-5 --bruit 0.35 --graine 29"]]),
+    # deux élèves en même temps : l'un lit d'abord les forums (mots masqués), l'autre part du modèle français tel quel.
+    # Version 7 (28/12/2026) : étiquettes des deux juges. Deux questions : lire le message entier (512) aide-t-il, un message
+    # sur cinq étant coupé à 256 ? Les fréquences réelles des pièces (--equilibre 0) redonnent-elles les anciennes pièces ?
+    # (déjà vu : les étiquettes « probables » aident ; renforcer les pièces rares, le bruit ou une autre graine : rien de net)
+    "08_eleve": eleve([["--modele almanach/camembertv2-base --nom v2 --adaptation 1 --epoques 5 --bruit 0.35 --longueur 512",
+                        "--modele /tmp/v2_adapte --nom v2_256 --epoques 5 --bruit 0.35"],
+                       ["--modele almanach/camembertav2-base --nom av2 --epoques 5 --lr 3e-5 --bruit 0.35 --longueur 512",
+                        "--modele almanach/camembertav2-base --nom av2_freq --epoques 5 --lr 3e-5 --bruit 0.35 --longueur 512 "
+                        "--equilibre 0"]]),
     "07_professeur_essai_tpu": professeur_tpu([("direct", None, 0, 300), ("reflechi", "low", 0, 300)], heures=2.5),
     # calibrage : 300 cas déjà vérifiés à la main, avec et sans preuve recopiée
     "07_professeur_essai_qwen4": professeur("qwen4", [("preuve", 16, True, 0, 300), ("sans", 24, False, 0, 300)], heures=1.5),

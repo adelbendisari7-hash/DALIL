@@ -109,6 +109,8 @@ NOUVELLES = [(piece, re.compile(motif)) for piece, motif in (
     ("calculateur", r"calculateur(?!.*(airbag|clim))|\b(ecu|bsi|bsm|uch|ecm|pcm)\b|boitier electronique"),
 )]
 PAR_NOM = {nom: piece for piece, noms in RATTRAPAGE.items() for nom in noms.split("|")}
+AJOUTEES = {piece for piece, _ in NOUVELLES}
+ANCIENNE_LISTE = ("gemma4_a", "gemma4_b", "gemma4_c")   # lectures faites avant l'ajout de ces pièces à la liste
 # résumés où le professeur dit qu'il n'y a rien à résumer
 SANS_SYMPTOME = re.compile(r"^(l.auteur|le conducteur|l.utilisateur)\b|ne décrit pas|aucun symptôme (décrit|précis|mentionné)", re.I)
 
@@ -170,12 +172,17 @@ def fusionner(avis: list[dict]) -> dict | None:
     avis = [a for a in avis if a.get("etat") in ("confirmee", "probable") and a.get("piece") not in (None, "aucune")]
     if not avis:
         return None
+    if any(a["piece"] != "autre" for a in avis):   # « autre » n'est pas un désaccord : l'autre juge a su nommer la pièce
+        avis = [a for a in avis if a["piece"] != "autre"]
+    if any(a["piece"] in AJOUTEES and not a.get("ancienne") for a in avis):   # pièce que l'ancienne liste n'offrait pas
+        avis = [a for a in avis if a["piece"] in AJOUTEES or not a.get("ancienne")]
     pieces = Counter(a["piece"] for a in avis)
     conf = [a for a in avis if a["etat"] == "confirmee"]
     premier = (conf or avis)[0]
     if len(pieces) == 1:
         poids = POIDS["confirmee" if conf else "probable"] * (1.25 if len(avis) > 1 else 1.0)
-        return {**premier, "cible": cible(premier["piece"], premier.get("possibles", [])), "poids": poids, "accord": True}
+        return {**premier, "cible": cible(premier["piece"], premier.get("possibles", [])), "poids": poids, "accord": True,
+                "plusieurs": len(avis) > 1}
     if conf and len({a["piece"] for a in conf}) == 1:   # un seul professeur a vu une confirmation
         return {**premier, "cible": cible(premier["piece"], [a["piece"] for a in avis if a not in conf]),
                 "poids": POIDS["confirmee"] * 0.6, "accord": False}
@@ -191,21 +198,22 @@ def main() -> None:
              if (DISCUSSIONS / nom).exists() for r in lire(DISCUSSIONS / nom)}
     avis = defaultdict(list)
     for f in args.etiquettes:
+        ancienne = Path(f).stem.endswith(ANCIENNE_LISTE)
         for r in lire(Path(f)):
-            avis[r["n"]].append(rattraper(r))
+            avis[r["n"]].append({**rattraper(r), "ancienne": ancienne})
     pieces = set(taxonomy()["parent"])
     interdits = test_texts()
     for p in (ROOT / "data" / "test_prive").glob("*.jsonl"):
         interdits |= {norm(r.get("text", "")) for r in lire(p)}
     lignes, bilan, vus = [], Counter(), set()
 
-    def ajouter(texte, c, poids, origine, rid, val=False):
+    def ajouter(texte, c, poids, origine, rid, val=False, accord=False):
         cle = norm(texte)
         if len(cle) < 12 or cle in interdits or cle in vus:
             bilan["écarté : texte vide, déjà vu ou dans un jeu de test"] += 1
             return
         vus.add(cle)
-        lignes.append({"texte": texte, "cible": c, "poids": round(poids, 3), "origine": origine, "id": rid, "val": val})
+        lignes.append({"texte": texte, "cible": c, "poids": round(poids, 3), "origine": origine, "id": rid, "val": val, "accord": accord})
 
     verifies = {r["id"] for r in index.values() if r.get("corrige")}
     for r in lire(VERIFIES):
@@ -226,7 +234,7 @@ def main() -> None:
                 continue
         val = francais and f["etat"] == "confirmee" and r["id"] not in verifies and hache("val" + r["id"]) % 1000 < VAL_POUR_MILLE
         if francais and not r.get("corrige"):
-            ajouter(r["question"], f["cible"], f["poids"], f["etat"], r["id"], val)
+            ajouter(r["question"], f["cible"], f["poids"], f["etat"], r["id"], val, f.get("plusieurs", False))
         resume = (f.get("symptomes") or "").strip()
         if SANS_SYMPTOME.search(resume):
             bilan["résumé écarté : pas de symptôme"] += 1

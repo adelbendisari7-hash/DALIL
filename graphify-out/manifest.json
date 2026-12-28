@@ -600,9 +600,9 @@
     "semantic_hash": "83d19da56998b787f993829d2639c536"
   },
   "ml/README.md": {
-    "mtime": 1798324801.616678,
-    "seen": 1798324880.817139,
-    "ast_hash": "ac328f79e0c2a7882958232873eed3e8",
+    "mtime": 1798480414.0093813,
+    "seen": 1798480474.5406163,
+    "ast_hash": "ca05573f5c39f64f5fdd4e7edeb24bf9",
     "semantic_hash": ""
   },
   "backend/tests/test_models.py": {
@@ -630,9 +630,9 @@
     "semantic_hash": "2cce4676e61c82c45ce8b1bc858f5ac7"
   },
   "ml/kaggle/make_notebooks.py": {
-    "mtime": 1798285533.687055,
-    "seen": 1798324880.8161414,
-    "ast_hash": "c16fd8deea46412aba218e34ced2f66a",
+    "mtime": 1798480013.3598034,
+    "seen": 1798480474.5406163,
+    "ast_hash": "ad671cc475e59cc92492b64d2b031383",
     "semantic_hash": ""
   },
   "ml/results/20261114-1233-premier-banc.json": {
@@ -864,9 +864,9 @@
     "semantic_hash": "60501d0ef00fe678e7fdd1b3fa59e129"
   },
   "docs/SUIVI.md": {
-    "mtime": 1798324801.6833346,
-    "seen": 1798324880.8161414,
-    "ast_hash": "aa5ae98d1a658da01a15ed60324e950f",
+    "mtime": 1798480414.0049443,
+    "seen": 1798480474.5406163,
+    "ast_hash": "9bb7cde5a9e8b13a6c2c87dfdca743ab",
     "semantic_hash": ""
   },
   "ml/results/20261115-2244-lora-q8.md": {
@@ -3336,9 +3336,9 @@
     "semantic_hash": ""
   },
   "backend/tests/test_professeur_eleve.py": {
-    "mtime": 1798230367.127838,
-    "seen": 1798230734.9048395,
-    "ast_hash": "76b9ce39cd2f4f9e6705fdbf312865a7",
+    "mtime": 1798480074.2732482,
+    "seen": 1798480474.5406163,
+    "ast_hash": "8c355e8fd69c70e5140bd28e67b6a30e",
     "semantic_hash": ""
   },
   "ml/evaluer_eleve.py": {
@@ -3354,9 +3354,9 @@
     "semantic_hash": ""
   },
   "ml/kaggle/eleve.py": {
-    "mtime": 1798229463.8545592,
-    "seen": 1798230734.90584,
-    "ast_hash": "0711e3824d420662061f34a2c9f14be0",
+    "mtime": 1798480013.3598034,
+    "seen": 1798480474.5406163,
+    "ast_hash": "bb5a29f2396a61e192f7317d87b15ac9",
     "semantic_hash": ""
   },
   "ml/kaggle/professeur.py": {
@@ -3384,9 +3384,9 @@
     "semantic_hash": ""
   },
   "ml/preparer_eleve.py": {
-    "mtime": 1798229621.289947,
-    "seen": 1798230734.90584,
-    "ast_hash": "30c2335c5b977d48b04422d641426fff",
+    "mtime": 1798480074.238983,
+    "seen": 1798480474.5406163,
+    "ast_hash": "0aa4acc9e14f7fb00a1f7b4adf898cba",
     "semantic_hash": ""
   },
   "ml/preparer_mqa.py": {

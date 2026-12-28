@@ -60,6 +60,18 @@ def test_reponse_souple_et_accord_des_professeurs():
     assert P.fusionner([avis("aucune", "inconnue"), {"etat": "illisible"}]) is None
 
 
+def test_fusion_quand_un_juge_n_avait_pas_la_piece_dans_sa_liste():
+    """Les premières lectures n'avaient pas les 24 pièces ajoutées : leur « autre » ou leur pièce voisine ne compte pas contre
+    un juge qui avait la liste complète."""
+    f = P.fusionner([{**avis("autre"), "ancienne": True}, avis("neiman")])
+    assert f["cible"] == {"neiman": 1.0} and not f["plusieurs"]
+    assert P.fusionner([{**avis("demarreur"), "ancienne": True}, avis("neiman")])["cible"] == {"neiman": 1.0}
+    assert P.fusionner([avis("demarreur"), avis("neiman")])["cible"] == {"demarreur": 0.5, "neiman": 0.5}   # vrai désaccord
+    assert P.fusionner([{**avis("demarreur"), "ancienne": True}, avis("batterie")])["cible"] == {"demarreur": 0.5, "batterie": 0.5}
+    assert P.fusionner([avis("autre"), avis("autre")])["cible"] == {"autre": 1.0}
+    assert len(P.AJOUTEES) == 24
+
+
 def test_cas_anglais_ranges_par_piece_rare():
     assert "capteur-abs" in A.pieces_citees("The dealer replaced the left wheel speed sensor and the light went off.")
     assert "fusibles-cosses" in A.pieces_citees("It turned out to be a corroded ground under the battery tray.")

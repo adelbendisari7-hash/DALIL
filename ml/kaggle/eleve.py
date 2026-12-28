@@ -26,7 +26,7 @@ import torch
 from transformers import (AutoModelForMaskedLM, AutoModelForSequenceClassification, AutoTokenizer,
                           DataCollatorForLanguageModeling, get_linear_schedule_with_warmup)
 
-MAX_LEN = 256
+MAX_LEN = 256   # changé par --longueur ; un message de forum sur cinq dépasse 256 (mesuré le 28/12/2026)
 CARTE = "cuda" if torch.cuda.is_available() else "cpu"
 TMP, SORTIE = os.environ.get("ELEVE_TMP", "/tmp"), os.environ.get("ELEVE_SORTIE", "/kaggle/working")
 
@@ -130,8 +130,10 @@ def main():
     ap.add_argument("--equilibre", type=float, default=0.25, help="0 = fréquences des forums, 1 = toutes les pièces à égalité")
     ap.add_argument("--poids_min", type=float, default=0.0, help="0.45 = sans les étiquettes « probables » (comparaison)")
     ap.add_argument("--bruit", type=float, default=0.0, help="part des textes réécrits à chaque époque comme sur un téléphone")
+    ap.add_argument("--longueur", type=int, default=256, help="jetons lus par texte (question entière : 512)")
     ap.add_argument("--essai", type=int, default=0, help="essai du code sur N textes")
     a = ap.parse_args()
+    global MAX_LEN
     entree = next(r for r, _, f in os.walk(os.environ.get("ELEVE_ENTREE", "/kaggle/input")) if "train.jsonl" in f and "pieces.json" in f)
     sortie = f"{SORTIE}/{a.nom}"
     os.makedirs(sortie, exist_ok=True)
@@ -158,9 +160,10 @@ def main():
     for r in train:   # les pièces rares comptent un peu plus, sans dépasser 4 fois
         r["w"] = r["poids"] * min(4.0, (moyenne / compte[principale(r)]) ** a.equilibre)
     base = a.modele
-    if a.adaptation:
+    if a.adaptation:   # avant de changer la longueur : la lecture libre se fait par morceaux de 256
         base = adapter(a.modele, entree, a.adaptation, f"{TMP}/{a.nom}_adapte", a.graine,
                        garder=a.essai // 8 or None)
+    MAX_LEN = a.longueur
     tok = AutoTokenizer.from_pretrained(base)
     m = AutoModelForSequenceClassification.from_pretrained(base, num_labels=len(classes), id2label=dict(enumerate(classes)),
                                                            label2id=rang).to(CARTE)
