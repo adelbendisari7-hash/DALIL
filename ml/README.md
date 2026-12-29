@@ -510,3 +510,10 @@ mots-clés, ancien modèle 0,05 + `v7_v2` + `v7_av2` contre la version 6 (interv
 ne rapportent plus rien de net avec cette taille de modèle. Classifieur de la version 6, bonne pièce dans les 1 / 3 / 5 / 10 premières :
 49 / 72 / 81 / 90 % (validation) et 45 / 78 / 87 / 94 % (vrais cas) : la marge est dans le classement final, donc dans les questions de
 précision. Modèles : `ml/kaggle/_outputs/08_eleve_v7` (hors git).
+
+## Questions de précision apprises (29/12/2026, en cours)
+
+`ml/preparer_questions.py` (discussions à cause sûre, coupées avant la solution) -> `kaggle_run.py dataset-questions` -> carnet
+`09_questions_tpu` (`ml/kaggle/questions_tpu.py` : le second juge relève les réponses que le conducteur donne lui-même) ->
+`ml/apprendre_questions.py` (fréquence de chaque réponse pour chaque pièce, question la plus utile, reclassement). La mesure se fait
+sur `val` et `controle`, jamais appris ; un client présent répondrait plus souvent que l'auteur d'une discussion : c'est un minimum.

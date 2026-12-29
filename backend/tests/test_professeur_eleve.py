@@ -222,3 +222,49 @@ def test_piece_nommee_pese_moins_dans_un_long_message():
 def test_resume_sans_symptome_reconnu():
     assert P.SANS_SYMPTOME.search("L'auteur ne décrit pas les symptômes, il parle de la réparation.")
     assert not P.SANS_SYMPTOME.search("Le voyant moteur s'allume par intermittence sans aucun symptôme de conduite.")
+
+
+def test_questions_coupees_avant_la_solution():
+    import preparer_questions as Q
+    lignes = ["VÉHICULE : Clio", "QUESTION : elle cale", "MÉCANICIEN : c'est la pompe. À froid ou à chaud ? Essaie.",
+              "AUTEUR : seulement à chaud", "MÉCANICIEN : change le capteur", "AUTEUR : c'était bien le capteur PMH, merci", "AUTEUR : bye"]
+    suite = Q.couper_avant_solution(lignes, ["C'était bien le capteur PMH"])
+    assert suite == lignes[2:5]
+    t = Q.texte(lignes[0], "elle cale", suite)
+    assert "À froid ou à chaud ?" in t and "seulement à chaud" in t
+    assert "pompe" not in t and "capteur" not in t   # ni l'hypothèse du mécanicien, ni la solution
+    assert "[châssis]" in Q.texte("", "ma voiture est VF1AB2C00512345678 merci", [])   # 18 caractères : faute de copie
+    assert "SUITE" not in Q.texte("", "elle cale", ["MÉCANICIEN : à froid ou à chaud ?"])   # question sans réponse
+
+
+def test_reponses_relevees_verifiees():
+    import json
+    import re
+    espace = {"re": re, "json": json}
+    exec((ROOT / "ml" / "kaggle" / "questions_tpu.py").read_text(encoding="utf-8"), espace)
+    banque = [{"id": "a", "text": "A ?", "options": ["oui", "non"]}, {"id": "b", "text": "B ?", "options": ["x", "y", "z"]}]
+    v = espace["verifier_reponses"]
+    assert v('Voici {"debut": {"1": 2}, "suite": {"2": 3, "1": 1, "9": 1}}', banque) == {"debut": {"a": 1}, "suite": {"b": 2}}
+    assert v('{"debut": {"1": 5, "x": 1}, "suite": []}', banque) == {"debut": {}, "suite": {}}
+    assert v("rien", banque) is None
+    assert "2. B ? 1 = x ; 2 = y ; 3 = z" in espace["consignes_questions"](banque)
+
+
+def test_banque_de_questions_candidates():
+    import json
+    qs = json.loads((ROOT / "ml" / "questions_candidates.json").read_text(encoding="utf-8"))["questions"]
+    assert len({q["id"] for q in qs}) == len(qs) and all(2 <= len(set(q["options"])) == len(q["options"]) <= 8 for q in qs)
+
+
+def test_question_la_plus_utile_et_reclassement():
+    import apprendre_questions as A
+    banque = [{"id": "froid", "options": ["à froid", "à chaud"]}, {"id": "vide", "options": ["oui", "non"]}]
+    cas = [{"piece": "bougies", "reponses": {"froid": 0, "vide": i % 2}} for i in range(60)]
+    cas += [{"piece": "capteur", "reponses": {"froid": 1, "vide": i % 2}} for i in range(60)]
+    t = A.apprendre(cas, banque, {"bougies": "a", "capteur": "b", "rare": "a"})
+    assert all(abs(sum(f) - 1) < 0.01 for q in t.values() for f in q.values())
+    assert t["froid"]["bougies"][0] > 0.9 and t["froid"]["rare"][0] > 0.5   # pièce jamais vue : suit son système
+    p = {"bougies": 0.5, "capteur": 0.5}
+    assert A.choisir(p, t, set(), 1.0) == "froid" and A.choisir(p, t, {"froid", "vide"}, 1.0) is None
+    assert A.haut(A.maj(p, t["froid"], 1, 1.0), 1) == ["capteur"]
+    assert 0.5 < A.maj(p, t["froid"], 1, 0.3)["capteur"] < A.maj(p, t["froid"], 1, 1.0)["capteur"]

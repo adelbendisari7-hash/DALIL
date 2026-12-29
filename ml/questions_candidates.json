@@ -1,0 +1,454 @@
+{
+ "_note": "Questions candidates (29/12/2026) : cherchées dans les discussions des forums (ml/preparer_questions.py). Seules celles qui départagent vraiment les pièces entrent dans data/seed/faults.json.",
+ "questions": [
+  {
+   "id": "q_au_freinage",
+   "text": "Le symptôme apparaît-il surtout quand vous freinez ?",
+   "options": [
+    "Oui, au freinage",
+    "Non, même sans freiner"
+   ]
+  },
+  {
+   "id": "q_vibration_freinage",
+   "text": "Le volant ou la pédale vibre-t-il au freinage ?",
+   "options": [
+    "Oui",
+    "Non"
+   ]
+  },
+  {
+   "id": "q_bruit_vitesse",
+   "text": "Le bruit augmente-t-il avec la vitesse et change-t-il en virage ?",
+   "options": [
+    "Oui",
+    "Non, surtout sur les bosses"
+   ]
+  },
+  {
+   "id": "q_braquage",
+   "text": "Entendez-vous des claquements en braquant à fond ?",
+   "options": [
+    "Oui",
+    "Non"
+   ]
+  },
+  {
+   "id": "q_voyant_batterie",
+   "text": "Le voyant batterie reste-t-il allumé quand le moteur tourne ?",
+   "options": [
+    "Oui",
+    "Non"
+   ]
+  },
+  {
+   "id": "q_temperature_quand",
+   "text": "Quand la température monte-t-elle ?",
+   "options": [
+    "À l'arrêt ou dans les bouchons",
+    "Sur route, en roulant",
+    "Avec de la fumée blanche"
+   ]
+  },
+  {
+   "id": "q_flaque",
+   "text": "Voyez-vous une flaque sous la voiture ?",
+   "options": [
+    "Oui, liquide vert, rose ou bleu",
+    "Oui, huile brune ou noire",
+    "Oui, près d'une roue",
+    "Non"
+   ]
+  },
+  {
+   "id": "q_a_froid",
+   "text": "Le problème arrive-t-il surtout à froid, le matin ?",
+   "options": [
+    "Oui, surtout à froid",
+    "Non, plutôt à chaud",
+    "À froid comme à chaud"
+   ]
+  },
+  {
+   "id": "q_rates",
+   "text": "Le moteur tremble-t-il ou a-t-il des ratés au ralenti ?",
+   "options": [
+    "Oui, il tremble",
+    "Non"
+   ]
+  },
+  {
+   "id": "q_voyant_clignote",
+   "text": "Le voyant moteur clignote-t-il ?",
+   "options": [
+    "Oui, il clignote",
+    "Il est fixe ou éteint"
+   ]
+  },
+  {
+   "id": "q_regime_monte",
+   "text": "Le régime moteur monte-t-il sans que la voiture accélère ?",
+   "options": [
+    "Oui",
+    "Non"
+   ]
+  },
+  {
+   "id": "q_sifflement_quand",
+   "text": "Le sifflement est-il plus fort au démarrage à froid ou avec la clim ?",
+   "options": [
+    "Oui",
+    "Non, surtout en accélérant"
+   ]
+  },
+  {
+   "id": "q_fumee_couleur",
+   "text": "De quelle couleur est la fumée à l'échappement ?",
+   "options": [
+    "Noire",
+    "Blanche épaisse",
+    "Bleue",
+    "Pas de fumée"
+   ]
+  },
+  {
+   "id": "q_cle_son",
+   "text": "Quand vous tournez la clé, qu'entendez-vous ?",
+   "options": [
+    "Le démarreur tourne lentement",
+    "Un seul « clac »",
+    "Plusieurs « clacs » rapides",
+    "Rien du tout",
+    "Il tourne normalement, mais le moteur ne part pas",
+    "Elle démarre normalement"
+   ]
+  },
+  {
+   "id": "q_tableau",
+   "text": "Contact mis, comment sont les voyants du tableau de bord ?",
+   "options": [
+    "Ils s'allument normalement",
+    "Faibles, ou ils s'éteignent quand je démarre",
+    "Aucun ne s'allume",
+    "Ils clignotent ou font n'importe quoi"
+   ]
+  },
+  {
+   "id": "q_cables",
+   "text": "Avec des câbles ou une autre batterie, la voiture démarre-t-elle ?",
+   "options": [
+    "Oui",
+    "Non"
+   ]
+  },
+  {
+   "id": "q_batterie_age",
+   "text": "La batterie est-elle récente ?",
+   "options": [
+    "Oui, neuve ou contrôlée bonne",
+    "Non, elle est ancienne"
+   ]
+  },
+  {
+   "id": "q_plusieurs_elec",
+   "text": "D'autres équipements électriques ont-ils un problème en même temps ?",
+   "options": [
+    "Oui, plusieurs à la fois",
+    "Non, un seul équipement",
+    "Aucun problème électrique"
+   ]
+  },
+  {
+   "id": "q_par_moments",
+   "text": "La panne est-elle là tout le temps ?",
+   "options": [
+    "Oui, tout le temps",
+    "Non, elle va et vient"
+   ]
+  },
+  {
+   "id": "q_cale",
+   "text": "Le moteur s'arrête-t-il tout seul ?",
+   "options": [
+    "Oui, en roulant",
+    "Oui, au ralenti ou à l'arrêt",
+    "Non"
+   ]
+  },
+  {
+   "id": "q_redemarre",
+   "text": "Après s'être arrêté tout seul, le moteur redémarre-t-il ?",
+   "options": [
+    "Oui, tout de suite",
+    "Oui, mais il faut attendre",
+    "Non"
+   ]
+  },
+  {
+   "id": "q_puissance",
+   "text": "Quand la voiture manque-t-elle de puissance ?",
+   "options": [
+    "Tout le temps",
+    "D'un coup, et ça revient en coupant le contact",
+    "Surtout en accélérant fort ou en côte",
+    "Surtout à bas régime",
+    "Pas de manque de puissance"
+   ]
+  },
+  {
+   "id": "q_voyant",
+   "text": "Quel voyant est allumé ?",
+   "options": [
+    "Moteur",
+    "Préchauffage (ressort)",
+    "Batterie",
+    "Huile",
+    "Température",
+    "ABS ou frein",
+    "Airbag",
+    "Aucun"
+   ]
+  },
+  {
+   "id": "q_carburant",
+   "text": "La voiture roule-t-elle à l'essence ou au diesel ?",
+   "options": [
+    "Essence",
+    "Diesel",
+    "GPL"
+   ]
+  },
+  {
+   "id": "q_apres_travaux",
+   "text": "Le problème est-il apparu juste après une réparation ou un entretien ?",
+   "options": [
+    "Oui",
+    "Non"
+   ]
+  },
+  {
+   "id": "q_odeur",
+   "text": "Sentez-vous une odeur inhabituelle ?",
+   "options": [
+    "Carburant",
+    "Brûlé",
+    "Sucrée (liquide de refroidissement)",
+    "Non"
+   ]
+  },
+  {
+   "id": "q_ralenti",
+   "text": "Comment est le moteur au ralenti ?",
+   "options": [
+    "Régulier",
+    "Il monte et descend tout seul",
+    "Trop haut",
+    "Trop bas, il manque de caler"
+   ]
+  },
+  {
+   "id": "q_bruit_type",
+   "text": "Quel genre de bruit entendez-vous ?",
+   "options": [
+    "Claquement ou cognement",
+    "Sifflement",
+    "Grincement ou couinement",
+    "Ronronnement ou grondement",
+    "Pas de bruit"
+   ]
+  },
+  {
+   "id": "q_bruit_ou",
+   "text": "D'où vient le bruit ?",
+   "options": [
+    "Sous le capot",
+    "D'une roue avant",
+    "D'une roue arrière",
+    "Sous la voiture",
+    "De l'habitacle"
+   ]
+  },
+  {
+   "id": "q_bruit_regime",
+   "text": "Le bruit suit-il le moteur ou la vitesse de la voiture ?",
+   "options": [
+    "Le moteur, même à l'arrêt",
+    "La vitesse de la voiture"
+   ]
+  },
+  {
+   "id": "q_appui_embrayage",
+   "text": "Le problème change-t-il quand vous appuyez sur la pédale d'embrayage ?",
+   "options": [
+    "Oui",
+    "Non"
+   ]
+  },
+  {
+   "id": "q_pedale_frein",
+   "text": "Comment est la pédale de frein ?",
+   "options": [
+    "Molle, elle s'enfonce",
+    "Très dure",
+    "Normale"
+   ]
+  },
+  {
+   "id": "q_pedale_embrayage",
+   "text": "Comment est la pédale d'embrayage ?",
+   "options": [
+    "Molle, ou elle reste au plancher",
+    "Dure",
+    "Normale"
+   ]
+  },
+  {
+   "id": "q_vitesses",
+   "text": "Les vitesses passent-elles bien ?",
+   "options": [
+    "Oui, toutes",
+    "Difficilement, ou ça craque",
+    "Certaines ne passent pas ou sautent",
+    "Aucune ne passe"
+   ]
+  },
+  {
+   "id": "q_volant",
+   "text": "Que fait le volant ?",
+   "options": [
+    "Il est dur",
+    "Il a du jeu, ou la voiture tire d'un côté",
+    "Il tremble à une certaine vitesse",
+    "Rien d'anormal"
+   ]
+  },
+  {
+   "id": "q_niveau_eau",
+   "text": "Le niveau de liquide de refroidissement baisse-t-il ?",
+   "options": [
+    "Oui",
+    "Non"
+   ]
+  },
+  {
+   "id": "q_chauffage",
+   "text": "Le chauffage de l'habitacle marche-t-il ?",
+   "options": [
+    "Oui, il chauffe bien",
+    "L'air sort, mais froid",
+    "L'air ne sort pas, ou seulement sur certaines vitesses"
+   ]
+  },
+  {
+   "id": "q_conso_huile",
+   "text": "La voiture consomme-t-elle de l'huile entre deux vidanges ?",
+   "options": [
+    "Oui",
+    "Non"
+   ]
+  },
+  {
+   "id": "q_mayonnaise",
+   "text": "Voyez-vous une pâte beige sous le bouchon d'huile, ou de l'huile dans l'eau ?",
+   "options": [
+    "Oui",
+    "Non"
+   ]
+  },
+  {
+   "id": "q_aiguille_temp",
+   "text": "Que fait l'aiguille de température ?",
+   "options": [
+    "Elle monte trop",
+    "Elle reste trop basse",
+    "Elle bouge d'un coup, sans raison",
+    "Elle est normale"
+   ]
+  },
+  {
+   "id": "q_fusible",
+   "text": "Avez-vous regardé les fusibles ?",
+   "options": [
+    "Oui, un fusible était grillé",
+    "Oui, ils sont bons"
+   ]
+  },
+  {
+   "id": "q_bruit_pompe",
+   "text": "Contact mis, entendez-vous la pompe à carburant bourdonner à l'arrière ?",
+   "options": [
+    "Oui",
+    "Non"
+   ]
+  },
+  {
+   "id": "q_feux_stop",
+   "text": "Vos feux stop s'allument-ils quand vous freinez ?",
+   "options": [
+    "Oui",
+    "Non",
+    "Ils restent allumés"
+   ]
+  },
+  {
+   "id": "q_cle_bloque",
+   "text": "La clé tourne-t-elle bien dans le contact ?",
+   "options": [
+    "Oui",
+    "Elle est dure ou bloquée",
+    "Il faut la bouger pour que ça marche"
+   ]
+  },
+  {
+   "id": "q_voyant_cle",
+   "text": "Un voyant de clé ou d'antidémarrage clignote-t-il ?",
+   "options": [
+    "Oui",
+    "Non"
+   ]
+  },
+  {
+   "id": "q_un_seul_cote",
+   "text": "Le problème est-il d'un seul côté, ou sur une seule porte ou roue ?",
+   "options": [
+    "Un seul",
+    "Les deux, ou partout"
+   ]
+  },
+  {
+   "id": "q_humidite",
+   "text": "Est-ce pire par temps humide ou de pluie ?",
+   "options": [
+    "Oui",
+    "Non"
+   ]
+  },
+  {
+   "id": "q_reservoir",
+   "text": "Le réservoir était-il presque vide, ou veniez-vous de faire le plein ?",
+   "options": [
+    "Presque vide",
+    "Je venais de faire le plein",
+    "Ni l'un ni l'autre"
+   ]
+  },
+  {
+   "id": "q_clim",
+   "text": "Que fait la climatisation ?",
+   "options": [
+    "Elle ne refroidit plus",
+    "Elle fait du bruit ou coupe le moteur",
+    "Elle marche bien"
+   ]
+  },
+  {
+   "id": "q_kilometrage",
+   "text": "Combien de kilomètres a la voiture ?",
+   "options": [
+    "Moins de 100 000",
+    "De 100 000 à 200 000",
+    "Plus de 200 000"
+   ]
+  }
+ ]
+}

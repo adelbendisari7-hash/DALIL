@@ -795,6 +795,13 @@ def professeur_tpu(essais: list[tuple], **options) -> list[tuple[str, str]]:
             ("code", code), ("code", f"main_tpu({essais!r}{', ' + args if args else ''})")]
 
 
+def questions_tpu(**options) -> list[tuple[str, str]]:
+    code = "".join((HERE / f).read_text(encoding="utf-8") + "\n\n" for f in ("professeur.py", "professeur_tpu.py", "questions_tpu.py"))
+    return [("md", "# DALIL : réponses des conducteurs aux questions de précision (TPU)\n\nParamètres Kaggle : **TPU v5e-8**, "
+                   "**Internet activé**. Code : `ml/kaggle/questions_tpu.py`."),
+            ("code", code), ("code", f"main_questions({', '.join(f'{k}={v!r}' for k, v in options.items())})")]
+
+
 def eleve(par_carte: list[list[str]]) -> list[tuple[str, str]]:
     """Un ou plusieurs entraînements de ml/kaggle/eleve.py à la suite sur chaque carte, les deux cartes en même temps."""
     return [
@@ -848,6 +855,7 @@ NOTEBOOKS = {
     "07_professeur_d": professeur("gemma4", [("d", 16, True, 0, None)], lot=(0, 2), plan=RESTE),
     "07_professeur_e": professeur("gemma4", [("e", 16, True, 0, None)], lot=(1, 2), plan=RESTE),
     "07_professeur_tpu": professeur_tpu([("complet", None, 0, None)], heures=8.6, plan=TOUT),
+    "09_questions_tpu": questions_tpu(heures=6.0),   # 29/12/2026 : que répondent les conducteurs aux questions de précision ?
     "01_traduction": NB_TRANSLATE,
     "02_encodeur_fr": encoder("fr"),          # variante B sur textes traduits (après le carnet 01)
     "02_encodeur_enfr": encoder("en+fr"),     # variante B par transfert multilingue (sans traduction)

@@ -600,9 +600,9 @@
     "semantic_hash": "83d19da56998b787f993829d2639c536"
   },
   "ml/README.md": {
-    "mtime": 1798542854.621536,
-    "seen": 1798542873.129111,
-    "ast_hash": "4883eb5ab656e333fcf5aec265e9e5ac",
+    "mtime": 1798544341.3043413,
+    "seen": 1798544375.64677,
+    "ast_hash": "68596720445c8357f274a920c79f6ae9",
     "semantic_hash": ""
   },
   "backend/tests/test_models.py": {
@@ -630,9 +630,9 @@
     "semantic_hash": "2cce4676e61c82c45ce8b1bc858f5ac7"
   },
   "ml/kaggle/make_notebooks.py": {
-    "mtime": 1798542854.6559515,
-    "seen": 1798542873.129111,
-    "ast_hash": "a210077dc1c63b48ffccdec85ebe154e",
+    "mtime": 1798543582.0077066,
+    "seen": 1798544375.6456988,
+    "ast_hash": "160b1e1f3cc7aab854775b9090b84484",
     "semantic_hash": ""
   },
   "ml/results/20261114-1233-premier-banc.json": {
@@ -720,9 +720,9 @@
     "semantic_hash": "a909050b02722ca5f7fb253bc8d52bca"
   },
   "ml/kaggle/kaggle_run.py": {
-    "mtime": 1798211216.2322655,
-    "seen": 1798216838.4522004,
-    "ast_hash": "28dfd5d61bb34528ba10ff02d192bb46",
+    "mtime": 1798543582.0097134,
+    "seen": 1798544375.6456988,
+    "ast_hash": "94ffd639b2657303c9817084e8193d63",
     "semantic_hash": ""
   },
   "ml/results/20261114-1401-A-vs-B-enfr.json": {
@@ -864,9 +864,9 @@
     "semantic_hash": "60501d0ef00fe678e7fdd1b3fa59e129"
   },
   "docs/SUIVI.md": {
-    "mtime": 1798542854.621536,
-    "seen": 1798542873.129111,
-    "ast_hash": "6fa7e571373cedf2b091feb361bf74bc",
+    "mtime": 1798544341.2889912,
+    "seen": 1798544375.64677,
+    "ast_hash": "46d98aa59c8af13a9f723c920f974b93",
     "semantic_hash": ""
   },
   "ml/results/20261115-2244-lora-q8.md": {
@@ -3336,9 +3336,9 @@
     "semantic_hash": ""
   },
   "backend/tests/test_professeur_eleve.py": {
-    "mtime": 1798499043.1662421,
-    "seen": 1798499528.0846157,
-    "ast_hash": "54985434b95177bdacc56e90b40e6f23",
+    "mtime": 1798543883.713913,
+    "seen": 1798544375.6456988,
+    "ast_hash": "6e34a0a51ada487c203de3f3afcb9ed1",
     "semantic_hash": ""
   },
   "ml/evaluer_eleve.py": {
@@ -3405,6 +3405,30 @@
     "mtime": 1798229178.3603985,
     "seen": 1798230734.9048395,
     "ast_hash": "7a528e6bbf88d8e3213529ca74840398",
+    "semantic_hash": ""
+  },
+  "ml/apprendre_questions.py": {
+    "mtime": 1798543883.6971552,
+    "seen": 1798544375.6456988,
+    "ast_hash": "359223268eeaedcf300bbb2e643c68b3",
+    "semantic_hash": ""
+  },
+  "ml/kaggle/questions_tpu.py": {
+    "mtime": 1798543581.925424,
+    "seen": 1798544375.64677,
+    "ast_hash": "9937d50abfefaacfad8e5bfe7cc40b21",
+    "semantic_hash": ""
+  },
+  "ml/preparer_questions.py": {
+    "mtime": 1798543663.12257,
+    "seen": 1798544375.64677,
+    "ast_hash": "080c7ed22687105b74a3486ac3937913",
+    "semantic_hash": ""
+  },
+  "ml/questions_candidates.json": {
+    "mtime": 1798543515.7142546,
+    "seen": 1798544375.64677,
+    "ast_hash": "b184d5f74cb57a645cf29400f72bb8b3",
     "semantic_hash": ""
   },
   "frontend/package-lock.json": {

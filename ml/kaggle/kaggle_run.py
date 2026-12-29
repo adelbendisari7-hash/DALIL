@@ -41,12 +41,15 @@ ADAPTER_SLUG = "dalil-lora-adapter"
 ADAPTER_DIR = ROOT / "ml" / "artifacts" / "lora_adapter"
 DISCUSSIONS_SLUG = "dalil-discussions"   # discussions anonymisées (ml/preparer_discussions.py), privé
 ELEVE_SLUG = "dalil-eleve"               # jeu d'entraînement de l'élève (ml/preparer_eleve.py)
+QUESTIONS_SLUG = "dalil-questions"   # discussions coupées avant la solution (privé)
 NOTEBOOKS = {
     **{f"07_professeur_{x}": {"slug": f"dalil-07-professeur-{x.replace('_', '-')}", "outputs": ["etiquettes_*.jsonl"],
                               "base": DISCUSSIONS_SLUG} for x in ("essai_qwen4", "essai_gemma4", "a", "b", "c", "d", "e")},
     **{f"07_professeur_{x}": {"slug": f"dalil-07-professeur-{x.replace('_', '-')}", "outputs": ["etiquettes_*.jsonl", "vllm.log"],
                               "base": DISCUSSIONS_SLUG, "tpu": True} for x in ("essai_tpu", "tpu")},
     "08_eleve": {"slug": "dalil-08-eleve", "outputs": ["*.onnx", "*.json", "*.npz", "*.log"], "base": ELEVE_SLUG},
+    "09_questions_tpu": {"slug": "dalil-09-questions-tpu", "outputs": ["reponses_*.jsonl", "vllm.log"], "base": QUESTIONS_SLUG,
+                         "tpu": True},
     "01_traduction": {"slug": "dalil-01-traduction", "outputs": ["dalil_processed.zip"]},
     "02_encodeur_fr": {"slug": "dalil-02-encodeur-fr", "outputs": ["*_onnx.zip"]},
     "02_encodeur_enfr": {"slug": "dalil-02-encodeur-enfr", "outputs": ["*_onnx.zip"]},
@@ -234,6 +237,25 @@ def cmd_dataset_eleve() -> None:
     print(kaggle("datasets", "status", f"{user}/{ELEVE_SLUG}", check=False))
 
 
+def cmd_dataset_questions() -> None:
+    """Envoie les discussions coupées avant la solution et la banque de questions : jeu privé « dalil-questions »."""
+    user, src = username(), ROOT / "data" / "processed" / "questions"
+    folder = STAGING.with_name("staging-questions")
+    if folder.exists():
+        shutil.rmtree(folder, onexc=_force_remove)
+    folder.mkdir(parents=True)
+    for nom in ("a_lire_q.jsonl", "banque.json"):   # l'index (pièce trouvée, identifiants) reste sur le PC
+        shutil.copy2(src / nom, folder / nom)
+    (folder / "dataset-metadata.json").write_text(json.dumps({
+        "title": QUESTIONS_SLUG, "id": f"{user}/{QUESTIONS_SLUG}", "licenses": [{"name": "other"}],
+        "subtitle": "Questions de précision de DALIL (privé, forums anonymisés)"}, ensure_ascii=False, indent=2), encoding="utf-8")
+    if QUESTIONS_SLUG in kaggle("datasets", "list", "--mine", "-s", QUESTIONS_SLUG, check=False):
+        print(kaggle("datasets", "version", "-p", str(folder), "-m", "mise à jour", "-r", "zip"))
+    else:
+        print(kaggle("datasets", "create", "-p", str(folder), "-r", "zip"))   # privé par défaut
+    print(kaggle("datasets", "status", f"{user}/{QUESTIONS_SLUG}", check=False))
+
+
 def cmd_adapter() -> None:
     """Envoie l'adaptateur LoRA entraîné par le carnet 03 (ml/artifacts/lora_adapter) comme jeu de données privé,
     pour que le carnet 04 fasse évaluation, fusion et GGUF sans réentraîner."""
@@ -307,6 +329,8 @@ def main() -> None:
         cmd_dataset_discussions()
     elif cmd == "dataset-eleve":
         cmd_dataset_eleve()
+    elif cmd == "dataset-questions":
+        cmd_dataset_questions()
     elif cmd == "adapter":
         cmd_adapter()
     elif cmd in ("push", "status", "output"):
