@@ -1,7 +1,7 @@
 # Graph Report - DALIL  (2026-12-29)
 
 ## Corpus Check
-- 553 files · ~596,346 words
+- 553 files · ~596,682 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 66 file(s) not represented in the graph (top: .ipynb 21, (none) 12, .jsonl 4)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `644a1e1e`
+- Built from commit: `a656781d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -835,7 +835,7 @@ Cohesion: 0.40
 Nodes (3): CACHEABLE_API, PAGES, SHELL_URLS
 
 ## Knowledge Gaps
-- **55 isolated node(s):** `RFC-6238`, `DEBIAN_FRONTEND`, `Éléments hors GitHub (modèles, données privées, secrets)`, `Prérequis (Git, Python 3.12, Node.js 22)`, `Une branche par tâche et pull request` (+50 more)
+- **55 isolated node(s):** `RFC-6238`, `DEBIAN_FRONTEND`, `deploy/docker-compose.prod.yml avec Caddy (https)`, `Refus de démarrer avec des réglages de développement`, `Exemples d'amorçage synthétiques du classifieur` (+50 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1559 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **26 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -843,15 +843,15 @@ Nodes (3): CACHEABLE_API, PAGES, SHELL_URLS
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Carte du code` connect `datetime` to `fuel.py`, `shop_onboarding.py`, `Product`, `react`, `run_diagnosis`, `security.py`, `recalls.py`, `VehicleVariant`, `Plan : côté magasin`, `sound.py`, `services/push.py`, `Écran du son moteur`, `Consignes du projet (CLAUDE.md)`, `sounds.py`, `ShopMember`, `llm.py`, `media.py`, `PartHold`, `UserVehicle`, `shop_stats.py`, `main.py`, `test_notes_avis.py`?**
-  _High betweenness centrality (0.180) - this node is a cross-community bridge._
+  _High betweenness centrality (0.156) - this node is a cross-community bridge._
 - **Are the 190 inferred relationships involving `User` (e.g. with `main()` and `_clear_user()`) actually correct?**
   _`User` has 190 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `RFC-6238`, `DEBIAN_FRONTEND`, `Éléments hors GitHub (modèles, données privées, secrets)` to the rest of the system?**
+- **What connects `RFC-6238`, `DEBIAN_FRONTEND`, `deploy/docker-compose.prod.yml avec Caddy (https)` to the rest of the system?**
   _55 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `locale` be split into smaller, more focused modules?**
   _Cohesion score 0.07607843137254902 - nodes in this community are weakly interconnected._
 - **Why does `Commandes du projet` connect `sys` to `PartCategory`, `Démonstration de soutenance (5 minutes)`, `demo_soutenance.py`, `train_baseline.py`, `Loading`, `import_osm.py`, `sys`, `run.py`, `Sauvegardes chiffrées`, `json`, `Chaîne ML et carnets Kaggle (docs)`, `re`, `Essais à Oran (protocole)`, `Consignes du projet (CLAUDE.md)`, `Sécurité de DALIL (docs)`, `Son du moteur et vecteurs (2) (2)`?**
-  _High betweenness centrality (0.105) - this node is a cross-community bridge._
+  _High betweenness centrality (0.095) - this node is a cross-community bridge._
 - **Are the 83 inferred relationships involving `Shop` (e.g. with `contacted_shops()` and `_fill_visit()`) actually correct?**
   _`Shop` has 83 INFERRED edges - model-reasoned connections that need verification._
 - **Should `account.py` be split into smaller, more focused modules?**

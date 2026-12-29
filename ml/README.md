@@ -482,7 +482,7 @@ la vraie proportion de pièces ajoutées (une panne sur quatre). Les 359 cas n'e
 entre 24 pièces de plus, y perd en première place (perte nette en mots-clés, dans la marge en hybride), peu dans les trois. Refus des textes hors sujet inchangés (18 sur 18). Alerte « ne roulez pas » quand la vraie
 cause est grave : 119 -> 128 sur 160. La mesure hybride a été arrêtée à mi-parcours (ordre tiré au hasard, 14 s par cas).
 
-**Version 7, en apprentissage (28/12/2026).** Le second juge (Qwen, `07_professeur_tpu`) a relu 97 865 discussions en 7 h 45, dont
+**Version 7, mesurée et non retenue (28 et 29/12/2026).** Le second juge (Qwen, `07_professeur_tpu`) a relu 97 865 discussions en 7 h 45, dont
 toutes les françaises. Sur les 843 cas vérifiés à la main lus par les deux : bonne pièce dans 90,9 % des cas, contre 88,1 % pour
 Gemma ; 93,7 % sur les 781 où ils donnent la même. Sur tout le corpus : même pièce 50 547, pièces différentes 17 779, un seul
 trouve 16 275. Avec la liste de 105 pièces, Qwen ne range plus que 4,6 % des pannes dans « autre », très dispersées : la liste
@@ -495,3 +495,18 @@ Premier passage (`v2`, 704 questions de validation) : 512 jetons 46,0 % en premi
 Mélange provisoire (ancien modèle 0,05 + `v7_v2` + `v6_av2`) contre la version 6 : 416 questions de validation où les deux juges
 sont d'accord et que la version 6 n'a pas apprises, +0,2 point en premier et +1,2 dans les trois ; 359 vrais cas, +1,9 et -0,3.
 Tous ces écarts sont dans la marge du hasard : rien n'est remplacé avant les deux `av2`.
+
+**Résultat final de la version 7 (29/12/2026) : non retenue.** 24 mélanges comparés : aucun écart net. Chaîne complète, recherche par
+mots-clés, ancien modèle 0,05 + `v7_v2` + `v7_av2` contre la version 6 (intervalle à 95 %) :
+
+| Jeu | En premier | Dans les trois premières |
+| --- | --- | --- |
+| Validation, deux juges d'accord, jamais apprise (416) | 194 -> 201 (+1,7 [-1,0 ; +4,3]) | 294 -> 301 (+1,7 [-1,0 ; +4,3]) |
+| Vrais cas vérifiés (359) | 152 -> 152 (0 [-3,3 ; +3,3]) | 255 -> 247 (-2,2 [-5,0 ; +0,6]) |
+| Cas neufs (51) | 24 -> 23 | 38 -> 35 |
+| Pièces ajoutées (23) | 12 -> 11 | 18 -> 19 |
+
+`av2_freq` (fréquences réelles des pièces) ne fait pas mieux que `av2`. Plus de textes, de meilleures étiquettes et des messages entiers
+ne rapportent plus rien de net avec cette taille de modèle. Classifieur de la version 6, bonne pièce dans les 1 / 3 / 5 / 10 premières :
+49 / 72 / 81 / 90 % (validation) et 45 / 78 / 87 / 94 % (vrais cas) : la marge est dans le classement final, donc dans les questions de
+précision. Modèles : `ml/kaggle/_outputs/08_eleve_v7` (hors git).

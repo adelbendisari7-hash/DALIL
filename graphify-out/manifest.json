@@ -600,9 +600,9 @@
     "semantic_hash": "83d19da56998b787f993829d2639c536"
   },
   "ml/README.md": {
-    "mtime": 1798499518.6040633,
-    "seen": 1798499528.09241,
-    "ast_hash": "a1e5aa0a82beb1a38132ea0cc9d5c081",
+    "mtime": 1798542854.621536,
+    "seen": 1798542873.129111,
+    "ast_hash": "4883eb5ab656e333fcf5aec265e9e5ac",
     "semantic_hash": ""
   },
   "backend/tests/test_models.py": {
@@ -630,9 +630,9 @@
     "semantic_hash": "2cce4676e61c82c45ce8b1bc858f5ac7"
   },
   "ml/kaggle/make_notebooks.py": {
-    "mtime": 1798499164.3658037,
-    "seen": 1798499528.092089,
-    "ast_hash": "6094f7cacce675f0306c525ef81ab28a",
+    "mtime": 1798542854.6559515,
+    "seen": 1798542873.129111,
+    "ast_hash": "a210077dc1c63b48ffccdec85ebe154e",
     "semantic_hash": ""
   },
   "ml/results/20261114-1233-premier-banc.json": {
@@ -864,9 +864,9 @@
     "semantic_hash": "60501d0ef00fe678e7fdd1b3fa59e129"
   },
   "docs/SUIVI.md": {
-    "mtime": 1798499380.7809513,
-    "seen": 1798499528.092089,
-    "ast_hash": "d3487e4ad68e27c2121ede3b36a9ddd9",
+    "mtime": 1798542854.621536,
+    "seen": 1798542873.129111,
+    "ast_hash": "6fa7e571373cedf2b091feb361bf74bc",
     "semantic_hash": ""
   },
   "ml/results/20261115-2244-lora-q8.md": {

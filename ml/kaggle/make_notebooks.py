@@ -832,6 +832,7 @@ NOTEBOOKS = {
     # (déjà vu : les étiquettes « probables » aident ; renforcer les pièces rares, le bruit ou une autre graine : rien de net)
     # Premier passage : v2 (512) et v2_256 finis ; 512 aide un peu (validation, 3 premières : 71,2 % contre 69,6 %). Les deux
     # av2 avaient débordé de la mémoire de la carte : relancés seuls le 29/12, un par carte (lots coupés, « portions »).
+    # Résultat : aucun gain net sur la version 6, version 7 non retenue (ml/README.md).
     "08_eleve": eleve([["--modele almanach/camembertav2-base --nom av2 --epoques 5 --lr 3e-5 --bruit 0.35 --longueur 512"],
                        ["--modele almanach/camembertav2-base --nom av2_freq --epoques 5 --lr 3e-5 --bruit 0.35 --longueur 512 "
                         "--equilibre 0"]]),
