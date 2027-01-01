@@ -21,7 +21,8 @@ def diag(client, text="", **kw):
 
 
 @pytest.mark.parametrize("text", ["mon téléphone ne charge plus la batterie", "mon frigo ne refroidit plus", "la machine à laver fuit",
-                                  "ma moto ne démarre plus", "الثلاجة ما تبردش"])
+                                  "ma moto ne démarre plus", "le robinet de la cuisine fuit", "recette de couscous",
+                                  "comment changer le mot de passe de mon compte", "الثلاجة ما تبردش"])
 def test_autre_objet_qu_une_voiture(client, text):
     r = diag(client, text)
     assert r["status"] == "unknown" and not r["causes"] and r["message"] == signs.OTHER_OBJECT

@@ -36,7 +36,8 @@
 ### 4.1 Diagnostic
 
 - Description par **texte**, **dictée**, **bruit du moteur** (15 secondes enregistrées, reconnues par un modèle de sons), **code OBD-II** (codes expliqués en français) et **voyants** du tableau de bord.
-- **Questions de précision** quand deux causes sont trop proches ; réponse « je ne sais pas » sous un seuil de confiance.
+- **Questions de précision** quand deux causes sont trop proches ; le client peut répondre « Je ne sais pas ». Sous un seuil de confiance, c'est DALIL qui dit ne pas savoir.
+- **Détail à ajouter** : après une description de moins de 12 mots, le client complète sur place, et le diagnostic est refait.
 - **Règles de sûreté** : freinage, direction, roue ou pneu, surchauffe, pression d'huile affichent « ne roulez pas » en premier ; un feu ou une fuite de carburant a sa propre consigne (sortir, s'éloigner, Protection civile) ; chaque résultat rappelle qu'il s'agit d'une aide.
 - **Darija** (lettres latines et arabes) et **fautes courantes** reconnues par un lexique avant toute la chaîne.
 - **Hors sujet** (téléphone, réfrigérateur, moto, politesse) : aucune pièce de voiture n'est proposée.
@@ -96,7 +97,7 @@ Mots de passe chiffrés (scrypt), double authentification obligatoire pour l'adm
 | C. Recherche + modèle de langage affiné | 82 % | 20 s |
 | D. Chaîne complète + modèle de langage affiné | 88 % | 20 à 46 s |
 
-- **En service** : un mélange de trois classifieurs. Un classifieur à deux niveaux (le modèle de référence propose, un modèle de familles appris sur de vrais cas de forums reclasse) décide seul sur les phrases courtes ; deux modèles français de type CamemBERT prennent le relais sur les descriptions détaillées. Ils ont été entraînés par la méthode « professeur et élève » : un grand modèle ouvert a lu 102 714 discussions de forums et donné la pièce en cause, les petits modèles ont appris à la trouver depuis la question seule. Sur 185 vrais cas vérifiés et jamais appris, la bonne pièce est en premier dans 46 % des cas et dans les trois premières dans 74 % (ancien modèle, sur les 359 cas du même jeu : 38 % et 61 %). Sur un tirage plus difficile de 233 pannes, avec leur vraie part de pièces ajoutées récemment (une sur quatre), la bonne pièce est en premier dans 39 % des cas et dans les trois premières dans 64 %.
+- **En service** : un mélange de trois classifieurs. Un classifieur à deux niveaux (le modèle de référence propose, un modèle de familles appris sur de vrais cas de forums reclasse) et deux modèles français de type CamemBERT, dont le poids augmente avec la longueur du texte ; le premier décide seul sur les phrases courtes en darija ou en arabe, que les deux autres n'ont pas apprises. Ils ont été entraînés par la méthode « professeur et élève » : un grand modèle ouvert a lu 102 714 discussions de forums et donné la pièce en cause, les petits modèles ont appris à la trouver depuis la question seule. Sur 185 vrais cas vérifiés et jamais appris, la bonne pièce est en premier dans 46 % des cas et dans les trois premières dans 74 % (ancien modèle, sur les 359 cas du même jeu : 38 % et 61 %). Sur un tirage plus difficile de 233 pannes, avec leur vraie part de pièces ajoutées récemment (une sur quatre), la bonne pièce est en premier dans 39 % des cas et dans les trois premières dans 64 %.
 - **Modèle de langage** : le modèle de langage affiné (Qwen3-4B + LoRA, entraîné sur Kaggle) reste une option : il ne gagne pas assez en précision pour ses 20 à 46 secondes sur le processeur d'un portable, alors que le cahier demande moins de 10 secondes.
 - **Sons du moteur** : modèle général exporté en ONNX, plus une empreinte propre à chaque voiture.
 - **Chiffre du mémoire** : il viendra du jeu de test d'Oran (cas réels annotés par des mécaniciens), qui ne sert jamais à entraîner.
@@ -143,6 +144,6 @@ Mots de passe chiffrés (scrypt), double authentification obligatoire pour l'adm
 | Tables de la base | 51 |
 | Clés étrangères | 84 |
 | Migrations | 32 |
-| Tests automatiques de l'API | 399 |
-| Fichiers de scénarios de bout en bout (navigateur) | 15 |
+| Tests automatiques de l'API | 647 |
+| Fichiers de scénarios de bout en bout (navigateur) | 17 |
 | Wilayas couvertes | 69 |

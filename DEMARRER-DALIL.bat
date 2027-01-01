@@ -72,7 +72,8 @@ rem Recherche par vecteurs + reclassement (retombe sur les mots-cles si les mode
 set "DALIL_RETRIEVAL_MODE=hybrid"
 rem Classifieur, fichiers locaux hors git. Nouveau modele (version 6, 26/12/2026) : deux eleves francais appris sur 102 000 discussions
 rem de forums, melanges a l'ancien (ml\README.md, derniere section). S'il manque un fichier : version 5, puis ancien classifieur a deux
-rem niveaux ; s'il manque aussi : modele de reference. Pour revenir en arriere : OLD_MODEL=5 (version 5) ou OLD_MODEL=1 (ancien).
+rem niveaux ; s'il manque aussi : modele de reference. 01/01/2027 : version 6b, memes modeles, phrases courtes mieux comprises.
+rem Pour revenir en arriere : OLD_MODEL=6 (version 6), OLD_MODEL=5 (version 5) ou OLD_MODEL=1 (ancien).
 set "OLD_MODEL=0"
 if exist "ml\artifacts\famille_rerank_a0.25.joblib" (
   set "DALIL_CLASSIFIER_PATH=%~dp0ml\artifacts\famille_rerank_a0.25.joblib"
@@ -85,6 +86,10 @@ if not "%OLD_MODEL%"=="1" if exist "ml\artifacts\famille_rerank_a0.25.joblib" if
 if not "%OLD_MODEL%"=="1" if not "%OLD_MODEL%"=="5" if exist "ml\artifacts\famille_rerank_a0.25.joblib" if exist "ml\artifacts\melange_v6.joblib" if exist "ml\artifacts\eleve\v6_v2\model.onnx" if exist "ml\artifacts\eleve\v6_av2\model.onnx" (
   set "DALIL_CLASSIFIER_PATH=%~dp0ml\artifacts\melange_v6.joblib"
   set "DALIL_MODEL_VERSION=v6-eleves-20261226"
+)
+if "%OLD_MODEL%"=="0" if exist "ml\artifacts\famille_rerank_a0.25.joblib" if exist "ml\artifacts\melange_v6b.joblib" if exist "ml\artifacts\eleve\v6_v2\model.onnx" if exist "ml\artifacts\eleve\v6_av2\model.onnx" (
+  set "DALIL_CLASSIFIER_PATH=%~dp0ml\artifacts\melange_v6b.joblib"
+  set "DALIL_MODEL_VERSION=v6b-phrases-courtes-20270101"
 )
 echo      Classifieur : %DALIL_MODEL_VERSION%
 if not "%USE_LLM%"=="1" (

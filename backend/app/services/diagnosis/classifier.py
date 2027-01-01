@@ -192,17 +192,20 @@ class BlendedClassifier:
     """Mélange de classifieurs (ml/assembler_melange.py) : l'ancien modèle et les « élèves » appris sur les forums.
 
     `short` : (part du premier modèle pour un texte court, mots en dessous desquels un texte est court, mots à partir
-    desquels il est long). L'ancien modèle, appris sur des phrases brèves, y reste meilleur ; les élèves le dépassent
-    nettement sur les descriptions détaillées. Entre les deux longueurs, la part varie en ligne droite.
+    desquels il est long). Entre les deux longueurs, la part varie en ligne droite. `short_dialect` : la même chose pour
+    un texte venu de la darija ou de l'arabe (traduit mot à mot, souvent à moitié) : l'ancien modèle y reste meilleur,
+    les élèves n'ayant lu que du français de forum.
 
     `part_fault` : panne de chaque pièce. S'il est donné, le mélange se fait au niveau des pannes (cible « fault ») : passer
     par les pièces étale ensuite chacune sur plusieurs pannes et dilue la confiance."""
 
     def __init__(self, members: list, weights: list[float], main_part: dict[str, str], version: str | None = None,
-                 short: tuple[float, int, int] | None = None, part_fault: dict[str, str] | None = None):
+                 short: tuple[float, int, int] | None = None, part_fault: dict[str, str] | None = None,
+                 short_dialect: tuple[float, int, int] | None = None):
         self.part_fault = part_fault or {}
         self.target = "fault" if part_fault else "part"
         self.short = tuple(short) if short else None
+        self.short_dialect = tuple(short_dialect) if short_dialect else self.short
         self.members, self.weights, self.main_part = members, [float(w) for w in weights], main_part
         self.version = version or "+".join(str(m.version) for m in members)
         name = self.part_fault if part_fault else main_part
@@ -210,15 +213,15 @@ class BlendedClassifier:
         self.labels: list[str] = sorted(set().union(*seen))
         self.unknown_to_first = set(self.labels) - seen[0]
 
-    def predict_proba(self, text: str) -> dict[str, float]:
+    def predict_proba(self, text: str, dialect: bool = False) -> dict[str, float]:
         proba = self._fault_proba if self.part_fault else self._part_proba
-        dists, weights = [proba(m, text) for m in self.members], self.weights_for(text)
+        dists, weights = [proba(m, text) for m in self.members], self.weights_for(text, dialect)
         return blend([self._completed(dists, sum(weights[1:]) / (sum(self.weights[1:]) or 1.0)), *dists[1:]], weights)
 
     def _completed(self, dists: list[dict[str, float]], share: float) -> dict[str, float]:
         """L'ancien modèle n'a jamais vu certaines pannes : il n'en dit rien, au lieu de les exclure. Elles reçoivent la
-        probabilité que leur donnent les autres modèles, et les siennes se partagent le reste. `share` : 0 pour un texte
-        court, où il décide seul ; 1 pour un texte long."""
+        probabilité que leur donnent les autres modèles, et les siennes se partagent le reste. `share` : 0 quand il
+        décide seul ; 1 pour un texte long."""
         if not self.unknown_to_first or len(dists) < 2:
             return dists[0]
         others = blend(dists[1:], [w / sum(self.weights[1:]) for w in self.weights[1:]])
@@ -240,10 +243,11 @@ class BlendedClassifier:
         total = sum(probs.values()) or 1.0
         return {k: v / total for k, v in probs.items()}
 
-    def weights_for(self, text: str) -> list[float]:
-        if not self.short:
+    def weights_for(self, text: str, dialect: bool = False) -> list[float]:
+        rule = self.short_dialect if dialect else self.short
+        if not rule:
             return self.weights
-        first, (short, low, high) = self.weights[0], self.short
+        first, (short, low, high) = self.weights[0], rule
         k = min(1.0, max(0.0, (len(text.split()) - low) / (high - low)))
         w = short + (first - short) * k
         rest = (1 - w) / ((sum(self.weights) - first) or 1.0)
@@ -259,7 +263,7 @@ def load_classifier(path: Path):
     if isinstance(obj, dict) and obj.get("kind") == "blend":   # chemins des membres relatifs au fichier
         members = [load_classifier((path.parent / m["path"]).resolve()) for m in obj["members"]]
         return BlendedClassifier(members, [m["weight"] for m in obj["members"]], obj["main_part"], obj.get("version"),
-                                 obj.get("short"), obj.get("part_fault"))
+                                 obj.get("short"), obj.get("part_fault"), obj.get("short_dialect"))
     if isinstance(obj, dict) and obj.get("kind") == "family_rerank":
         if obj.get("base_onnx"):   # premier niveau ONNX (CamemBERT-pièces), dossier relatif au fichier .joblib
             base = OnnxEncoderClassifier((path.parent / obj["base_onnx"]).resolve())

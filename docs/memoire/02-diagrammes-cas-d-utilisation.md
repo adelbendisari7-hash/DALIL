@@ -23,7 +23,7 @@ Les diagrammes montrent ce que chaque acteur fait avec DALIL. Ils correspondent 
 
 ![Cas d'utilisation : diagnostic et recherche de pièce](images/uc-2-automobiliste-diagnostic.png)
 
-Le diagnostic comprend toujours le choix du véhicule ; la dictée, le bruit du moteur, le code OBD, les voyants et les questions de précision s'y ajoutent au besoin. Le résultat mène aux magasins qui ont la pièce.
+Le diagnostic comprend toujours le choix du véhicule ; la dictée, le bruit du moteur, le code OBD, les voyants et les précisions (questions, détail ajouté) s'y ajoutent au besoin. Le résultat mène aux magasins qui ont la pièce.
 
 ## 3. Client inscrit : voitures et services du compte
 
@@ -52,7 +52,8 @@ Le mécanicien note le prénom du client, jamais son numéro. Les magasins qui r
 | Acteur principal | Automobiliste (visiteur ou client) |
 | Précondition | Aucune (pas de compte nécessaire) |
 | Scénario nominal | 1. L'automobiliste choisit son véhicule (marque, modèle, année, motorisation). 2. Il décrit la panne par écrit, à la voix ou en faisant écouter le bruit du moteur ; il peut ajouter un code OBD et les voyants allumés. 3. DALIL analyse la description et affiche jusqu'à trois causes, chacune avec la pièce concernée et un niveau de confiance. 4. L'automobiliste choisit une pièce et voit les magasins classés. |
-| Variante 3a | Deux causes sont trop proches : DALIL pose une à trois questions fermées, puis affine le résultat. |
+| Variante 3a | Deux causes sont trop proches : DALIL pose une à trois questions fermées (« Je ne sais pas » est une réponse possible), puis affine le résultat. |
+| Variante 3a bis | La description fait moins de 12 mots : DALIL propose d'ajouter un détail et refait le diagnostic avec le texte complété. |
 | Variante 3b | La confiance est trop basse ou la demande est hors sujet : DALIL répond qu'il ne sait pas et conseille un mécanicien. |
 | Variante 3c | La panne touche la sécurité (freins, direction, carburant, surchauffe) : « ne roulez pas » s'affiche en premier. |
 | Postcondition | Le diagnostic est enregistré avec la version du modèle et les passages utilisés. |

@@ -54,7 +54,8 @@ class DiagnosisRequest(BaseModel):
 
 
 class AnswersRequest(BaseModel):
-    answers: dict[str, int]
+    answers: dict[str, int] = Field(default_factory=dict, max_length=20)   # numéro de l'option ; -1 : « Je ne sais pas »
+    details: str = Field("", max_length=500)   # ce que le client ajoute à une description courte
     defer_llm: bool = False
 
 

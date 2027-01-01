@@ -26,6 +26,7 @@ type Result = {
   understood?: string | null;
   lights?: { id: string; state: "fixe" | "clignote" }[];
   sound?: { type: string; p: number }[];
+  short?: boolean;   // description courte : l'écran propose d'ajouter un détail
 };
 
 function shopsHref(r: Result, p: Part) {
@@ -181,6 +182,7 @@ function spoken(r: Result): string {
 export default function DiagnosticResult() {
   const { id } = useParams<{ id: string }>();
   const [r, setR] = useState<Result | null>(null);
+  const [details, setDetails] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   // Sans réseau : le dernier diagnostic gardé sur l'appareil, avec sa date
@@ -217,12 +219,17 @@ export default function DiagnosticResult() {
     return () => clearInterval(timer);
   }, [r?.llm, id]);
 
-  async function answer(qid: string, idx: number) {
+  // Réponse à une question (-1 : « Je ne sais pas ») ou détail ajouté à une description courte : le diagnostic est refait
+  async function refine(more: { answers?: Record<string, number>; details?: string }) {
     if (!r) return;
     setBusy(true);
     try {
-      const next = await api<Result>(`/diagnosis/${r.session_id}/answers`, { method: "POST", json: { answers: { [qid]: idx }, defer_llm: true } });
+      const next = await api<Result>(`/diagnosis/${r.session_id}/answers`, { method: "POST", json: { ...more, defer_llm: true } });
       setR({ ...next, variant_id: r.variant_id });
+      if (more.details) {
+        setDetails("");
+        window.scrollTo({ top: 0 });
+      }
     } catch (e) {
       setError(e instanceof ApiError && e.message ? e.message : t("common.error"));
     }
@@ -231,6 +238,17 @@ export default function DiagnosticResult() {
 
   if (error) return <p className="err" role="alert">{error}</p>;
   if (!r) return <Loading />;
+
+  // Une description de quelques mots se trompe bien plus souvent : on demande un détail, sans tout recommencer
+  const more = r.short && !offline && r.llm !== "pending" && (
+    <form className="questions more-details" aria-busy={busy}
+      onSubmit={(e) => { e.preventDefault(); if (details.trim()) refine({ details: details.trim() }); }}>
+      <label htmlFor="more-details">{t("result.more")}</label>
+      <textarea id="more-details" rows={2} maxLength={500} value={details} placeholder={t("result.more.placeholder")}
+        onChange={(e) => setDetails(e.target.value)} />
+      <button type="submit" className="btn btn-primary" disabled={busy || !details.trim()}>{t("result.more.submit")}</button>
+    </form>
+  );
 
   return (
     <article>
@@ -266,6 +284,7 @@ export default function DiagnosticResult() {
         <section>
           <h1>{t("result.unknown.title")}</h1>
           <p>{r.message}</p>
+          {more}
           {r.dtc_parts.length > 0 && (
             <>
               <h3>{t("result.dtc.parts")}</h3>
@@ -291,8 +310,9 @@ export default function DiagnosticResult() {
                   <p>{q.text}</p>
                   <div className="chips">
                     {q.options.map((o, i) => (
-                      <button key={o} type="button" className="chip" disabled={busy} onClick={() => answer(q.id, i)}>{o}</button>
+                      <button key={o} type="button" className="chip" disabled={busy} onClick={() => refine({ answers: { [q.id]: i } })}>{o}</button>
                     ))}
+                    <button type="button" className="chip chip-quiet" disabled={busy} onClick={() => refine({ answers: { [q.id]: -1 } })}>{t("result.dontKnow")}</button>
                   </div>
                 </div>
               ))}
@@ -330,6 +350,7 @@ export default function DiagnosticResult() {
               </li>
             ))}
           </ol>
+          {more}
           <div className="card">
             <DiagnosisFeedback r={r} />
             {!offline && r.causes.length > 0 && <SecondOpinion sessionId={r.session_id} firstCause={r.causes[0].name} />}

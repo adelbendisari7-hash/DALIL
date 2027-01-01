@@ -121,6 +121,20 @@ def test_melange_par_panne_et_selon_la_longueur(tmp_path):
     assert m.predict_proba("mot " * 60)["neiman_hs"] > 0.75 and m.predict_proba("mot " * 5)["neiman_hs"] < 0.01
 
 
+def test_melange_garde_l_ancien_modele_pour_la_darija():
+    """Phrase courte en français : les élèves pèsent ; venue de la darija ou de l'arabe : l'ancien modèle décide seul."""
+    class Fixe:
+        def __init__(self, probs):
+            self.target, self.probs, self.labels, self.version = "fault", probs, list(probs), "f"
+        def predict_proba(self, text):
+            return self.probs
+    a, b = Fixe({"x": 0.9, "y": 0.1}), Fixe({"x": 0.1, "y": 0.9})
+    m = C.BlendedClassifier([a, b], [0.05, 0.95], {}, short=(0.3, 8, 30), part_fault={"p": "x"}, short_dialect=(1.0, 8, 30))
+    assert m.weights_for("mot " * 5) == pytest.approx([0.3, 0.7]) and m.weights_for("mot " * 5, dialect=True) == [1.0, 0.0]
+    assert m.weights_for("mot " * 60) == pytest.approx(m.weights_for("mot " * 60, dialect=True))
+    assert m.predict_proba("mot mot")["y"] > 0.5 and m.predict_proba("mot mot", dialect=True)["x"] == pytest.approx(0.9, abs=0.001)
+
+
 def test_chaque_piece_a_une_panne_pour_le_melange():
     from pipeline.taxonomy_map import taxonomy
     assert set(M.pannes_des_pieces()) == set(taxonomy()["parent"])

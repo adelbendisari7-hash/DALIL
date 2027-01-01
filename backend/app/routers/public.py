@@ -249,6 +249,8 @@ def diagnosis_answers(session_id: int, body: AnswersRequest, background: Backgro
                       token: str | None = Query(None, max_length=64), user: User | None = Depends(current_user_optional)):
     sess = _own_session(db, session_id, token, user)
     answers = {**(sess.answers or {}), **body.answers}
+    if body.details.strip():   # même diagnostic, description complétée : tout est relu, alertes de danger comprises
+        sess.input_text = ". ".join(t for t in ((sess.input_text or "").strip(" ."), body.details.strip()) if t)[:2500]
     inp = DiagnosisInput(text=sess.input_text, variant_id=sess.variant_id, dtc_codes=sess.dtc_codes or [], answers=answers,
                          lights=sess.warning_lights or [], sound=sess.engine_sound or [])
     mode = (sess.result_json or {}).get("mode", "full")

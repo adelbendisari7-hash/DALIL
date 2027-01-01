@@ -136,6 +136,35 @@ def test_questions_de_precision(client):
         assert q["id"] not in [x["id"] for x in r2["questions"]]
 
 
+def test_je_ne_sais_pas(client):
+    """« Je ne sais pas » (-1) ne change pas le classement, n'est pas reposée, et ne rend pas sûr un texte d'un seul mot."""
+    r = client.post(f"{API}/diagnosis", json={"text": "bruit"}).json()
+    assert r["status"] == "clarify" and r["questions"] and r["short"] is True
+    url, token = f"{API}/diagnosis/{r['session_id']}/answers", {"token": r["access_token"]}
+    vues, avant = set(), [c["fault"] for c in r["causes"]]
+    while r["status"] == "clarify":
+        qid = r["questions"][0]["id"]
+        assert qid not in vues
+        vues.add(qid)
+        r = client.post(url, params=token, json={"answers": {qid: -1}}).json()
+        if r["causes"]:
+            assert [c["fault"] for c in r["causes"]] == avant
+    assert r["status"] == "unknown" and not r["causes"]
+
+
+def test_detail_ajoute_a_une_description_courte(client):
+    r = client.post(f"{API}/diagnosis", json={"text": "bruit"}).json()
+    url, token = f"{API}/diagnosis/{r['session_id']}/answers", {"token": r["access_token"]}
+    r2 = client.post(url, params=token, json={"details": "ça grince fort quand je freine, surtout à l'avant, et la pédale vibre un peu"}).json()
+    assert r2["session_id"] == r["session_id"] and r2["short"] is False
+    assert r2["causes"][0]["part"]["slug"] in ("plaquettes-avant", "disques-avant")
+    # un danger dit dans le détail déclenche l'alerte
+    r3 = client.post(url, params=token, json={"details": "la pédale de frein s'enfonce jusqu'au plancher, la voiture ne freine plus"}).json()
+    assert r3["safety"]["do_not_drive"] is True
+    assert client.post(url, json={"details": "sans jeton"}).status_code == 404
+    assert client.post(url, params=token, json={"details": "x" * 501}).status_code == 422
+
+
 def test_references_jamais_generees(client, db):
     """Toute référence affichée existe en base (section 6.7)."""
     from app.models import PartReference, Product

@@ -17,7 +17,7 @@ Ovale jaune : événement déclencheur. Flèche : enchaînement, avec la conditi
 | --- | --- | --- | --- | --- | --- |
 | 1 | Décrire la panne (véhicule, texte, voix, bruit, code OBD, voyants) | Automobiliste | Conversationnelle | Jour J | Description envoyée |
 | 2 | Analyser la description (normalisation, recherche, classifieur, sûreté) | DALIL | Automatique | Quelques secondes | 1 à 3 causes, ou questions, ou « je ne sais pas » |
-| 3 | Répondre aux questions de précision | Automobiliste | Conversationnelle | Jour J | Résultat affiné (retour à 2) |
+| 3 | Préciser la panne (questions fermées, détail ajouté) | Automobiliste | Conversationnelle | Jour J | Résultat affiné (retour à 2) |
 | 4 | Choisir la pièce | Automobiliste | Conversationnelle | Jour J | Famille de pièce choisie |
 | 5 | Classer les magasins (catalogue, marque, famille, distance, fiabilité, avis) | DALIL | Automatique | Moins d'une seconde | Liste classée, avec ses raisons |
 | 6 | Contacter un magasin | Automobiliste | Conversationnelle | Jour J | Contact enregistré |

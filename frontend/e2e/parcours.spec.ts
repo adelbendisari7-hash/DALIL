@@ -212,3 +212,24 @@ test("saisie vocale refusée par le navigateur : message clair, pas de silence",
   await expect(page.getByRole("alert").filter({ hasText: "Le micro n'est pas autorisé" })).toBeVisible();
   await expect(page.getByText("Relisez et corrigez le texte")).toHaveCount(0);
 });
+
+test("description courte : « Je ne sais pas », puis un détail ajouté sans tout recommencer", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Décrivez le problème").fill("bruit");
+  await page.getByRole("button", { name: "Trouver la panne" }).click();
+  await expect(page.getByRole("heading", { name: "Causes probables" })).toBeVisible();
+  const adresse = page.url();
+
+  const question = page.locator(".question").first();
+  const posee = await question.locator("p").innerText();
+  await question.getByRole("button", { name: "Je ne sais pas" }).click();
+  await expect(page.getByText(posee, { exact: true })).toHaveCount(0);
+
+  const detail = page.getByLabel("Ajoutez un détail pour un résultat plus sûr");
+  await expect(page.getByRole("button", { name: "Affiner le résultat" })).toBeDisabled();
+  await detail.fill("ça grince fort quand je freine, surtout à l'avant, et la pédale vibre un peu");
+  await page.getByRole("button", { name: "Affiner le résultat" }).click();
+  await expect(page.locator(".cause").first()).toContainText(/frein/i);
+  await expect(detail).toHaveCount(0);   // description devenue assez longue
+  expect(page.url()).toBe(adresse);
+});

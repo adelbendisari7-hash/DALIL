@@ -592,6 +592,10 @@ legend { padding: 0; }
 .question { margin-bottom: 1rem; }
 .question:last-child { margin-bottom: 0; }
 .question p { font-weight: 600; margin-bottom: 0.5rem; color: var(--ink); }
+.chip-quiet { border-style: dashed; color: var(--steel); }
+/* après les causes : le résultat reste en haut de l'écran */
+.more-details label { display: block; margin-top: 0; font-weight: 600; margin-bottom: 0.5rem; color: var(--ink); }
+.more-details textarea { min-height: 4rem; margin-bottom: 0.75rem; }
 .feedback { margin-top: 0.25rem; }
 .feedback > p { font-weight: 600; margin-bottom: 0.5rem; }
 .result-foot { margin-top: 1.25rem; text-align: center; }

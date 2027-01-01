@@ -46,6 +46,7 @@ MIN_DOMAIN_DENSE = 0.487
 MAX_QUESTIONS = 3
 # Description trop courte pour trancher (« frein ») : sans code OBD et sous ce nombre de mots utiles, on pose
 # d'office les questions de précision au lieu d'afficher un résultat sûr (78 % pour « frein » le 17/11/2026).
+SHORT_TEXT = 12   # mots : en dessous, l'écran propose d'ajouter un détail (mesuré : 33 % de bonnes pièces en premier sur un titre de 6 mots, 45 % avec 25 mots)
 MIN_INFORMATIVE_WORDS = 2  # « frein » (1 mot) : questions ; « moteur chauffe », « ça grince quand je freine » (2) : non
 AR_NOT_UNDERSTOOD = (
     "Je n'ai pas reconnu assez de mots. Décrivez le problème en français, ou en darija en lettres latines "
@@ -263,6 +264,7 @@ def run_diagnosis(db: Session, inp: DiagnosisInput, mode: str = "full", use_llm:
         "status": "ok", "lang": lang, "vehicle": vehicle_label, "causes": [], "questions": [], "dtc": [],
         "dtc_parts": [], "safety": {"do_not_drive": False, "message": None}, "disclaimer": DISCLAIMER,
         "message": None, "model_version": s.model_version, "mode": mode,
+        "short": bool(raw_text) and len(raw_text.split()) < SHORT_TEXT,
         "llm": "off",  # off | pending | used | cached | fallback (modèle absent, trop lent, ou réponse rejetée)
         # Ce que DALIL a compris d'un texte en darija ou en arabe, montré à l'utilisateur pour qu'il le vérifie.
         "understood": text if lang != "fr" and text != raw_text else None,
@@ -301,7 +303,8 @@ def run_diagnosis(db: Session, inp: DiagnosisInput, mode: str = "full", use_llm:
     if lang == "ar" and not codes and not lit and not snd and informative_words(text) < MIN_INFORMATIVE_WORDS:
         result.update(status="unknown", message=AR_NOT_UNDERSTOOD)
         return result, []
-    if not (codes or lit or snd or inp.answers) and informative_words(text) == 0:   # « merci beaucoup », « bonjour »
+    answered = any(i >= 0 for i in (inp.answers or {}).values())   # « Je ne sais pas » (-1) n'apprend rien
+    if not (codes or lit or snd or answered) and informative_words(text) == 0:   # « merci beaucoup », « bonjour »
         result.update(status="unknown", message=TOO_SHORT)
         return result, []
 
@@ -337,7 +340,9 @@ def run_diagnosis(db: Session, inp: DiagnosisInput, mode: str = "full", use_llm:
         clf: dict[str, float] = {}
         if len(normalize(text).split()) >= 2 and mode in ("full", "classifier"):
             model = get_classifier()
-            probs = model.predict_proba(text)
+            # Texte venu de la darija ou de l'arabe : le mélange de modèles a un réglage à part
+            dialect = {"dialect": True} if lang != "fr" and getattr(model, "short_dialect", None) else {}
+            probs = model.predict_proba(text, **dialect)
             if getattr(model, "target", "fault") == "part":
                 clf = parts_to_faults(probs, faults, cats)
             else:
@@ -430,7 +435,7 @@ def run_diagnosis(db: Session, inp: DiagnosisInput, mode: str = "full", use_llm:
         })
 
     top_conf = result["causes"][0]["confidence"]
-    too_short = not codes and not lit and not snd and not inp.answers and informative_words(text) < MIN_INFORMATIVE_WORDS
+    too_short = not codes and not lit and not snd and not answered and informative_words(text) < MIN_INFORMATIVE_WORDS
     if len(ranked) > 1 and (too_short or top_conf - ranked[1][1] < s.clarify_margin):
         qs = _pick_questions(ranked, inp.answers or {})
         if qs:

@@ -47,8 +47,8 @@ Résultats sur les jeux écrits par l'équipe, qui sont biaisés en faveur du mo
 **À faire par l'équipe après ces corrections** : relancer `DEMARRER-DALIL.bat` (nouvelles pièces, pannes et codes OBD chargés au démarrage) ; faire relire les nouvelles phrases arabes par un locuteur, et les 49 pannes (13 de l'audit, 36 le 25/12) et 80 codes OBD ajoutés par un mécanicien ; refaire l'APK (`cd mobile && npm run apk`).
 **À savoir après ces corrections** : aucun avis de mécanicien ne sera donné tant qu'un garage n'est pas vérifié dans l'administration ; un « pièce trouvée » ne compte que si le client a d'abord contacté le magasin.
 
-0. **Nouveau modèle français, « professeur et élève » (décision de l'utilisateur, 25/12/2026) : version 6 en service dans le
-   lanceur (26/12/2026).** Toutes les pannes de validation, recherche hybride : bonne pièce en premier 29,6 -> 39,1 %, dans les
+0. **Nouveau modèle français, « professeur et élève » (décision de l'utilisateur, 25/12/2026) : version 6b en service dans le
+   lanceur (01/01/2027 ; version 6 le 26/12/2026).** Toutes les pannes de validation, recherche hybride : bonne pièce en premier 29,6 -> 39,1 %, dans les
    trois premières 56,7 -> 64,4 % (la version 5 ne connaissait pas les 24 pièces ajoutées) ; phrases courtes inchangées ; léger
    recul sur les anciennes pièces. Détail : `ml/README.md`, dernière section. Retour en arrière : `OLD_MODEL=5` dans le lanceur.
    **Pour reprendre :**
@@ -58,13 +58,20 @@ Résultats sur les jeux écrits par l'équipe, qui sont biaisés en faveur du mo
    2. version 7 finie et mesurée le 29/12 : **pas de gain net, la version 6 reste en service.** Chaîne complète (mots-clés, même
       recette, modèles neufs) : 416 questions de validation neuves, 194 -> 201 en premier et 294 -> 301 dans les trois ; 359 vrais
       cas, 152 -> 152 et 255 -> 247 ; tout est dans la marge du hasard. Modèles gardés dans `ml/kaggle/_outputs/08_eleve_v7` ;
-   3. **en cours : les questions de précision (accord de l'utilisateur, 29/12/2026).** Refaire un entraînement du même genre ne
+   3. **fait le 01/01/2027 : version 6b en service dans le lanceur (mêmes modèles, phrases courtes mieux comprises).** La version 6
+      laissait l'ancien modèle décider seul jusqu'à 8 mots, un réglage fait sur des phrases écrites pour les tests. Sur 193 vrais
+      titres de discussions jamais appris, recherche en service : 26,9 -> 36,8 % en premier, 39,9 -> 58,0 % dans les trois. Sa part
+      est maintenant de 0,4 en français ; en darija et en arabe il décide toujours seul. Retour en arrière : `OLD_MODEL=6` ;
+   4. **fait le 01/01/2027 : questions de précision mesurées ; la table apprise n'est pas mise en service (aucun gain sûr).** Ajoutés
+      à l'écran de résultat : « Je ne sais pas » à chaque question, et « Ajoutez un détail » après une description de moins de 12
+      mots (le diagnostic est refait sur place). Piste ouverte, pour la darija : « السيارة ما تقلعش » est compris mais refusé, car la
+      phrase ne garde qu'un mot utile (`MIN_INFORMATIVE_WORDS`, `pipeline.py`).
+   Comment les questions ont été apprises (accord de l'utilisateur, 29/12/2026) : Refaire un entraînement du même genre ne
       rapporte plus, mais la bonne pièce est dans les 10 premières dans 90 à 94 % des cas, contre 45 à 49 % en premier. Fait :
       50 questions candidates (`ml/questions_candidates.json`), 41 381 discussions à cause sûre coupées avant la solution
       (`ml/preparer_questions.py`), lecture des réponses des conducteurs lancée sur le TPU le 29/12 à 12 h 30
-      (`09_questions_tpu`, 6 h au plus). Ensuite : `kaggle_run.py output 09_questions_tpu`, `ml/apprendre_questions.py`, mesure
-      sur 779 discussions jamais apprises (`val` et `controle`), garder les questions utiles (français et arabe), les brancher
-      dans la chaîne avec « Je ne sais pas » et sans redemander ce qui est déjà dit ; en service seulement si le gain est net.
+      (`09_questions_tpu`, 6 h au plus). Réponses relevées dans les 41 381 discussions, mesure
+      sur 779 jamais apprises (`val` et `controle`) : chiffres dans `ml/README.md`, dernière section.
    La darija vient après : elle reste traitée par l'ancien modèle et ses règles. Le serveur (`deploy/docker-compose.prod.yml`)
    attend les mêmes fichiers, à copier ; l'essai sur Hugging Face garde l'ancien modèle.
    **À faire par l'utilisateur : archiver les accords écrits de L'Argus et de Techniconnexion** (pour l'instant déclarés).
@@ -278,3 +285,4 @@ Résultats sur les jeux écrits par l'équipe, qui sont biaisés en faveur du mo
 | 26/12/2026 | **Version 6 du modèle français en service dans le lanceur.** Les 102 714 discussions sont lues ; jeu de 176 001 textes ; quatre élèves appris sur Kaggle, deux retenus (`v6_v2`, `v6_av2`, 0,475 chacun, ancien modèle 0,05 dans les longs textes). Validation, recherche hybride (233 cas tirés au hasard) : 29,6 -> 39,1 % en premier (+9,4, intervalle 3,4 à 15,5), 56,7 -> 64,4 % dans les trois premières. Pièces ajoutées, mots-clés : 1 -> 58 sur 122 en premier ; anciennes pièces : 165 -> 150 sur 349 en premier, 240 -> 244 dans les trois. Phrases courtes et refus inchangés ; alertes de danger pour une cause grave : 119 -> 128 sur 160. Diagnostic : 2 à 4,5 s. Second juge (Qwen, TPU) mesuré sur 300 cas (92,6 % ; 95,7 % quand il s'accorde avec Gemma) et envoyé pour tout relire |
 | 29/12/2026 | **Version 7 mesurée, non retenue ; la version 6 reste en service.** Quatre élèves appris avec les étiquettes des deux juges et des messages lus en entier (512 jetons ; deux avaient d'abord débordé de la mémoire de la carte, corrigé). 24 mélanges comparés, puis chaîne complète sur 1 198 cas : écarts dans la marge du hasard, léger recul possible sur les vrais cas. Marge restante : le classement, pas la reconnaissance (bonne pièce dans les 10 premières 9 fois sur 10). Détail : `ml/README.md` |
 | 29/12/2026 | **Questions de précision : apprentissage lancé** (accord de l'utilisateur). Aujourd'hui 14 questions aux effets fixés à la main, pour 35 pannes sur 103. Nouveau : ce que vaut chaque réponse s'apprend sur les vraies réponses des conducteurs aux mécaniciens, relevées par le second juge dans 41 381 discussions coupées avant la solution ; aucune pièce trouvée ni hypothèse de mécanicien n'est envoyée. Un numéro de châssis mal recopié avait passé le masquage dans un premier envoi (jeu privé) : masqué, version remplacée |
+| 01/01/2027 | **Version 6b du modèle français en service : phrases courtes.** Trouvé en mesurant les questions sur de vrais titres de discussions (6 mots en moyenne) : le réglage « ancien modèle seul jusqu'à 8 mots » faisait perdre plus d'un quart des bonnes réponses. Part ramenée à 0,4 en français, inchangée en darija et en arabe (`short_dialect`). 193 titres, recherche en service : 52 -> 71 en premier (+4,7 à +15,0 points), 77 -> 112 dans les trois (+12,4 à +23,8) ; alertes de danger 32 -> 34, refus du hors-sujet inchangés. Phrases écrites pour les tests (102) : 96 -> 94 en premier. Questions apprises : pas de gain sûr, non mises en service. Écran de résultat : « Je ne sais pas » et « Ajoutez un détail ». Cuisine, mairie, mot de passe reconnus comme hors sujet. |

@@ -69,7 +69,7 @@ const automobiliste = {
     U("bruit", "Faire écouter le bruit\ndu moteur", 850, 205),
     U("obd", "Saisir un code OBD", 850, 280),
     U("voyants", "Indiquer les voyants\nallumés", 850, 355),
-    U("questions", "Répondre aux questions\nde précision", 850, 440),
+    U("questions", "Répondre aux questions\nou ajouter un détail", 850, 440),
     U("trouver", "Trouver les magasins\nqui ont la pièce", 450, 480),
     U("position", "Donner sa position\n(du plus près au plus loin)", 850, 560),
     U("prix", "Comparer les prix", 850, 640),

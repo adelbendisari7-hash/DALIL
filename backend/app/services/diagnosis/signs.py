@@ -21,7 +21,8 @@ _THINGS = re.compile(
     r"(?<!comme une )(?<!comme un )(?<!comme )(?<!bruit de )(?<!bruit d une )(?<!bruit d un )"
     r"\b(?:telephones?|smartphones?|iphones?|mon portable|ordinateurs?|imprimantes?|frigos?|frigidaires?|refrigerateurs?|"
     r"congelateurs?|machine a (?:laver|cafe|coudre)|lave (?:linge|vaisselle)|seche linge|micro ondes?|televisions?|televiseurs?|"
-    r"tele|cuisiniere|chauffe eau|chaudiere|motos?|scooters?|mobylettes?|velos?|trottinettes?)\b")
+    r"tele|cuisiniere|chauffe eau|chaudiere|motos?|scooters?|mobylettes?|velos?|trottinettes?|"
+    r"robinet de (?:la |ma )?(?:cuisine|salle de bains?|douche)|evier|lavabo|recettes? de|mot de passe|mairie)\b")
 _CAR = re.compile(r"\b(?:voitures?|autos?|automobiles?|vehicules?|bagnoles?|moteur|capot|volant|en roulant|je roule|allume cigares?|"
                   r"embrayage|tableau de bord|autoradio|bluetooth|frein(?:s|age)?|habitacle|pare brise|coffre|batterie de la)\b")
 

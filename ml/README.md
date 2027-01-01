@@ -511,9 +511,36 @@ ne rapportent plus rien de net avec cette taille de modèle. Classifieur de la v
 49 / 72 / 81 / 90 % (validation) et 45 / 78 / 87 / 94 % (vrais cas) : la marge est dans le classement final, donc dans les questions de
 précision. Modèles : `ml/kaggle/_outputs/08_eleve_v7` (hors git).
 
-## Questions de précision apprises (29/12/2026, en cours)
+**Version 6b, en service dans le lanceur (01/01/2027) : mêmes modèles, autre réglage des phrases courtes.** La version 6 laissait
+l'ancien modèle décider seul jusqu'à 8 mots (`--court 1.0,8,30`), un choix fait sur des phrases écrites pour les tests, proches de
+celles qu'il avait apprises. Sur de vrais titres de discussions (6 mots en moyenne, jamais appris), c'était une erreur. Part ramenée
+à 0,4 ; 0,2 à 0,4 se valent, 0,4 est celle qui perd le moins sur les phrases écrites. Darija et arabe : part de 1,0 gardée
+(`--court-darija`, `short_dialect`). Chaîne complète, version 6 -> 6b (écart en points, intervalle à 95 %) :
+
+| Jeu | En premier | Dans les trois premières |
+| --- | --- | --- |
+| Titres, recherche en service (193 tirés au hasard) | 26,9 -> **36,8 %** [+4,7 ; +15,0] | 39,9 -> **58,0 %** [+12,4 ; +23,8] |
+| dont `controle` (75) | 26,7 -> 34,7 % [+1,3 ; +16,0] | 36,0 -> 56,0 % [+10,7 ; +29,4] |
+| Titres, mots-clés, validation (353, a servi au choix) | 25,5 -> 39,7 % | 40,8 -> 58,6 % |
+| Titres, mots-clés, `controle` (215) | 21,9 -> 34,0 % [+7,0 ; +17,2] | 37,7 -> 60,0 % [+16,3 ; +28,4] |
+| Débuts de message de 25 mots, recherche en service (45) | 18 -> 19 | 27 -> 28 |
+| Phrases écrites pour les tests, recherche en service (102) | 96 -> 94 | 100 -> 99 |
+| Phrases d'Oran, dont darija, mots-clés (45) | 41 -> 41 | 42 -> 42 |
+
+Alertes « ne roulez pas » sur les 193 titres : 32 -> 34. Textes hors sujet refusés, recherche en service : inchangé (18 sur 20 ; le
+robinet de cuisine est refusé depuis). **En recherche par mots-clés seule, 14 sur 20 au lieu de 19** : garder la recherche hybride.
+Longueur du texte, classifieur seul, mêmes 573 pannes : titre 33 / 63 % (avec une part voisine, 0,3), puis, avec la version 6, 25 mots 45 / 70 %, message entier 53 / 76 %. D'où le champ
+« Ajoutez un détail » sous un résultat obtenu avec moins de 12 mots.
+
+## Questions de précision apprises (29/12/2026 ; mesurées le 01/01/2027, non mises en service)
 
 `ml/preparer_questions.py` (discussions à cause sûre, coupées avant la solution) -> `kaggle_run.py dataset-questions` -> carnet
 `09_questions_tpu` (`ml/kaggle/questions_tpu.py` : le second juge relève les réponses que le conducteur donne lui-même) ->
 `ml/apprendre_questions.py` (fréquence de chaque réponse pour chaque pièce, question la plus utile, reclassement). La mesure se fait
 sur `val` et `controle`, jamais appris ; un client présent répondrait plus souvent que l'auteur d'une discussion : c'est un minimum.
+
+**Résultat : pas de gain sûr.** Lecture des 41 381 discussions en 2 h 19, 3 réponses illisibles. Un conducteur a déjà donné 2,9 réponses
+en moyenne dans son premier message, et 0,26 seulement dans la suite. Trois questions posées après un titre (classifieur, 573 pannes),
+bonne pièce en premier : validation 34,5 -> 33,3 à 34,7 %, `controle` 31,5 -> 32,9 à 34,3 %. Si le client savait toujours répondre :
+validation 34,5 -> 34,5 %, `controle` 31,5 -> 37,5 %. Le gain n'apparaît que sur un des deux jeux : les 14 questions écrites à la main
+restent, et la table apprise (`ml/artifacts/questions.json`, hors git) n'est pas utilisée par l'application.
