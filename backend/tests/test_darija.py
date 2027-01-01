@@ -57,3 +57,38 @@ def test_arabe_incompris_message_clair(db):
 def test_hors_sujet_en_darija_refuse(db, text):
     r, _ = run_diagnosis(db, DiagnosisInput(text=text))
     assert r["status"] == "unknown" and not r["causes"]
+
+
+@pytest.mark.parametrize("text,famille", [
+    ("السيارة ما تقلعش", "electricite"),      # refusées jusqu'au 01/01/2027 : un seul mot utile, pourtant tout est compris
+    ("السيارة لا تعمل", "electricite"),
+    ("البطارية فارغة", "electricite"),
+    ("الفرامل لا تعمل", "freinage"),
+    ("المكيف لا يبرد", "climatisation"),
+])
+def test_phrase_arabe_courte_comprise(db, text, famille):
+    r, _ = run_diagnosis(db, DiagnosisInput(text=text))
+    assert r["status"] in ("ok", "clarify") and r["causes"], r.get("message")
+    assert famille in {c["system"] for c in r["causes"]}
+
+
+def test_freins_en_arabe_ne_roulez_pas(db):
+    r, _ = run_diagnosis(db, DiagnosisInput(text="الفرامل لا تعمل"))
+    assert r["safety"]["do_not_drive"]
+
+
+@pytest.mark.parametrize("text", ["ماتقلعش", "وما تقلعش", "ما  تقلعش،", "ما تقلعش؟"])
+def test_negation_et_ponctuation_arabes(text):
+    assert "ne demarre pas" in to_french(text)[0]
+
+
+@pytest.mark.parametrize("text", ["السيارة للبيع زرقاء نظيفة بسعر جيد", "نحب نبيع السيارة", "الثلاجة لا تبرد", "أين أجد مطعم جيد"])
+def test_hors_sujet_en_arabe_refuse(db, text):
+    r, _ = run_diagnosis(db, DiagnosisInput(text=text))
+    assert r["status"] == "unknown" and not r["causes"]
+
+
+def test_un_mot_utile_parmi_des_mots_inconnus_refuse(db):
+    # « frein » seul reconnu dans une phrase que le lexique ne comprend pas : il pourrait tromper.
+    r, _ = run_diagnosis(db, DiagnosisInput(text="هل يمكنكم مساعدتي بخصوص الفرامل رجاء"))
+    assert r["status"] == "unknown" and "darija en lettres latines" in r["message"]

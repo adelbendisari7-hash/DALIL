@@ -802,6 +802,13 @@ def questions_tpu(**options) -> list[tuple[str, str]]:
             ("code", code), ("code", f"main_questions({', '.join(f'{k}={v!r}' for k, v in options.items())})")]
 
 
+def expert_tpu(**options) -> list[tuple[str, str]]:
+    code = "".join((HERE / f).read_text(encoding="utf-8") + "\n\n" for f in ("professeur.py", "professeur_tpu.py", "expert_tpu.py"))
+    return [("md", "# DALIL : épreuve du grand modèle, question seule (TPU)\n\nParamètres Kaggle : **TPU v5e-8**, "
+                   "**Internet activé**. Code : `ml/kaggle/expert_tpu.py`."),
+            ("code", code), ("code", f"main_expert({', '.join(f'{k}={v!r}' for k, v in options.items())})")]
+
+
 def eleve(par_carte: list[list[str]]) -> list[tuple[str, str]]:
     """Un ou plusieurs entraînements de ml/kaggle/eleve.py à la suite sur chaque carte, les deux cartes en même temps."""
     return [
@@ -843,6 +850,12 @@ NOTEBOOKS = {
     "08_eleve": eleve([["--modele almanach/camembertav2-base --nom av2 --epoques 5 --lr 3e-5 --bruit 0.35 --longueur 512"],
                        ["--modele almanach/camembertav2-base --nom av2_freq --epoques 5 --lr 3e-5 --bruit 0.35 --longueur 512 "
                         "--equilibre 0"]]),
+    # Essai du 01/01/2027 : modèles deux à trois fois plus gros, et modèles multilingues (ils lisent l'arabe sans traduction).
+    "08_eleve_grands": eleve([
+        ["--modele intfloat/multilingual-e5-base --nom e5_base --epoques 4 --lr 4e-5 --bruit 0.35",
+         "--modele almanach/camembert-large --nom cam_large --epoques 4 --lr 2e-5 --bruit 0.35 --grand 4"],
+        ["--modele jhu-clsp/mmBERT-base --nom mmbert --epoques 4 --lr 5e-5 --bruit 0.35 --grand 1.5",
+         "--modele intfloat/multilingual-e5-large --nom e5_large --epoques 4 --lr 2e-5 --bruit 0.35 --grand 4"]]),
     "07_professeur_essai_tpu": professeur_tpu([("direct", None, 0, 300), ("reflechi", "low", 0, 300)], heures=2.5),
     # calibrage : 300 cas déjà vérifiés à la main, avec et sans preuve recopiée
     "07_professeur_essai_qwen4": professeur("qwen4", [("preuve", 16, True, 0, 300), ("sans", 24, False, 0, 300)], heures=1.5),
@@ -856,6 +869,7 @@ NOTEBOOKS = {
     "07_professeur_e": professeur("gemma4", [("e", 16, True, 0, None)], lot=(1, 2), plan=RESTE),
     "07_professeur_tpu": professeur_tpu([("complet", None, 0, None)], heures=8.6, plan=TOUT),
     "09_questions_tpu": questions_tpu(heures=6.0),   # 29/12/2026 : que répondent les conducteurs aux questions de précision ?
+    "10_expert_tpu": expert_tpu(heures=5.0),   # 01/01/2027 : que répond un grand modèle avec la question seule ?
     "01_traduction": NB_TRANSLATE,
     "02_encodeur_fr": encoder("fr"),          # variante B sur textes traduits (après le carnet 01)
     "02_encodeur_enfr": encoder("en+fr"),     # variante B par transfert multilingue (sans traduction)

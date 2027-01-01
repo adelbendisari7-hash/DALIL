@@ -22,7 +22,7 @@ from ...models import DtcCode, DtcPart, Fault, PartCategory, PartReference, Prod
 from ..recommendation import RECOMMENDABLE_STATUSES
 from .classifier import get_classifier
 from .llm import get_llm, rerank_with_llm
-from .darija import to_french
+from .darija import to_french, unknown_arabic
 from .lights import fault_scores, parse as parse_lights, phrases as light_phrases, stop_messages
 from . import signs
 from . import sounds as heard
@@ -300,7 +300,11 @@ def run_diagnosis(db: Session, inp: DiagnosisInput, mode: str = "full", use_llm:
         {**_part_view(cats[cid]), "weight": w} for cid, w in sorted(dtc_cat_weight.items(), key=lambda x: -x[1])
     ]
 
-    if lang == "ar" and not codes and not lit and not snd and informative_words(text) < MIN_INFORMATIVE_WORDS:
+    # Arabe : refus si rien n'est compris, ou un seul mot utile parmi plusieurs mots inconnus (il pourrait tromper).
+    # « السيارة ما تقلعش » (un mot utile, tout est compris) suit le même chemin que « la voiture ne démarre pas ».
+    useful = informative_words(text)
+    if lang == "ar" and not (codes or lit or snd) and (
+            useful == 0 or (useful < MIN_INFORMATIVE_WORDS and unknown_arabic(raw_text) >= 2)):
         result.update(status="unknown", message=AR_NOT_UNDERSTOOD)
         return result, []
     answered = any(i >= 0 for i in (inp.answers or {}).values())   # « Je ne sais pas » (-1) n'apprend rien

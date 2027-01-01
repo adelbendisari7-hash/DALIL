@@ -121,6 +121,26 @@ AR_PHRASES: dict[str, str] = {
     "صباح الخير": "bonjour",
     "يخرج من المحرك": "sort du moteur", "يخرج من الموتور": "sort du moteur", "خارج من الموتور": "sort du moteur",
     "يخرج من الكابو": "sort du capot", "خارج من الكابو": "sort du capot",
+    # phrases courtes de tous les jours (01/01/2027 : « السيارة لا تعمل » était refusé)
+    "السيارة لا تعمل": "voiture ne demarre pas", "السيارة ما تمشيش": "voiture ne roule pas",
+    "لا تشتغل": "ne demarre pas", "لا يشتغل": "ne fonctionne pas", "لا تقلع": "ne demarre pas",
+    "لا تدور": "ne tourne pas", "لا يدور": "ne tourne pas", "ما تدورش": "ne tourne pas", "ما يدورش": "ne tourne pas",
+    "لا تعمل": "ne fonctionne pas", "لا يعمل": "ne fonctionne pas", "ما يخدمش": "ne fonctionne pas",
+    "ما يخدموش": "ne fonctionnent pas", "ما تمشيش": "ne fonctionne pas", "ما يمشيش": "ne fonctionne pas",
+    "لا يبرد": "ne refroidit pas", "لا تبرد": "ne refroidit pas", "لا يسخن": "ne chauffe pas", "ما يسخنش": "ne chauffe pas",
+    "لا تشحن": "ne charge pas", "لا يشحن": "ne charge pas", "لا تضيء": "ne s allume pas", "لا يضيء": "ne s allume pas",
+    "ما يدخلوش": "ne passent pas", "ما يدخلش": "ne passe pas", "ما تدخلش": "ne passe pas", "لا تدخل": "ne passe pas",
+    "ما تجبدش": "manque de puissance", "ما فيهاش القوة": "manque de puissance", "ما عندهاش القوة": "manque de puissance",
+    "ما يحبسش": "ne freine pas", "ما تحبسش": "ne freine pas", "ما يشدش": "ne freine pas", "ما يشدوش": "ne freinent pas",
+    "لا تفرمل": "ne freine pas", "لا تتوقف": "ne s arrete pas",
+    "ما يهبطش": "ne descend pas", "ما يطلعش": "ne monte pas", "لا ينزل": "ne descend pas", "لا يصعد": "ne monte pas",
+    "ما يتحلش": "ne s ouvre pas", "ما يتغلقش": "ne se ferme pas", "لا يفتح": "ne s ouvre pas", "لا يغلق": "ne se ferme pas",
+    "كي نحبس": "quand je m arrete", "عند التوقف": "quand je m arrete", "تتوقف عند": "cale quand je m arrete", "كي نديماري": "au demarrage", "عند التشغيل": "au demarrage", "عند الفرملة": "au freinage",
+    "عند السرعة": "a grande vitesse", "كي ندور": "en tournant", "عند الدوران": "en tournant",
+    "تاع الماء": "eau", "الما": "eau", "ناقل الحركة": "boite de vitesses", "علبة السرعة": "boite de vitesses",
+    "علبة السرعات": "boite de vitesses", "ضوء المحرك": "voyant moteur", "ضو الموتور": "voyant moteur",
+    "ضوء البطارية": "voyant batterie", "ضوء الزيت": "voyant huile", "ضوء الفرامل": "voyant frein",
+    "عمود التوجيه": "direction", "للجهة اليمنى": "a droite", "للجهة اليسرى": "a gauche",
 }
 
 AR_WORDS: dict[str, str] = {
@@ -147,11 +167,30 @@ AR_WORDS: dict[str, str] = {
     "فولان": "volant", "ثقيل": "dur",
     "امبرياج": "embrayage", "امورتيسور": "amortisseur", "راديتور": "radiateur",
     "طريق": "route", "صباح": "matin", "بزاف": "beaucoup", "كاين": "il y a", "في": "dans", "كي": "quand",
+    "سيارتي": "voiture", "كرهبة": "voiture", "عجلات": "roues", "بنو": "pneu", "عجال": "roues",
+    "لمبة": "voyant", "لمبه": "voyant", "لمبات": "voyants", "مضيئة": "allume", "شاعل": "allume", "شاعلة": "allume", "شاعلين": "allumes",
+    "فارغة": "a plat", "فارغ": "a plat", "ميتة": "a plat", "ضعيفة": "faible", "مشحونة": "chargee",
+    "يرجف": "vibre", "ترجف": "vibre", "تهتز": "vibre", "يهتز": "vibre", "اهتزاز": "vibration",
+    "تنطفئ": "cale s eteint", "ينطفئ": "cale s eteint", "تطفى": "cale s eteint", "يطفى": "cale s eteint", "انطفأت": "a cale",
+    "يزلق": "patine", "تزلق": "patine", "تجبد": "tire d un cote", "يجبد": "tire d un cote",
+    "بيدال": "pedale", "دواسة": "pedale", "طايحة": "molle", "رخوة": "molle", "قاصحة": "dure", "قاصح": "dur",
+    "تسرب": "fuite", "تسريب": "fuite", "يسيل": "fuit", "تسيل": "fuit", "يقطر": "goutte", "تقطر": "goutte",
+    "ماء": "eau", "ينقص": "baisse", "تنقص": "baisse", "ناقص": "bas",
+    "تستهلك": "consomme", "يستهلك": "consomme", "تصرف": "consomme", "وقود": "carburant", "ديزل": "gasoil",
+    "زجاج": "vitre", "زجاجة": "vitre", "باب": "porte", "كابو": "capot", "مرآة": "retroviseur",
+    "دقة": "claquement", "يدق": "cogne tape", "تدق": "cogne tape", "تاكتاك": "cliquetis", "تكتك": "cliquetis", "طقطقة": "cliquetis",
+    "سيسبونسيون": "suspension", "دودان": "dos d ane", "ممهل": "dos d ane", "ممهلات": "dos d ane",
+    "ديمارور": "demarreur", "ديماراج": "demarrage", "يدور": "tourne", "الترناتور": "alternateur", "بوجي": "bougie", "بوجيات": "bougies",
+    "رادياتور": "radiateur", "مشع": "radiateur", "بلاكات": "plaquettes", "ديسك": "disque", "ديسكات": "disques",
+    "كوروا": "courroie", "تيربو": "turbo", "انجكتور": "injecteur", "انجكتورات": "injecteurs", "بواط": "boite de vitesses",
+    "قابض": "embrayage", "كلتش": "embrayage", "مقود": "volant", "يمين": "droite", "يسار": "gauche", "خلفية": "arriere", "خلفي": "arriere",
+    "امامية": "avant", "امامي": "avant", "تحت": "dessous", "فجأة": "soudain", "باردة": "froid", "بارد": "froid", "سخونة": "chaud",
+    "و": "et",
     # autres appareils (signs.py)
     "تيليفون": "telephone", "تلفون": "telephone", "هاتف": "telephone", "ثلاجه": "frigo", "فريجيدار": "frigo", "غساله": "machine a laver",
     "تلفزيون": "television", "تلفاز": "television", "دراجه": "moto", "موطو": "moto",
     # hors sujet courant
-    "نحب": "je veux", "نبيع": "vendre", "نشري": "acheter", "شحال": "combien", "سوم": "prix", "كيراك": "ca va",
+    "نحب": "je veux", "نبيع": "vendre", "بيع": "vendre", "مطعم": "restaurant", "نشري": "acheter", "شحال": "combien", "سوم": "prix", "كيراك": "ca va",
 }
 # --- Fautes et écriture SMS du français ----------------------------------------------------------
 # Seulement des formes qui n'existent pas en français : le reste du texte n'est jamais touché.
@@ -191,6 +230,23 @@ def _norm_ar(s: str) -> str:
     return re.sub("[أإآ]", "ا", s).replace("ة", "ه").replace("ى", "ي")
 
 
+# « ماتقلعش », « وما تقلعش » -> « ما تقلعش » : une seule graphie de la négation à écrire dans le lexique
+_AR_NEG_RE = re.compile(r"(?<!\w)و?ما\s*(?=[تينف]\w+ش(?!\w))")
+_AR_PUNCT_RE = re.compile(r"[،؛؟٪-٭۔]+")
+AR_WORDS = {_norm_ar(k): v for k, v in AR_WORDS.items()}
+_AR_PHRASES = {_AR_NEG_RE.sub("ما ", _norm_ar(k)): v for k, v in AR_PHRASES.items()}
+
+
+def unknown_arabic(text: str) -> int:
+    """Nombre de mots arabes que le lexique ne connaît pas."""
+    t = _replace_phrases(_clean_ar(text), _AR_PHRASES)
+    return sum(1 for w in AR_WORD_RE.findall(t) if _ar_word(w) is None)
+
+
+def _clean_ar(text: str) -> str:
+    return _AR_NEG_RE.sub("ما ", _norm_ar(_AR_PUNCT_RE.sub(" , ", text.lower())))
+
+
 def _ar_word(w: str) -> str | None:
     if w in AR_WORDS:
         return AR_WORDS[w]
@@ -213,7 +269,7 @@ def to_french(text: str) -> tuple[str, str]:
     if not raw:
         return raw, "fr"
     if ARABIC_RE.search(raw):
-        t = _replace_phrases(_norm_ar(raw.lower()), {_norm_ar(k): v for k, v in AR_PHRASES.items()})
+        t = _replace_phrases(_clean_ar(raw), _AR_PHRASES)
         out = []
         for tok in re.split(r"(\s+)", t):
             if not AR_WORD_RE.fullmatch(tok or "x"):

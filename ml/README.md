@@ -544,3 +544,17 @@ en moyenne dans son premier message, et 0,26 seulement dans la suite. Trois ques
 bonne pièce en premier : validation 34,5 -> 33,3 à 34,7 %, `controle` 31,5 -> 32,9 à 34,3 %. Si le client savait toujours répondre :
 validation 34,5 -> 34,5 %, `controle` 31,5 -> 37,5 %. Le gain n'apparaît que sur un des deux jeux : les 14 questions écrites à la main
 restent, et la table apprise (`ml/artifacts/questions.json`, hors git) n'est pas utilisée par l'application.
+
+### Plus loin : modèles plus gros, modèles multilingues, épreuve du grand modèle (en cours, 01/01/2027)
+
+Deux questions avant de dépenser plus de calcul :
+
+1. **Un élève plus gros, ou multilingue, fait-il mieux ?** Carnet `08_eleve_grands` (mêmes textes que la version 7) : `multilingual-e5-base`
+   et `-large`, `mmBERT-base` (ils lisent aussi l'arabe) et `camembert-large`. `--grand 4` : portions plus petites pour tenir sur la carte.
+   Les poids sont gardés (`hf/`) si l'export ONNX échoue.
+2. **Les erreurs viennent-elles du modèle ou du message trop vague ?** `ml/preparer_expert.py` -> `kaggle_run.py dataset-expert` -> carnet
+   `10_expert_tpu` -> `ml/evaluer_expert.py` : Qwen3.8-27B répond à 779 questions jamais apprises, avec la question seule, puis avec
+   10 cas résolus semblables, puis avec le classement de DALIL, avec et sans réflexion. Sert aussi à juger sa darija (300 phrases).
+
+Repère extérieur : Scania, 452 071 textes d'ateliers en 38 langues, 1 357 classes, 61 % en premier (arXiv 2210.06918).
+Essais locaux sans gain sûr : connaître le modèle et le carburant de la voiture ; chercher les cas résolus semblables par mots.

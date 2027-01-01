@@ -77,10 +77,11 @@ def lots_par_longueur(longueurs, taille, rnd):
     return lots
 
 
-def portions(lot, longueurs):
+def portions(lot, longueurs, grand=1):
     """Coupe un lot en portions que la carte peut garder en mémoire : la mémoire suit nombre x longueur². 32 textes de 256
-    jetons passent avec les deux modèles ; 32 textes de 512 débordent avec camembertav2 (arrêt du 28/12/2026)."""
-    n = max(1, int(32 * 256 ** 2 // max(256, max(longueurs[i] for i in lot)) ** 2))
+    jetons passent avec les deux modèles ; 32 textes de 512 débordent avec camembertav2 (arrêt du 28/12/2026). grand : combien de fois
+    plus de mémoire qu'un modèle « base » (modèles « large », 24 couches : 4)."""
+    n = max(1, int(32 * 256 ** 2 / grand // max(256, max(longueurs[i] for i in lot)) ** 2))
     return [lot[i:i + n] for i in range(0, len(lot), n)]
 
 
@@ -138,6 +139,7 @@ def main():
     ap.add_argument("--poids_min", type=float, default=0.0, help="0.45 = sans les étiquettes « probables » (comparaison)")
     ap.add_argument("--bruit", type=float, default=0.0, help="part des textes réécrits à chaque époque comme sur un téléphone")
     ap.add_argument("--longueur", type=int, default=256, help="jetons lus par texte (question entière : 512)")
+    ap.add_argument("--grand", type=float, default=1, help="mémoire par texte, en multiple d'un modèle « base » (« large » : 4)")
     ap.add_argument("--essai", type=int, default=0, help="essai du code sur N textes")
     a = ap.parse_args()
     global MAX_LEN
@@ -211,8 +213,8 @@ def main():
         couche = n_couches + 1
         if "embeddings" in nom:
             couche = 0
-        elif ".layer." in nom:
-            couche = int(nom.split(".layer.")[1].split(".")[0]) + 1
+        elif m2 := re.search(r"\.layers?\.(\d+)\.", nom):   # « layers » : famille ModernBERT (mmBERT)
+            couche = int(m2.group(1)) + 1
         wd = 0.0 if nom.endswith("bias") or "LayerNorm" in nom else 0.01
         groupes.setdefault((couche, wd), []).append(p)
     opt = torch.optim.AdamW([{"params": ps, "lr": a.lr * 0.9 ** (n_couches + 1 - c), "weight_decay": wd}
@@ -232,7 +234,7 @@ def main():
             lots.insert(0, lots.pop(max(range(len(lots)), key=lambda j: len(lots[j]) * max(longueurs[i] for i in lots[j]))))
         for k, lot in enumerate(lots):
             total = float(poids[lot].sum())
-            for part in portions(lot, longueurs):   # même correction que le lot entier, en plusieurs calculs
+            for part in portions(lot, longueurs, a.grand):   # même correction que le lot entier, en plusieurs calculs
                 b = tok.pad({"input_ids": [enc[i] for i in part]}, return_tensors="pt").to(CARTE)
                 y, w = torch.tensor(cibles[part]).to(CARTE), torch.tensor(poids[part]).to(CARTE)
                 with precision():
@@ -255,6 +257,9 @@ def main():
             meilleur = note
             m.save_pretrained(f"{TMP}/{a.nom}_hf"); tok.save_pretrained(f"{TMP}/{a.nom}_hf")
             np.savez_compressed(f"{sortie}/logits.npz", val=lv.astype(np.float16), dev=ld.astype(np.float16))
+    # Les poids d'abord, en demi-précision : un export ONNX raté ne doit pas perdre des heures d'apprentissage.
+    AutoModelForSequenceClassification.from_pretrained(f"{TMP}/{a.nom}_hf", dtype=torch.float16).save_pretrained(f"{sortie}/hf")
+    tok.save_pretrained(f"{sortie}/hf")
     exporter(f"{TMP}/{a.nom}_hf", sortie, tok, classes, a, historique, dev, attendus_dev, val, attendus_val, haut)
 
 
@@ -300,6 +305,7 @@ def exporter(hf, sortie, tok, classes, a, historique, dev, attendus_dev, val, at
             "model_id": a.modele, "options": vars(a), "historique": historique, "onnx": notes,
             "quantization": "int8 dynamique" if leger else "non"}
     json.dump(meta, open(f"{sortie}/labels.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    shutil.rmtree(f"{sortie}/hf", ignore_errors=True)   # l'export a réussi
     print(a.nom, "ONNX", notes, "taille", round(os.path.getsize(f"{sortie}/model.onnx") / 1e6), "Mo", flush=True)
 
 
