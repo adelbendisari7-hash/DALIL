@@ -34,6 +34,10 @@ avec sa licence. `knowledge_chunks.license` est obligatoire en base.
 | MQA, partie largus.fr (Hugging Face `clips/mqa`) | `ml/preparer_mqa.py` → `raw/mqa/largus_absents.jsonl` | CC0 pour le corpus ; textes couverts par l'accord déclaré de L'Argus | Entraînement de l'élève (25/12/2026) | 3 083 discussions absentes de notre base. Les autres forums français du corpus sont exclus (voir plus bas) |
 | Modèle « professeur » Gemma 4 26B-A4B (`unsloth/gemma-4-26B-A4B-it-qat-GGUF`) | `ml/kaggle/professeur.py` | Apache 2.0 | Étiquetage (25/12/2026) | Lit les discussions sur Kaggle (jeu privé, textes anonymisés). Essayés aussi : Qwen4-35B-A3B et Qwen3.8-27B, Apache 2.0 |
 | Modèles « élèves » CamemBERT v2 et CamemBERTa v2 (`almanach/camembertv2-base`, `almanach/camembertav2-base`) | `ml/kaggle/eleve.py` | MIT | En service (25/12/2026) | Affinés sur nos données ; poids hors git |
+| Modèles multilingues `intfloat/multilingual-e5-base` et `-large`, `jhu-clsp/mmBERT-base` (Hugging Face) | `ml/kaggle/eleve.py` | MIT | Essais (01/01/2027) | Poids hors git |
+| `almanach/camembert-large` | `ml/kaggle/eleve.py` | non indiquée sur la fiche du modèle | Essai seulement (01/01/2027), non retenu | À vérifier avant tout autre usage |
+| `nasrellahkharroubi/DarijaDZ_Encoder` (encodeur de la darija algérienne) | `ml/kaggle/eleve.py` | CC BY 4.0 | Essai (02/01/2027) | Citer l'auteur si le modèle est retenu |
+| Phrases de pannes réécrites en darija et en arabe par Gemma 4 | `ml/preparer_darija.py`, `ml/kaggle/expert_gpu.py` | mêmes accords que les forums d'origine | Entraînement (02/01/2027) | **Écrites par un modèle**, à faire relire par un locuteur ; hors git |
 
 Pipeline complet, rejouable : `python data/pipeline/run.py all` (voir `data/processed/report.md`).
 

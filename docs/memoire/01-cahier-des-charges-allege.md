@@ -144,6 +144,6 @@ Mots de passe chiffrés (scrypt), double authentification obligatoire pour l'adm
 | Tables de la base | 51 |
 | Clés étrangères | 84 |
 | Migrations | 32 |
-| Tests automatiques de l'API | 667 |
+| Tests automatiques de l'API | 676 |
 | Fichiers de scénarios de bout en bout (navigateur) | 17 |
 | Wilayas couvertes | 69 |

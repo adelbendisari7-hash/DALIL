@@ -56,7 +56,7 @@ def main() -> None:
                 for r in lire(OUT.parent / "questions" / "a_lire_q.jsonl") if r["n"] in index}
     dalil = analyses([*messages.values(), *titres.values()])
     for mode in MODES:
-        f = dossier / f"expert_qwen38_{mode}.jsonl"
+        f = next((x for m in ("qwen38", "gemma4") if (x := dossier / f"expert_{m}_{mode}.jsonl").exists()), dossier / "absent")
         if not f.exists():
             print(f"{mode} : absent")
             continue

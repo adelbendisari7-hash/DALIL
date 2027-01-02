@@ -545,7 +545,7 @@ bonne pièce en premier : validation 34,5 -> 33,3 à 34,7 %, `controle` 31,5 -> 
 validation 34,5 -> 34,5 %, `controle` 31,5 -> 37,5 %. Le gain n'apparaît que sur un des deux jeux : les 14 questions écrites à la main
 restent, et la table apprise (`ml/artifacts/questions.json`, hors git) n'est pas utilisée par l'application.
 
-### Plus loin : modèles plus gros, modèles multilingues, épreuve du grand modèle (en cours, 01/01/2027)
+### Plus loin : modèles plus gros, modèles multilingues, épreuve du grand modèle (01 et 02/01/2027)
 
 Deux questions avant de dépenser plus de calcul :
 
@@ -558,3 +558,24 @@ Deux questions avant de dépenser plus de calcul :
 
 Repère extérieur : Scania, 452 071 textes d'ateliers en 38 langues, 1 357 classes, 61 % en premier (arXiv 2210.06918).
 Essais locaux sans gain sûr : connaître le modèle et le carburant de la voiture ; chercher les cas résolus semblables par mots.
+
+**Réponse 1 : en français, grossir ne sert à rien.** Validation, 704 questions, bonne pièce en premier / dans les trois premières :
+
+| Modèle | Paramètres | Questions | Résumés |
+|---|---|---|---|
+| CamemBERTv2 (version 7) | 112 M | 46,0 / 71,2 | 34,4 / 63,5 |
+| multilingual-e5-base | 278 M | 44,9 / 69,7 | 35,6 / 62,5 |
+| mmBERT-base | 307 M | 43,6 / 69,5 | 34,0 / 62,8 |
+| CamemBERT-large | 337 M | 46,7 / 70,2 | 33,9 / 63,5 |
+| multilingual-e5-large | 560 M | 44,9 / 71,0 | 33,7 / 61,8 |
+| les huit modèles ensemble | | 47,0 / 72,6 | 35,6 / 63,2 |
+
+**Réponse 2 : la limite est dans le message, pas dans le modèle.** Gemma 4 (26 milliards de paramètres, carnet `10_expert_gpu`, la file TPU étant
+bloquée), question seule : validation 48,5 / 71,5, `controle` 53,1 / 76,0 ; DALIL sur les mêmes questions : 52,4 / 75,4 et 53,1 / 75,7. Avec
+10 cas résolus semblables : 48,7 / 74,3 et 51,7 / 73,6. En corrigeant le classement de DALIL : 52,4 / 76,0 et 56,5 / 76,4. Un mélange des deux
+gagnerait 1 à 3 points, pour un modèle de 15 Go : pas retenu.
+
+**La marge est en arabe et en darija.** Sur 22 phrases écrites à la main, texte arabe brut, `multilingual-e5-base` trouve la pièce en premier 13
+fois sans avoir rien appris en arabe, CamemBERTv2 4 fois. Suite : `ml/preparer_darija.py` (24 000 phrases d'apprentissage et 570 de contrôle) ->
+`kaggle_run.py dataset-darija` -> carnets `11_darija_a` et `_b` (Gemma les réécrit en darija, lettres arabes et latines, et en arabe standard) ->
+`ml/preparer_eleve_darija.py` -> `kaggle_run.py dataset-eleve-darija` -> carnet `08_eleve_darija`.

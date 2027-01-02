@@ -42,6 +42,8 @@ ADAPTER_DIR = ROOT / "ml" / "artifacts" / "lora_adapter"
 DISCUSSIONS_SLUG = "dalil-discussions"   # discussions anonymisées (ml/preparer_discussions.py), privé
 ELEVE_SLUG = "dalil-eleve"               # jeu d'entraînement de l'élève (ml/preparer_eleve.py)
 EXPERT_SLUG = "dalil-expert"         # questions seules, pour l'épreuve du grand modèle (privé)
+ELEVE_DARIJA_SLUG = "dalil-eleve-darija"   # français, darija et arabe (ml/preparer_eleve_darija.py)
+DARIJA_SLUG = "dalil-darija"         # phrases à réécrire en darija et en arabe (privé)
 QUESTIONS_SLUG = "dalil-questions"   # discussions coupées avant la solution (privé)
 NOTEBOOKS = {
     **{f"07_professeur_{x}": {"slug": f"dalil-07-professeur-{x.replace('_', '-')}", "outputs": ["etiquettes_*.jsonl"],
@@ -51,8 +53,12 @@ NOTEBOOKS = {
     "08_eleve": {"slug": "dalil-08-eleve", "outputs": ["*.onnx", "*.json", "*.npz", "*.log"], "base": ELEVE_SLUG},
     "08_eleve_grands": {"slug": "dalil-08-eleve-grands", "outputs": ["*.onnx", "*.onnx.data", "*.safetensors", "*.json", "*.npz", "*.log"],
                         "base": ELEVE_SLUG},
+    "08_eleve_darija": {"slug": "dalil-08-eleve-darija", "outputs": ["*.onnx", "*.safetensors", "*.json", "*.npz", "*.log"],
+                        "base": ELEVE_DARIJA_SLUG},
     "09_questions_tpu": {"slug": "dalil-09-questions-tpu", "outputs": ["reponses_*.jsonl", "vllm.log"], "base": QUESTIONS_SLUG,
                          "tpu": True},
+    **{f"11_darija_{x}": {"slug": f"dalil-11-darija-{x}", "outputs": ["expert_*.jsonl", "serveur.log"], "base": DARIJA_SLUG} for x in "ab"},
+    "10_expert_gpu": {"slug": "dalil-10-expert-gpu", "outputs": ["expert_*.jsonl", "serveur.log"], "base": EXPERT_SLUG},
     "10_expert_tpu": {"slug": "dalil-10-expert-tpu", "outputs": ["expert_*.jsonl", "vllm.log"], "base": EXPERT_SLUG, "tpu": True},
     "01_traduction": {"slug": "dalil-01-traduction", "outputs": ["dalil_processed.zip"]},
     "02_encodeur_fr": {"slug": "dalil-02-encodeur-fr", "outputs": ["*_onnx.zip"]},
@@ -218,27 +224,28 @@ def cmd_dataset_discussions() -> None:
     print(kaggle("datasets", "status", f"{user}/{DISCUSSIONS_SLUG}", check=False))
 
 
-def cmd_dataset_eleve() -> None:
-    """Envoie le jeu d'entraînement de l'élève (ml/preparer_eleve.py) : jeu privé « dalil-eleve »."""
-    user, src = username(), ROOT / "data" / "processed" / "eleve"
-    folder = STAGING.with_name("staging-eleve")
+def cmd_dataset_eleve(slug: str = ELEVE_SLUG, dossier: str = "eleve") -> None:
+    """Envoie le jeu d'entraînement de l'élève (ml/preparer_eleve.py), ou celui de l'élève multilingue
+    (ml/preparer_eleve_darija.py) : jeux privés « dalil-eleve » et « dalil-eleve-darija »."""
+    user, src = username(), ROOT / "data" / "processed" / dossier
+    folder = STAGING.with_name(f"staging-{dossier.replace('_', '-')}")
     if folder.exists():
         shutil.rmtree(folder, onexc=_force_remove)
     folder.mkdir(parents=True)
-    for nom in ("train.jsonl", "val.jsonl", "corpus.txt.gz"):
+    for nom in ("train.jsonl", "val.jsonl", *(["corpus.txt.gz"] if (src / "corpus.txt.gz").exists() else [])):
         shutil.copy2(src / nom, folder / nom)
     shutil.copy2(ROOT / "data" / "test" / "dev_fr_synthetique.jsonl", folder / "dev.jsonl")   # réglages, jamais appris
     familles = json.loads((ROOT / "data" / "seed" / "part_categories.json").read_text(encoding="utf-8"))["families"]
     (folder / "pieces.json").write_text(json.dumps([{"slug": c["slug"], "nom": c["name_fr"], "famille": f["slug"]}
                                                     for f in familles for c in f["children"]], ensure_ascii=False), encoding="utf-8")
     (folder / "dataset-metadata.json").write_text(json.dumps({
-        "title": ELEVE_SLUG, "id": f"{user}/{ELEVE_SLUG}", "licenses": [{"name": "other"}],
+        "title": slug, "id": f"{user}/{slug}", "licenses": [{"name": "other"}],
         "subtitle": "Jeu d'entraînement de l'élève de DALIL (privé, forums anonymisés)"}, ensure_ascii=False, indent=2), encoding="utf-8")
-    if ELEVE_SLUG in kaggle("datasets", "list", "--mine", "-s", ELEVE_SLUG, check=False):
+    if slug in {x.split("/")[-1].split()[0] for x in kaggle("datasets", "list", "--mine", "-s", slug, check=False).splitlines() if "/" in x}:
         print(kaggle("datasets", "version", "-p", str(folder), "-m", "mise à jour", "-r", "zip"))
     else:
         print(kaggle("datasets", "create", "-p", str(folder), "-r", "zip"))   # privé par défaut
-    print(kaggle("datasets", "status", f"{user}/{ELEVE_SLUG}", check=False))
+    print(kaggle("datasets", "status", f"{user}/{slug}", check=False))
 
 
 def cmd_dataset_questions() -> None:
@@ -260,23 +267,24 @@ def cmd_dataset_questions() -> None:
     print(kaggle("datasets", "status", f"{user}/{QUESTIONS_SLUG}", check=False))
 
 
-def cmd_dataset_expert() -> None:
-    """Envoie les questions posées au grand modèle (ml/preparer_expert.py) : jeu privé « dalil-expert »."""
-    user, src = username(), ROOT / "data" / "processed" / "expert"
-    folder = STAGING.with_name("staging-expert")
+def cmd_dataset_expert(slug: str = EXPERT_SLUG, dossier: str = "expert") -> None:
+    """Envoie les questions posées au grand modèle (ml/preparer_expert.py), ou les phrases à réécrire en darija
+    (ml/preparer_darija.py) : jeux privés « dalil-expert » et « dalil-darija »."""
+    user, src = username(), ROOT / "data" / "processed" / dossier
+    folder = STAGING.with_name(f"staging-{dossier}")
     if folder.exists():
         shutil.rmtree(folder, onexc=_force_remove)
     folder.mkdir(parents=True)
     for nom in ("taches.jsonl", "pieces.json"):   # l'index (pièce trouvée) reste sur le PC
         shutil.copy2(src / nom, folder / nom)
     (folder / "dataset-metadata.json").write_text(json.dumps({
-        "title": EXPERT_SLUG, "id": f"{user}/{EXPERT_SLUG}", "licenses": [{"name": "other"}],
-        "subtitle": "Épreuve de l'expert de DALIL (privé, forums anonymisés)"}, ensure_ascii=False, indent=2), encoding="utf-8")
-    if EXPERT_SLUG in kaggle("datasets", "list", "--mine", "-s", EXPERT_SLUG, check=False):
+        "title": slug, "id": f"{user}/{slug}", "licenses": [{"name": "other"}],
+        "subtitle": "Phrases pour le grand modèle de DALIL (privé, forums anonymisés)"}, ensure_ascii=False, indent=2), encoding="utf-8")
+    if slug in kaggle("datasets", "list", "--mine", "-s", slug, check=False):
         print(kaggle("datasets", "version", "-p", str(folder), "-m", "mise à jour", "-r", "zip"))
     else:
         print(kaggle("datasets", "create", "-p", str(folder), "-r", "zip"))   # privé par défaut
-    print(kaggle("datasets", "status", f"{user}/{EXPERT_SLUG}", check=False))
+    print(kaggle("datasets", "status", f"{user}/{slug}", check=False))
 
 
 def cmd_adapter() -> None:
@@ -350,10 +358,14 @@ def main() -> None:
         cmd_dataset_sons()
     elif cmd == "dataset-discussions":
         cmd_dataset_discussions()
+    elif cmd == "dataset-eleve-darija":
+        cmd_dataset_eleve(ELEVE_DARIJA_SLUG, "eleve_darija")
     elif cmd == "dataset-eleve":
         cmd_dataset_eleve()
     elif cmd == "dataset-questions":
         cmd_dataset_questions()
+    elif cmd == "dataset-darija":
+        cmd_dataset_expert(DARIJA_SLUG, "darija")
     elif cmd == "dataset-expert":
         cmd_dataset_expert()
     elif cmd == "adapter":

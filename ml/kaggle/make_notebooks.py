@@ -809,6 +809,13 @@ def expert_tpu(**options) -> list[tuple[str, str]]:
             ("code", code), ("code", f"main_expert({', '.join(f'{k}={v!r}' for k, v in options.items())})")]
 
 
+def expert_gpu(modes: list[str], **options) -> list[tuple[str, str]]:
+    code = "".join((HERE / f).read_text(encoding="utf-8") + "\n\n" for f in ("professeur.py", "expert_tpu.py", "expert_gpu.py"))
+    return [("md", "# DALIL : épreuve du grand modèle, question seule (GPU)\n\nParamètres Kaggle : **GPU T4 x2**, "
+                   "**Internet activé**. Code : `ml/kaggle/expert_gpu.py`."),
+            ("code", code), ("code", f"main_expert_gpu({modes!r}{''.join(f', {k}={v!r}' for k, v in options.items())})")]
+
+
 def eleve(par_carte: list[list[str]]) -> list[tuple[str, str]]:
     """Un ou plusieurs entraînements de ml/kaggle/eleve.py à la suite sur chaque carte, les deux cartes en même temps."""
     return [
@@ -856,6 +863,9 @@ NOTEBOOKS = {
          "--modele almanach/camembert-large --nom cam_large --epoques 4 --lr 2e-5 --bruit 0.35 --grand 4"],
         ["--modele jhu-clsp/mmBERT-base --nom mmbert --epoques 4 --lr 5e-5 --bruit 0.35 --grand 1.5",
          "--modele intfloat/multilingual-e5-large --nom e5_large --epoques 4 --lr 2e-5 --bruit 0.35 --grand 4"]]),
+    # français + darija + arabe (ml/preparer_eleve_darija.py) : modèle multilingue général, et petit encodeur algérien
+    "08_eleve_darija": eleve([["--modele intfloat/multilingual-e5-base --nom e5_dz --epoques 4 --lr 4e-5 --bruit 0.25"],
+                              ["--modele nasrellahkharroubi/DarijaDZ_Encoder --nom darijadz --epoques 5 --lr 5e-5 --bruit 0.25"]]),
     "07_professeur_essai_tpu": professeur_tpu([("direct", None, 0, 300), ("reflechi", "low", 0, 300)], heures=2.5),
     # calibrage : 300 cas déjà vérifiés à la main, avec et sans preuve recopiée
     "07_professeur_essai_qwen4": professeur("qwen4", [("preuve", 16, True, 0, 300), ("sans", 24, False, 0, 300)], heures=1.5),
@@ -869,6 +879,8 @@ NOTEBOOKS = {
     "07_professeur_e": professeur("gemma4", [("e", 16, True, 0, None)], lot=(1, 2), plan=RESTE),
     "07_professeur_tpu": professeur_tpu([("complet", None, 0, None)], heures=8.6, plan=TOUT),
     "09_questions_tpu": questions_tpu(heures=6.0),   # 29/12/2026 : que répondent les conducteurs aux questions de précision ?
+    "10_expert_gpu": expert_gpu(["darija", "seul", "cas", "analyse_cas", "titre", "titre_cas"]),
+    **{f"11_darija_{x}": expert_gpu(["darija"], places=24, contexte=2048, heures=8.0, lot=(i, 2)) for i, x in enumerate("ab")},
     "10_expert_tpu": expert_tpu(heures=5.0),   # 01/01/2027 : que répond un grand modèle avec la question seule ?
     "01_traduction": NB_TRANSLATE,
     "02_encodeur_fr": encoder("fr"),          # variante B sur textes traduits (après le carnet 01)

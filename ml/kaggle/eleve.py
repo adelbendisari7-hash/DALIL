@@ -197,11 +197,12 @@ def main():
         return round(float(np.mean([any(classes[j] in s for j in row) for row, s in zip(idx, attendus)])), 4)
 
     attendus_val, attendus_dev = [{principale(r)} for r in val], [set(d["attendu"]) for d in dev]
-    longs = np.array([r["origine"] == "confirmee" for r in val])
+    groupe = np.array([{"confirmee": "questions"}.get(r["origine"], r["origine"] if r["origine"][:3] in ("dz_", "ar_") else "resumes")
+                       for r in val])   # réécritures en darija et en arabe : notées à part
 
     def mesurer():
         lv, ld = predire([r["texte"] for r in val]), predire([d["texte"] for d in dev])
-        g = {"questions": np.where(longs)[0], "resumes": np.where(~longs)[0]}
+        g = {k: np.where(groupe == k)[0] for k in dict.fromkeys(groupe)}
         res = {f"{k}_top{n}": haut(lv[i], [attendus_val[j] for j in i], n) for k, i in g.items() if len(i) for n in (1, 3)}
         res.update(dev_top1=haut(ld, attendus_dev, 1), dev_top3=haut(ld, attendus_dev, 3))
         return res, lv, ld

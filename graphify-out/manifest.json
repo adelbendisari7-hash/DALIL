@@ -516,9 +516,9 @@
     "semantic_hash": "03263e7873691ddebc97b6f9d7c278ad"
   },
   "CLAUDE.md": {
-    "mtime": 1798824717.5276165,
-    "seen": 1798824738.819304,
-    "ast_hash": "fe1a26ee88248baf2ee5e088ccfb1df3",
+    "mtime": 1798907623.609965,
+    "seen": 1798907656.3039706,
+    "ast_hash": "2827a148fc121952c3356f564c058e24",
     "semantic_hash": ""
   },
   "README.md": {
@@ -534,9 +534,9 @@
     "semantic_hash": "a92efc7ea3ae4204468dc927d67fb579"
   },
   "data/SOURCES.md": {
-    "mtime": 1798216795.8163445,
-    "seen": 1798216838.453201,
-    "ast_hash": "87c2cd3ce8ef682480c51484938f3209",
+    "mtime": 1798907623.609965,
+    "seen": 1798907656.3039706,
+    "ast_hash": "f1716e61f433b1891f518a1324f870fb",
     "semantic_hash": ""
   },
   "data/pipeline/requirements-translate.txt": {
@@ -600,9 +600,9 @@
     "semantic_hash": "83d19da56998b787f993829d2639c536"
   },
   "ml/README.md": {
-    "mtime": 1798824717.5174215,
-    "seen": 1798824738.819304,
-    "ast_hash": "5ccd918923c9ab4a8499087fbf9f6fa7",
+    "mtime": 1798907623.609965,
+    "seen": 1798907656.3039706,
+    "ast_hash": "c49ae345971184a2fc83aabaeccfb47f",
     "semantic_hash": ""
   },
   "backend/tests/test_models.py": {
@@ -630,9 +630,9 @@
     "semantic_hash": "2cce4676e61c82c45ce8b1bc858f5ac7"
   },
   "ml/kaggle/make_notebooks.py": {
-    "mtime": 1798824317.2586384,
-    "seen": 1798824738.819304,
-    "ast_hash": "c8108131d4ec8a88f54f4302d4f76e64",
+    "mtime": 1798907549.8203669,
+    "seen": 1798907656.3039706,
+    "ast_hash": "12e731cc667fa3b7390c58c98ed801e4",
     "semantic_hash": ""
   },
   "ml/results/20261114-1233-premier-banc.json": {
@@ -720,9 +720,9 @@
     "semantic_hash": "a909050b02722ca5f7fb253bc8d52bca"
   },
   "ml/kaggle/kaggle_run.py": {
-    "mtime": 1798824317.2586384,
-    "seen": 1798824738.819304,
-    "ast_hash": "86fb19944a4704db0fea206f43d5d962",
+    "mtime": 1798907590.7267394,
+    "seen": 1798907656.3039706,
+    "ast_hash": "f1bd1deb1640c6453baecaea4863475e",
     "semantic_hash": ""
   },
   "ml/results/20261114-1401-A-vs-B-enfr.json": {
@@ -864,9 +864,9 @@
     "semantic_hash": "60501d0ef00fe678e7fdd1b3fa59e129"
   },
   "docs/SUIVI.md": {
-    "mtime": 1798824717.5174215,
-    "seen": 1798824738.819304,
-    "ast_hash": "4a3ab24d0168d5a58dc1387893eeda44",
+    "mtime": 1798907623.609965,
+    "seen": 1798907656.3039706,
+    "ast_hash": "a2ce1956d1370e2146ef4d897d6dc160",
     "semantic_hash": ""
   },
   "ml/results/20261115-2244-lora-q8.md": {
@@ -2952,9 +2952,9 @@
     "semantic_hash": ""
   },
   "docs/memoire/01-cahier-des-charges-allege.md": {
-    "mtime": 1798824717.5276165,
-    "seen": 1798824738.819304,
-    "ast_hash": "6409c80affe5b7180015a234ef843e53",
+    "mtime": 1798907623.609965,
+    "seen": 1798907656.3039706,
+    "ast_hash": "ec4eb06d656cde7ff2ac065535e53435",
     "semantic_hash": ""
   },
   "docs/memoire/02-diagrammes-cas-d-utilisation.md": {
@@ -3354,9 +3354,9 @@
     "semantic_hash": ""
   },
   "ml/kaggle/eleve.py": {
-    "mtime": 1798824317.2586384,
-    "seen": 1798824738.819304,
-    "ast_hash": "587e119385946740116775f19e14a9e8",
+    "mtime": 1798907549.8193653,
+    "seen": 1798907656.3039706,
+    "ast_hash": "73bd520c41815a1f5ebc35fe3ca35939",
     "semantic_hash": ""
   },
   "ml/kaggle/professeur.py": {
@@ -3438,9 +3438,9 @@
     "semantic_hash": ""
   },
   "ml/evaluer_expert.py": {
-    "mtime": 1798824603.3364272,
-    "seen": 1798824738.819304,
-    "ast_hash": "cbc58ba96400861e2f937c7a8be84de4",
+    "mtime": 1798907377.5574374,
+    "seen": 1798907656.3039706,
+    "ast_hash": "77b45997582eff81d6621cc0aa67fee7",
     "semantic_hash": ""
   },
   "ml/kaggle/expert_tpu.py": {
@@ -3453,6 +3453,30 @@
     "mtime": 1798823520.1141205,
     "seen": 1798824738.819304,
     "ast_hash": "5dc9b8be06c9b72b576ff9bc0fa3e776",
+    "semantic_hash": ""
+  },
+  "backend/tests/test_darija_apprentissage.py": {
+    "mtime": 1798907549.7156944,
+    "seen": 1798907656.3039706,
+    "ast_hash": "5716271d2bacd2a956033cd6e373105b",
+    "semantic_hash": ""
+  },
+  "ml/kaggle/expert_gpu.py": {
+    "mtime": 1798907412.3077347,
+    "seen": 1798907656.3039706,
+    "ast_hash": "c85a9b35a41e28b9b7f187f680b45f17",
+    "semantic_hash": ""
+  },
+  "ml/preparer_darija.py": {
+    "mtime": 1798890058.8177845,
+    "seen": 1798907656.3039706,
+    "ast_hash": "34d8d4cfb5224457f958924e7d6bb6f5",
+    "semantic_hash": ""
+  },
+  "ml/preparer_eleve_darija.py": {
+    "mtime": 1798907549.6810956,
+    "seen": 1798907656.3039706,
+    "ast_hash": "bb0c9cc58e972d9ee294595aab201073",
     "semantic_hash": ""
   },
   "frontend/package-lock.json": {
